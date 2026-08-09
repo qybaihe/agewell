@@ -146,7 +146,8 @@ export class WhatsAppSessionManager {
               authStore,
               events,
               accountId.slice(0, 8),
-              this.config.maxImageBytes
+              this.config.maxImageBytes,
+              this.config.whatsappProxyUrl
             )
       const runtime: AccountRuntime = { accountId, ownerId, client, authStore }
       this.runtimes.set(accountId, runtime)

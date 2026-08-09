@@ -22,6 +22,7 @@ services:
       LLM_MAX_CONCURRENCY: ${LLM_MAX_CONCURRENCY:-2}
       LLM_ENABLE_JSON_SCHEMA: ${LLM_ENABLE_JSON_SCHEMA:-false}
       WHATSAPP_MODE: real
+      WHATSAPP_PROXY_URL: ${WHATSAPP_PROXY_URL:-}
       ENABLE_DEMO_CONTROLS: 'false'
       COOKIE_SECURE: 'true'
       COOKIE_SECRET: ${COOKIE_SECRET:?Set a random 32+ character cookie secret}

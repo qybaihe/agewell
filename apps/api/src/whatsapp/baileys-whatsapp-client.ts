@@ -4,6 +4,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 import QRCode from 'qrcode'
+import { HttpsProxyAgent } from 'https-proxy-agent'
 import type { IncomingMessage } from '@kakisteps/domain'
 import type { BridgeEvents, BridgeState, WhatsAppClient } from './whatsapp-client.js'
 import type { AuthStateStore } from './auth-state-store.js'
@@ -54,7 +55,8 @@ export class BaileysWhatsAppClient implements WhatsAppClient {
     private readonly authStore: AuthStateStore,
     private readonly events: BridgeEvents,
     accountRef: string,
-    private readonly maxImageBytes = 5 * 1024 * 1024
+    private readonly maxImageBytes = 5 * 1024 * 1024,
+    private readonly proxyUrl = ''
   ) {
     this.accountRef = accountRef
   }
@@ -85,12 +87,14 @@ export class BaileysWhatsAppClient implements WhatsAppClient {
 
   private spawnSocket(authState: Parameters<BaileysModule['default']>[0]['auth']): void {
     if (this.closing || !this.baileys) return
+    const proxyAgent = this.proxyUrl ? new HttpsProxyAgent(this.proxyUrl) : undefined
     const sock = this.baileys.default({
       auth: authState,
       logger: silentLogger,
       browser: BROWSER,
       markOnlineOnConnect: false, // stay passive — don't broadcast presence
-      syncFullHistory: false
+      syncFullHistory: false,
+      ...(proxyAgent ? { agent: proxyAgent, fetchAgent: proxyAgent } : {})
     })
     this.sock = sock
     if (this.saveCreds) sock.ev.on('creds.update', this.saveCreds)

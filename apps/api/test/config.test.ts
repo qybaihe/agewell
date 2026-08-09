@@ -109,6 +109,7 @@ describe('configuration boundaries', () => {
       const config = loadConfig({ ...productionEnv, DATA_DIR: dir })
       expect(config.modelMode).toBe('live')
       expect(config.whatsappMode).toBe('real')
+      expect(config.whatsappProxyUrl).toBe('')
       expect(config.email.mode).toBe('resend')
       expect(config.enableDemoControls).toBe(false)
 
@@ -131,6 +132,21 @@ describe('configuration boundaries', () => {
       expect(() => loadConfig({ DATA_DIR: dir, MODEL_MODE: 'fixture' })).toThrow('MODEL_MODE')
       expect(() => loadConfig({ DATA_DIR: dir, WHATSAPP_MODE: 'fixture' })).toThrow('WHATSAPP_MODE')
       expect(() => loadConfig({ DATA_DIR: dir, EMAIL_MODE: 'fixture' })).toThrow('EMAIL_MODE')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('accepts only HTTP(S) proxy URLs for the real WhatsApp adapter', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kakisteps-whatsapp-proxy-config-'))
+    try {
+      expect(
+        loadConfig({ DATA_DIR: dir, WHATSAPP_PROXY_URL: 'http://172.18.0.1:7898' })
+          .whatsappProxyUrl
+      ).toBe('http://172.18.0.1:7898')
+      expect(() =>
+        loadConfig({ DATA_DIR: dir, WHATSAPP_PROXY_URL: 'ftp://proxy.invalid' })
+      ).toThrow('WHATSAPP_PROXY_URL')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

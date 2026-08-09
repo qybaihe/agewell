@@ -33,6 +33,8 @@ export interface AppConfig {
   rateLimitMax: number
   /** When true, the fake Baileys adapter is used instead of a real socket. */
   whatsappMode: 'real' | 'fake'
+  /** Optional private HTTP(S) proxy used by the real Baileys transport. */
+  whatsappProxyUrl: string
   enableDemoControls: boolean
   email: {
     mode: 'disabled' | 'mock' | 'resend'
@@ -104,6 +106,7 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     'real',
     'fake'
   ] as const)
+  const whatsappProxyUrl = get('WHATSAPP_PROXY_URL', '')
   const emailMode = parseMode(
     'EMAIL_MODE',
     get('EMAIL_MODE', isProduction ? 'disabled' : 'mock'),
@@ -131,6 +134,15 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     }
     if (!publicOrigin.startsWith('https://') || isPlaceholderSecret(publicOrigin)) {
       throw new Error('Production requires an HTTPS PUBLIC_ORIGIN.')
+    }
+  }
+
+  if (whatsappProxyUrl) {
+    try {
+      const proxyUrl = new URL(whatsappProxyUrl)
+      if (!['http:', 'https:'].includes(proxyUrl.protocol)) throw new Error('unsupported protocol')
+    } catch {
+      throw new Error('WHATSAPP_PROXY_URL must be a valid HTTP(S) proxy URL.')
     }
   }
 
@@ -209,6 +221,7 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     minTextLength: parsePositiveInt(env.MIN_TEXT_LENGTH, 6),
     rateLimitMax: parsePositiveInt(env.RATE_LIMIT_MAX, 60),
     whatsappMode,
+    whatsappProxyUrl,
     enableDemoControls:
       !isProduction &&
       whatsappMode === 'fake' &&
