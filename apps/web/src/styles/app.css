@@ -1653,13 +1653,6 @@ button {
   color: var(--muted);
   font-weight: 700;
 }
-.home-quiet-action {
-  margin-top: var(--s2);
-  text-align: center;
-  font-size: var(--fs-ui);
-  font-weight: 700;
-}
-
 .section.settings-page-head {
   padding-bottom: var(--s4);
 }

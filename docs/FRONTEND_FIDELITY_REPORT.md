@@ -159,7 +159,7 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 | ---------------- | ---: | ------------------------------------------------------------------------------------------------ |
 | `pnpm lint`      |    0 | 全仓 ESLint 通过                                                                                 |
 | `pnpm typecheck` |    0 | 6 个运行 workspace strict TypeScript 通过                                                        |
-| `pnpm test`      |    0 | core 20 files / 115 tests；Web 11 files / 53 tests                                               |
+| `pnpm test`      |    0 | core 20 files / 116 tests；Web 11 files / 53 tests                                               |
 | `pnpm build`     |    0 | 全 workspace build 通过；Web route chunks 与本地 Inter assets 生成成功                           |
 | `pnpm test:e2e`  |    0 | 40 passed / 2 intentional skips；mobile/desktop 功能流、desktop visual evidence 和九视口矩阵通过 |
 

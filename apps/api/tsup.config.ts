@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig({
-  entry: ['src/server.ts'],
+  entry: ['src/server.ts', 'src/config.ts'],
   format: ['esm'],
   target: 'node22',
   outDir: 'dist',
@@ -11,6 +11,6 @@ export default defineConfig({
     '@kakisteps/domain',
     '@kakisteps/agent-core',
     '@kakisteps/whatsapp-core',
-    '@kakisteps/test-fixtures',
-  ],
+    '@kakisteps/test-fixtures'
+  ]
 })

@@ -58,6 +58,25 @@ function parsePositiveInt(v: string | undefined, fallback: number, minimum = 1):
   return Math.max(minimum, parseIntValue(v, fallback))
 }
 
+function parseMode<T extends string>(key: string, value: string, allowed: readonly T[]): T {
+  if (!allowed.includes(value as T)) {
+    throw new Error(`${key} must be one of: ${allowed.join(', ')}.`)
+  }
+  return value as T
+}
+
+function isPlaceholderSecret(value: string): boolean {
+  return /(?:change[-_ ]?me|replace[-_ ]?with|placeholder|example|your[-_ ])/i.test(value)
+}
+
+function assertProductionSecret(name: string, value: string): void {
+  if (value.length < 32 || isPlaceholderSecret(value)) {
+    throw new Error(
+      `Production requires a non-placeholder ${name} value of at least 32 characters.`
+    )
+  }
+}
+
 export function loadConfig(overrides: Partial<Record<string, string>> = {}): AppConfig {
   const env = { ...process.env, ...overrides }
   const get = (k: string, fb: string) => {
@@ -65,6 +84,7 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     return v === undefined || v === '' ? fb : v
   }
   const nodeEnv = get('NODE_ENV', 'development')
+  const isProduction = nodeEnv === 'production'
   const dataDir = resolve(get('DATA_DIR', './data'))
   const authStateDir = join(dataDir, 'whatsapp-auth')
   mkdirSync(authStateDir, { recursive: true, mode: 0o700 })
@@ -76,46 +96,91 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     // then provided by the container/host volume boundary.
   }
 
-  const modelMode = get('MODEL_MODE', 'mock') === 'live' ? 'live' : 'mock'
+  const modelMode = parseMode('MODEL_MODE', get('MODEL_MODE', isProduction ? 'live' : 'mock'), [
+    'mock',
+    'live'
+  ] as const)
+  const whatsappMode = parseMode('WHATSAPP_MODE', get('WHATSAPP_MODE', 'real'), [
+    'real',
+    'fake'
+  ] as const)
+  const emailMode = parseMode('EMAIL_MODE', get('EMAIL_MODE', isProduction ? 'resend' : 'mock'), [
+    'mock',
+    'resend'
+  ] as const)
   const cookieSecret = get('COOKIE_SECRET', 'dev-cookie-secret-change-me')
   const sessionTokenPepper = get('SESSION_TOKEN_PEPPER', 'dev-session-pepper-change-me')
   const accountDataEncryptionKey = get(
     'ACCOUNT_DATA_ENCRYPTION_KEY',
     'dev-account-data-key-change-me'
   )
+  const publicOrigin = get('PUBLIC_ORIGIN', isProduction ? '' : 'http://localhost:3000')
 
-  if (
-    nodeEnv === 'production' &&
-    (cookieSecret === 'dev-cookie-secret-change-me' ||
-      sessionTokenPepper === 'dev-session-pepper-change-me' ||
-      accountDataEncryptionKey === 'dev-account-data-key-change-me')
-  ) {
-    throw new Error(
-      'Production requires explicit COOKIE_SECRET, SESSION_TOKEN_PEPPER, and ACCOUNT_DATA_ENCRYPTION_KEY values.'
-    )
+  if (isProduction) {
+    assertProductionSecret('COOKIE_SECRET', cookieSecret)
+    assertProductionSecret('SESSION_TOKEN_PEPPER', sessionTokenPepper)
+    assertProductionSecret('ACCOUNT_DATA_ENCRYPTION_KEY', accountDataEncryptionKey)
+    if (modelMode !== 'live' || whatsappMode !== 'real' || emailMode !== 'resend') {
+      throw new Error(
+        'Production requires MODEL_MODE=live, WHATSAPP_MODE=real, and EMAIL_MODE=resend; mock/fake adapters are test-only.'
+      )
+    }
+    if (!parseBoolValue(env.COOKIE_SECURE, true)) {
+      throw new Error('Production requires COOKIE_SECURE=true.')
+    }
+    if (!publicOrigin.startsWith('https://') || isPlaceholderSecret(publicOrigin)) {
+      throw new Error('Production requires an HTTPS PUBLIC_ORIGIN.')
+    }
   }
 
-  // Live mode requires an API key; mock mode must work with none.
+  // Live mode fails closed when either text or vision credentials are absent.
   const apiKey = get('LLM_API_KEY', '')
+  const textModel = get('LLM_TEXT_MODEL', '')
+  const visionModel = get('LLM_VISION_MODEL', '')
+  const baseUrl = get('LLM_BASE_URL', 'https://tokenhub-intl.tencentmaas.com/v1')
   if (modelMode === 'live' && !apiKey) {
     throw new Error('MODEL_MODE=live requires LLM_API_KEY. Set it, or run with MODEL_MODE=mock.')
   }
-  if (modelMode === 'live' && !get('LLM_TEXT_MODEL', '')) {
+  if (modelMode === 'live' && !textModel) {
     throw new Error('MODEL_MODE=live requires LLM_TEXT_MODEL.')
   }
+  if (modelMode === 'live' && !visionModel) {
+    throw new Error('MODEL_MODE=live requires LLM_VISION_MODEL.')
+  }
+  if (
+    isProduction &&
+    (isPlaceholderSecret(apiKey) ||
+      isPlaceholderSecret(textModel) ||
+      isPlaceholderSecret(visionModel))
+  ) {
+    throw new Error('Production requires non-placeholder model credentials and model IDs.')
+  }
+  try {
+    const parsedBaseUrl = new URL(baseUrl)
+    if (isProduction && parsedBaseUrl.protocol !== 'https:') throw new Error('not https')
+  } catch {
+    throw new Error('Production requires a valid HTTPS LLM_BASE_URL.')
+  }
 
-  const emailMode = get('EMAIL_MODE', 'mock') === 'resend' ? 'resend' : 'mock'
   const resendApiKey = get('RESEND_API_KEY', '')
   const emailFrom = get('EMAIL_FROM', '')
   if (emailMode === 'resend' && (!resendApiKey || !emailFrom)) {
     throw new Error('EMAIL_MODE=resend requires RESEND_API_KEY and EMAIL_FROM.')
+  }
+  if (
+    isProduction &&
+    (isPlaceholderSecret(resendApiKey) ||
+      isPlaceholderSecret(emailFrom) ||
+      /@(?:example\.com|your[-_.])/i.test(emailFrom))
+  ) {
+    throw new Error('Production requires real Resend credentials and a verified EMAIL_FROM domain.')
   }
 
   return {
     env: nodeEnv,
     port: parseIntValue(env.PORT, 3000),
     host: get('HOST', '0.0.0.0'),
-    publicOrigin: get('PUBLIC_ORIGIN', 'http://localhost:3000'),
+    publicOrigin,
     dataDir,
     sqlitePath: join(dataDir, 'kakisteps.sqlite'),
     authStateDir,
@@ -126,14 +191,14 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     accountDataEncryptionKey,
     ownerSessionTtlHours: parsePositiveInt(env.OWNER_SESSION_TTL_HOURS, 72),
     loginSessionTtlDays: parsePositiveInt(env.LOGIN_SESSION_TTL_DAYS, 30),
-    cookieSecure: parseBoolValue(env.COOKIE_SECURE, nodeEnv === 'production'),
+    cookieSecure: parseBoolValue(env.COOKIE_SECURE, isProduction),
     modelMode,
     llm: {
       provider: get('LLM_PROVIDER', 'openai-compatible'),
-      baseUrl: get('LLM_BASE_URL', 'https://tokenhub-intl.tencentmaas.com/v1'),
+      baseUrl,
       apiKey,
-      textModel: get('LLM_TEXT_MODEL', ''),
-      visionModel: get('LLM_VISION_MODEL', 'hy-vision-2.0-instruct'),
+      textModel,
+      visionModel,
       timeoutMs: parsePositiveInt(env.LLM_TIMEOUT_MS, 30_000, 100),
       maxConcurrency: parsePositiveInt(env.LLM_MAX_CONCURRENCY, 2),
       enableJsonSchema: parseBoolValue(env.LLM_ENABLE_JSON_SCHEMA, false)
@@ -142,11 +207,11 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     maxAnalysisQueue: parsePositiveInt(env.MAX_ANALYSIS_QUEUE, 50),
     minTextLength: parsePositiveInt(env.MIN_TEXT_LENGTH, 6),
     rateLimitMax: parsePositiveInt(env.RATE_LIMIT_MAX, 60),
-    whatsappMode: get('WHATSAPP_MODE', 'real') === 'fake' ? 'fake' : 'real',
+    whatsappMode,
     enableDemoControls:
-      nodeEnv !== 'production' &&
-      get('WHATSAPP_MODE', 'real') === 'fake' &&
-      parseBoolValue(env.ENABLE_DEMO_CONTROLS, nodeEnv !== 'production'),
+      !isProduction &&
+      whatsappMode === 'fake' &&
+      parseBoolValue(env.ENABLE_DEMO_CONTROLS, !isProduction),
     email: {
       mode: emailMode,
       resendApiKey,

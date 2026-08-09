@@ -111,9 +111,6 @@ export function AlertsListPage() {
                 <ButtonLink variant="secondary" to="/guard">
                   {t('guard.openDashboard')}
                 </ButtonLink>
-                <ButtonLink variant="ghost" to="/analyse/demo">
-                  {t('home.demoCta')}
-                </ButtonLink>
               </div>
             </EmptyState>
           ) : (

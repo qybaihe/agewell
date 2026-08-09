@@ -6,7 +6,6 @@ import { useI18n } from '../../i18n/i18n-provider'
 const CameraIcon = () => <span aria-hidden="true">▣</span>
 const UploadIcon = () => <span aria-hidden="true">↑</span>
 const TextIcon = () => <span aria-hidden="true">≡</span>
-const DemoIcon = () => <span aria-hidden="true">✓</span>
 
 export function AnalyseChoosePage() {
   const { t } = useI18n()
@@ -33,12 +32,6 @@ export function AnalyseChoosePage() {
             icon={<TextIcon />}
             title={t('analyse.text')}
             description={t('analyse.textDesc')}
-          />
-          <ChoiceLink
-            to="/analyse/demo"
-            icon={<DemoIcon />}
-            title={t('analyse.demo')}
-            description={t('analyse.demoDesc')}
           />
         </Container>
       </PageSection>

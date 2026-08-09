@@ -29,8 +29,11 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     DATA_DIR=/data \
     PUBLIC_DIR=/app/web-dist \
-    MODEL_MODE=mock \
-    WHATSAPP_MODE=fake
+    MODEL_MODE=live \
+    WHATSAPP_MODE=real \
+    EMAIL_MODE=resend \
+    ENABLE_DEMO_CONTROLS=false \
+    COOKIE_SECURE=true
 WORKDIR /app
 
 COPY --from=build /app/node_modules ./node_modules

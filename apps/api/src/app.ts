@@ -465,7 +465,10 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
     }
   )
 
-  app.get('/api/v1/demo-fixtures', async () => validated(DemoFixtureListSchema, demoFixtures()))
+  app.get('/api/v1/demo-fixtures', async (_request, reply) => {
+    if (!config.enableDemoControls) return sendError(reply, 404, notFoundError())
+    return validated(DemoFixtureListSchema, demoFixtures())
+  })
 
   // --- WhatsApp accounts --------------------------------------------------
   app.post('/api/v1/whatsapp/accounts', async (request, reply) => {

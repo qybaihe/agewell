@@ -13,7 +13,7 @@
 3. 完整标题/路由/文件清单：`/Users/baihe/Documents/sg-age/docs/ppt-assets/kakisteps-ui/manifest.json`
 4. 资产说明：`/Users/baihe/Documents/sg-age/docs/ppt-assets/kakisteps-ui/README.md`
 5. 便携 ZIP：`/Users/baihe/Documents/sg-age/dist/ppt-assets/kakisteps-ui-ppt-assets.zip`
-6. ZIP SHA-256：`7f3e707941b76f70da481cc54a1eefb714e62fc581e40db13ac4c2c55a49b307`
+6. ZIP SHA-256：`4934edf7fbe141fff76d67b791dbda067552f57575bd1164a60d1c2b7a209198`
 
 资产共 124 张 PNG：
 

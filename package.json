@@ -9,7 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "MODEL_MODE=${MODEL_MODE:-mock} WHATSAPP_MODE=${WHATSAPP_MODE:-fake} ENABLE_DEMO_CONTROLS=${ENABLE_DEMO_CONTROLS:-true} DATA_DIR=${DATA_DIR:-../../data/dev} pnpm --parallel --filter @kakisteps/api --filter @kakisteps/web dev",
+    "dev": "MODEL_MODE=${MODEL_MODE:-live} WHATSAPP_MODE=${WHATSAPP_MODE:-real} EMAIL_MODE=${EMAIL_MODE:-resend} ENABLE_DEMO_CONTROLS=${ENABLE_DEMO_CONTROLS:-false} DATA_DIR=${DATA_DIR:-../../data/dev} pnpm --parallel --filter @kakisteps/api --filter @kakisteps/web dev",
     "dev:api": "pnpm --filter @kakisteps/api dev",
     "dev:web": "pnpm --filter @kakisteps/web dev",
     "lint": "eslint .",
@@ -21,6 +21,9 @@
     "test:e2e": "playwright test",
     "assets:ppt": "playwright test --config=playwright.ppt.config.ts",
     "build": "pnpm -r build",
+    "verify:production": "node scripts/verify-production-profile.mjs",
+    "verify:submission": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && pnpm verify:production",
+    "package:submission": "node scripts/package-submission.mjs",
     "docker:up": "docker compose up --build",
     "skill:validate": "node skills/kakisteps-workbuddy/scripts/validate-fixtures.mjs"
   },

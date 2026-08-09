@@ -73,18 +73,18 @@ API client 暴露的每个路径在 `apps/api/src/app.ts` 都有对应 route；�
 
 最终联合验证：
 
-| 命令                                 | 结果                                                                                          |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `pnpm install --frozen-lockfile`     | Exit 0；lockfile 无漂移                                                                       |
-| `pnpm lint`                          | Exit 0                                                                                        |
-| `pnpm typecheck`                     | Exit 0；6 个运行 workspace                                                                    |
-| `pnpm test`                          | Exit 0；Core 20 files / 115 tests；Web 11 files / 53 tests                                    |
-| `pnpm build`                         | Exit 0；Web production chunks + API 157.74 KB entry                                           |
-| `pnpm test:e2e`                      | Exit 0；40 passed / 2 intentional skips，mobile + desktop                                     |
-| `pnpm skill:validate`                | Exit 0；4 fixtures、无 bundled secrets                                                        |
-| WorkBuddy official validator/package | Exit 0；`Skill is valid!`；16-file ZIP                                                        |
-| `docker compose build`               | Exit 0；image `sha256:0593546ba8752ee91ffd4772fdae906cb650ff64d620d3269b956b95d5975d8a`       |
-| Docker health/static/restart         | healthy；root/deep route/asset 200；unknown API 404；fake linked account restart 后仍为 ready |
+| 命令                                 | 结果                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`     | Exit 0；lockfile 无漂移                                                                 |
+| `pnpm lint`                          | Exit 0                                                                                  |
+| `pnpm typecheck`                     | Exit 0；6 个运行 workspace                                                              |
+| `pnpm test`                          | Exit 0；Core 20 files / 116 tests；Web 11 files / 53 tests                              |
+| `pnpm build`                         | Exit 0；Web production chunks + API 157.74 KB entry                                     |
+| `pnpm test:e2e`                      | Exit 0；40 passed / 2 intentional skips，mobile + desktop                               |
+| `pnpm skill:validate`                | Exit 0；4 fixtures、无 bundled secrets                                                  |
+| WorkBuddy official validator/package | Exit 0；`Skill is valid!`；16-file ZIP                                                  |
+| `docker compose build`               | Exit 0；image `sha256:0593546ba8752ee91ffd4772fdae906cb650ff64d620d3269b956b95d5975d8a` |
+| Docker production profile            | Dockerfile / Compose 固定 live + real + resend；mock/fake production 启动被拒绝         |
 
 ### Dev 全链路 smoke
 
@@ -104,7 +104,7 @@ spa_root=200 deep_route=200 unknown_api=404
 - 设置页切换中文后 `<html lang="zh-CN">`，刷新仍保持。
 - `/manifest.webmanifest`、`/sw.js`、any/maskable icons 均为 200；manifest 为 standalone 且首个 shortcut 直达 `/analyse/camera`。
 - `/analyse/result?designState=high` 在 production build 中不会生成 synthetic high result，而是正常显示“还没有可分析的内容”。
-- fake account 在容器 restart 前后均为 `ready`、`monitoringEnabled=true`、`maskedNumber=+65****4567`。
+- production build 不显示 Demo 入口、不注册 `/analyse/demo`，API demo/dev endpoints 返回 404。
 
 ## 6. 视觉与响应式证据
 
@@ -121,10 +121,10 @@ spa_root=200 deep_route=200 unknown_api=404
 
 ## 8. 外部人工项
 
-只剩三项需要外部凭证、已验证域名或真人账号：
+部署激活需要三类外部凭证、已验证域名或真人账号：
 
 1. 使用真实 `LLM_API_KEY` 和 model ID 调用 live provider。
 2. 设置 `WHATSAPP_MODE=real` 后使用真实 WhatsApp 账号扫码、接收文字/图片并 unlink。
 3. 设置 `EMAIL_MODE=resend`，提供真实 `RESEND_API_KEY` 和 verified-domain `EMAIL_FROM` 后确认真实收件箱投递。
 
-mock/live model adapter、fake/real WhatsApp adapter、mock/Resend email adapter、共享契约、失败分支、隐私边界和被动接口均已由自动测试覆盖；这三项不影响本地完整产品链路。账号与邮件专项证据见 `docs/ACCOUNT_EMAIL_INTEGRATION_REPORT.md`。
+正式运行只选择 live model、real WhatsApp 与 Resend；mock/fake 仅存在于自动测试。共享契约、失败分支、隐私边界和被动接口均已覆盖，production 配置缺失真实凭证时会停止启动而不是回退。账号与邮件专项证据见 `docs/ACCOUNT_EMAIL_INTEGRATION_REPORT.md`。

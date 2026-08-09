@@ -29,14 +29,11 @@ describe('ownership and privacy boundaries', () => {
       const owner = await createSession(app.baseUrl)
       await giveConsent(app.baseUrl, owner.cookies)
       const account = await createAccount(app.baseUrl, owner.cookies, 'Guard')
-      await fetch(
-        `${app.baseUrl}/api/v1/whatsapp/accounts/${account.id}/trusted-contacts`,
-        {
-          method: 'POST',
-          headers: { cookie: owner.cookies, 'content-type': 'application/json' },
-          body: JSON.stringify({ number: '+65 9123 4567', label: 'Daughter' })
-        }
-      )
+      await fetch(`${app.baseUrl}/api/v1/whatsapp/accounts/${account.id}/trusted-contacts`, {
+        method: 'POST',
+        headers: { cookie: owner.cookies, 'content-type': 'application/json' },
+        body: JSON.stringify({ number: '+65 9123 4567', label: 'Daughter' })
+      })
       const incoming: IncomingMessage = {
         id: 'trusted-message',
         chatId: 'opaque-chat@lid',
@@ -171,8 +168,20 @@ describe('ownership and privacy boundaries', () => {
     const app = await startTestApp({
       OWNER_SESSION_TTL_HOURS: '1',
       NODE_ENV: 'production',
-      COOKIE_SECURE: 'false',
-      ENABLE_DEMO_CONTROLS: 'true'
+      PUBLIC_ORIGIN: 'https://kakisteps.sg',
+      COOKIE_SECURE: 'true',
+      COOKIE_SECRET: '87fe07ce7f92412d991de68b4120a77b',
+      SESSION_TOKEN_PEPPER: 'db90f36c35d54234a2ae9dde14fd11cd',
+      ACCOUNT_DATA_ENCRYPTION_KEY: '0ce5e704699840eeb171b909d8be2d73',
+      MODEL_MODE: 'live',
+      LLM_API_KEY: 'verification-9e1a810a0e2645de9d44',
+      LLM_TEXT_MODEL: 'text-model',
+      LLM_VISION_MODEL: 'vision-model',
+      WHATSAPP_MODE: 'real',
+      EMAIL_MODE: 'resend',
+      RESEND_API_KEY: 'verification-a56d676c18514e13a384',
+      EMAIL_FROM: 'KakiSteps <alerts@kakisteps.sg>',
+      ENABLE_DEMO_CONTROLS: 'false'
     })
     try {
       const sessionResponse = await fetch(`${app.baseUrl}/api/v1/session`, { method: 'POST' })
@@ -185,6 +194,8 @@ describe('ownership and privacy boundaries', () => {
         headers: { cookie }
       })
       expect(demo.status).toBe(404)
+      const fixtures = await fetch(`${app.baseUrl}/api/v1/demo-fixtures`)
+      expect(fixtures.status).toBe(404)
     } finally {
       await app.close()
     }

@@ -6,21 +6,38 @@ services:
     ports:
       - '3000:3000'
     environment:
-      NODE_ENV: demo
+      NODE_ENV: production
       PORT: '3000'
       HOST: 0.0.0.0
-      PUBLIC_ORIGIN: http://localhost:3000
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the public HTTPS URL}
       PUBLIC_DIR: /app/web-dist
       DATA_DIR: /data
-      MODEL_MODE: mock
-      WHATSAPP_MODE: fake
-      ENABLE_DEMO_CONTROLS: 'true'
-      COOKIE_SECURE: 'false'
-      COOKIE_SECRET: local-compose-cookie-secret-change-before-public-deploy
-      SESSION_TOKEN_PEPPER: local-compose-session-pepper-change-before-public-deploy
-      ACCOUNT_DATA_ENCRYPTION_KEY: local-compose-account-data-key-change-before-public-deploy
-      LOGIN_SESSION_TTL_DAYS: '30'
-      EMAIL_MODE: mock
+      MODEL_MODE: live
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai-compatible}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://tokenhub-intl.tencentmaas.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:?Set a real model API key}
+      LLM_TEXT_MODEL: ${LLM_TEXT_MODEL:?Set the live text model ID}
+      LLM_VISION_MODEL: ${LLM_VISION_MODEL:?Set the live vision model ID}
+      LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-30000}
+      LLM_MAX_CONCURRENCY: ${LLM_MAX_CONCURRENCY:-2}
+      LLM_ENABLE_JSON_SCHEMA: ${LLM_ENABLE_JSON_SCHEMA:-false}
+      WHATSAPP_MODE: real
+      ENABLE_DEMO_CONTROLS: 'false'
+      COOKIE_SECURE: 'true'
+      COOKIE_SECRET: ${COOKIE_SECRET:?Set a random 32+ character cookie secret}
+      SESSION_TOKEN_PEPPER: ${SESSION_TOKEN_PEPPER:?Set a random 32+ character session pepper}
+      ACCOUNT_DATA_ENCRYPTION_KEY: ${ACCOUNT_DATA_ENCRYPTION_KEY:?Set a random 32+ character account encryption key}
+      OWNER_SESSION_TTL_HOURS: ${OWNER_SESSION_TTL_HOURS:-72}
+      LOGIN_SESSION_TTL_DAYS: ${LOGIN_SESSION_TTL_DAYS:-30}
+      EMAIL_MODE: resend
+      RESEND_API_KEY: ${RESEND_API_KEY:?Set a real Resend API key}
+      EMAIL_FROM: ${EMAIL_FROM:?Set a sender on a verified domain}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
+      EMAIL_TIMEOUT_MS: ${EMAIL_TIMEOUT_MS:-10000}
+      MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-5242880}
+      MAX_ANALYSIS_QUEUE: ${MAX_ANALYSIS_QUEUE:-50}
+      MIN_TEXT_LENGTH: ${MIN_TEXT_LENGTH:-6}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-60}
     volumes:
       - kakisteps-data:/data
     restart: unless-stopped

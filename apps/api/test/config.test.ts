@@ -4,6 +4,24 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadConfig } from '../src/config.js'
 
+const productionEnv = {
+  NODE_ENV: 'production',
+  PUBLIC_ORIGIN: 'https://kakisteps.sg',
+  COOKIE_SECURE: 'true',
+  COOKIE_SECRET: '9f4d4e7f571d4ce9ab6f0f731b6f38d2',
+  SESSION_TOKEN_PEPPER: '0b7ee1ba69444631b7e1d5f5cc0f8c1c',
+  ACCOUNT_DATA_ENCRYPTION_KEY: 'cb1a25d44db04f82a79f3fd77a719881',
+  MODEL_MODE: 'live',
+  LLM_API_KEY: 'verification-8ceffba52c144a7a9cc3',
+  LLM_TEXT_MODEL: 'text-model',
+  LLM_VISION_MODEL: 'vision-model',
+  WHATSAPP_MODE: 'real',
+  EMAIL_MODE: 'resend',
+  RESEND_API_KEY: 'verification-0437cbe20c2d4a56a15b',
+  EMAIL_FROM: 'KakiSteps <alerts@kakisteps.sg>',
+  ENABLE_DEMO_CONTROLS: 'false'
+} as const
+
 describe('configuration boundaries', () => {
   it('applies numeric and boolean overrides from the merged environment', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kakisteps-config-'))
@@ -53,7 +71,7 @@ describe('configuration boundaries', () => {
     }
   })
 
-  it('requires explicit production secrets and never exposes demo controls there', () => {
+  it('requires explicit production secrets and only permits real adapters', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kakisteps-production-config-'))
     try {
       expect(() =>
@@ -65,16 +83,45 @@ describe('configuration boundaries', () => {
           ACCOUNT_DATA_ENCRYPTION_KEY: ''
         })
       ).toThrow('Production requires')
-      const config = loadConfig({
-        DATA_DIR: dir,
-        NODE_ENV: 'production',
-        COOKIE_SECRET: 'production-cookie-value',
-        SESSION_TOKEN_PEPPER: 'production-pepper-value',
-        ACCOUNT_DATA_ENCRYPTION_KEY: 'production-account-data-value',
-        WHATSAPP_MODE: 'fake',
-        ENABLE_DEMO_CONTROLS: 'true'
-      })
+
+      expect(() =>
+        loadConfig({
+          ...productionEnv,
+          DATA_DIR: dir,
+          MODEL_MODE: 'mock'
+        })
+      ).toThrow('mock/fake adapters are test-only')
+      expect(() =>
+        loadConfig({
+          ...productionEnv,
+          DATA_DIR: dir,
+          WHATSAPP_MODE: 'fake'
+        })
+      ).toThrow('mock/fake adapters are test-only')
+      expect(() =>
+        loadConfig({
+          ...productionEnv,
+          DATA_DIR: dir,
+          EMAIL_MODE: 'mock'
+        })
+      ).toThrow('mock/fake adapters are test-only')
+
+      const config = loadConfig({ ...productionEnv, DATA_DIR: dir })
+      expect(config.modelMode).toBe('live')
+      expect(config.whatsappMode).toBe('real')
+      expect(config.email.mode).toBe('resend')
       expect(config.enableDemoControls).toBe(false)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('rejects invalid adapter mode names instead of silently falling back', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kakisteps-invalid-mode-'))
+    try {
+      expect(() => loadConfig({ DATA_DIR: dir, MODEL_MODE: 'fixture' })).toThrow('MODEL_MODE')
+      expect(() => loadConfig({ DATA_DIR: dir, WHATSAPP_MODE: 'fixture' })).toThrow('WHATSAPP_MODE')
+      expect(() => loadConfig({ DATA_DIR: dir, EMAIL_MODE: 'fixture' })).toThrow('EMAIL_MODE')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

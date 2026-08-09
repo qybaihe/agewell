@@ -101,7 +101,7 @@ EMAIL_TIMEOUT_MS=10000
 
 ## 6. 自动验证
 
-- Core：20 files / 115 tests。
+- Core：20 files / 116 tests。
 - Web：11 files / 53 tests。
 - Playwright：40 passed / 2 intentional skips，mobile 390×844 与 desktop 1280×800 均覆盖账号注册、家庭邮箱、mock 发件、刷新、logout/login 恢复、PWA 元数据与新的移动导航/语言层级。
 - 九视口 overflow matrix 继续通过。
@@ -118,10 +118,10 @@ EMAIL_TIMEOUT_MS=10000
 
 ## 7. 外部人工验证
 
-代码、mock adapter、请求结构、错误处理和自动测试已完成。真实外部投递仍需部署者提供：
+正式运行已经固定使用 Resend adapter；mock email 只存在于自动测试。部署激活需要提供：
 
 1. 已验证的 Resend domain 与 `EMAIL_FROM`。
 2. 有效 `RESEND_API_KEY`。
 3. 设置 `EMAIL_MODE=resend` 后，使用真实收件箱确认投递、SPF/DKIM 和 spam placement。
 
-该人工步骤与真实 LLM key、真实 WhatsApp 扫码一样依赖外部凭证，不影响本地完整产品链路。
+production 缺少这些值时直接停止启动，不会记录 mock delivery 或向用户显示模拟成功。

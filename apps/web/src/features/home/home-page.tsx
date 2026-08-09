@@ -165,10 +165,6 @@ function CompactHome({
               </span>
             </Link>
           </nav>
-
-          <div className="home-quiet-action">
-            <Link to="/analyse/demo">{t('home.demoTitle')} →</Link>
-          </div>
         </Container>
       </PageSection>
     </AppShell>

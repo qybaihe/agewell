@@ -34,7 +34,7 @@ export default defineConfig({
     },
     {
       command:
-        'VITE_ENABLE_DESIGN_STATES=true VITE_API_TARGET=http://127.0.0.1:3210 pnpm --filter @kakisteps/web exec vite --host 127.0.0.1 --port 5210 --strictPort',
+        'VITE_ENABLE_DESIGN_STATES=true VITE_ENABLE_DEMO_UI=true VITE_API_TARGET=http://127.0.0.1:3210 pnpm --filter @kakisteps/web exec vite --host 127.0.0.1 --port 5210 --strictPort',
       url: 'http://127.0.0.1:5210',
       reuseExistingServer: false,
       timeout: 120_000

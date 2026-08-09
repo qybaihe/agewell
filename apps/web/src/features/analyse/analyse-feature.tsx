@@ -6,6 +6,7 @@ import { ProgressPage } from './progress-page'
 import { ResultPage } from './result-page'
 
 export default function AnalyseFeature() {
+  const demoUiEnabled = import.meta.env.VITE_ENABLE_DEMO_UI === 'true'
   return (
     <Routes>
       <Route index element={<AnalyseChoosePage />} />
@@ -13,7 +14,7 @@ export default function AnalyseFeature() {
       <Route path="camera" element={<CameraPage />} />
       <Route path="upload" element={<UploadPage />} />
       <Route path="text" element={<TextPage />} />
-      <Route path="demo" element={<DemoPage />} />
+      {demoUiEnabled ? <Route path="demo" element={<DemoPage />} /> : null}
       <Route path="confirm" element={<ConfirmPage />} />
       <Route path="progress" element={<ProgressPage />} />
       <Route path="result" element={<ResultPage />} />

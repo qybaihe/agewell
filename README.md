@@ -4,29 +4,23 @@
 
 > One message or photo. One clear and safe next step.
 
-KakiSteps SG 把拍照、文字解释、WhatsApp 被动风险提醒、账号恢复和家庭邮箱协助整合在同一个移动优先 Web App 中。没有外部模型密钥、WhatsApp 账号或邮件凭证时，项目仍可用确定性的 `mock` / `fake` adapter 跑通完整产品链路、Docker 和全部自动化测试。
+KakiSteps SG 把拍照、文字解释、WhatsApp 被动风险提醒、账号恢复和家庭邮箱协助整合在同一个移动优先 Web App 中。正式交付配置只启用真实模型、真实 Baileys Linked Devices 和 Resend；生产启动时如果出现 `mock` / `fake`、占位凭证、不安全域名或缺失密钥会直接终止，不会静默降级。
 
 ## 当前交付状态
 
-| 交付面         | 状态   | 说明                                                                                               |
-| -------------- | ------ | -------------------------------------------------------------------------------------------------- |
-| React Web      | 已完成 | Manual Analysis、WhatsApp Guard、提醒、可信联系人、账号、家庭邮箱、设置、中英文和所有恢复/错误状态 |
-| 移动端         | 已完成 | 打开即是拍照优先统一首页；首页/拍照/防护/设置四入口底栏；320px 起无横向溢出                        |
-| PWA            | 已完成 | standalone manifest、Apple/any/maskable icons、拍照/Guard shortcuts、静态外壳 service worker       |
-| Fastify API    | 已完成 | 匿名会话、注册登录、SQLite、WebSocket、Zod 边界、同源 SPA、健康检查和错误边界                      |
-| 模型链路       | 已完成 | mock/live provider、文字/视觉输入、JSON 提取、Zod 验证、最多一次 repair、失败返回 `not_analyzed`   |
-| WhatsApp Guard | 已完成 | fake/real Baileys adapter、QR、恢复、暂停/恢复、incoming text/image、提醒、unlink 和清理           |
-| 家庭邮箱       | 已完成 | 固定加密收件人、Manual result / owned alert 主动发件、mock/Resend adapter 和幂等审计               |
-| 隐私与隔离     | 已完成 | owner/account 隔离、号码 HMAC、邮箱字段加密、严格被动接口和敏感内容不落日志/SQLite                 |
-| Docker / CI    | 已完成 | 同源 production image、持久 `/data`、healthcheck、SPA fallback、GitHub Actions                     |
-| 自动验证       | 已通过 | Core 115、Web 53、Playwright 40 passed / 2 intentional skips、9 视口矩阵                           |
-| 外部人工项     | 待凭证 | 真实模型 API、真人 WhatsApp 扫码、真实 Resend 收件箱投递                                           |
-
-本地 Docker 实例默认运行在 [http://localhost:3000](http://localhost:3000)，当前镜像为：
-
-```text
-sha256:0593546ba8752ee91ffd4772fdae906cb650ff64d620d3269b956b95d5975d8a
-```
+| 交付面         | 状态       | 说明                                                                                                |
+| -------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| React Web      | 已完成     | Manual Analysis、WhatsApp Guard、提醒、可信联系人、账号、家庭邮箱、设置、中英文和所有恢复/错误状态  |
+| 移动端         | 已完成     | 打开即是拍照优先统一首页；首页/拍照/防护/设置四入口底栏；320px 起无横向溢出                         |
+| PWA            | 已完成     | standalone manifest、Apple/any/maskable icons、拍照/Guard shortcuts、静态外壳 service worker        |
+| Fastify API    | 已完成     | 匿名会话、注册登录、SQLite、WebSocket、Zod 边界、同源 SPA、健康检查和错误边界                       |
+| 模型链路       | 已完成     | 真实 OpenAI-compatible 文字/视觉请求、JSON 提取、Zod 验证、最多一次 repair、失败返回 `not_analyzed` |
+| WhatsApp Guard | 已完成     | 真实 Baileys adapter、QR、恢复、暂停/恢复、incoming text/image、提醒、unlink 和清理                 |
+| 家庭邮箱       | 已完成     | 固定加密收件人、Manual result / owned alert 主动 Resend 发件和幂等审计                              |
+| 隐私与隔离     | 已完成     | owner/account 隔离、号码 HMAC、邮箱字段加密、严格被动接口和敏感内容不落日志/SQLite                  |
+| Docker / CI    | 已完成     | 同源 production image、持久 `/data`、healthcheck、SPA fallback、GitHub Actions                      |
+| 自动验证       | 已通过     | Core 116、Web 53、Playwright 40 passed / 2 intentional skips、9 视口矩阵                            |
+| 外部验收       | 凭证后执行 | 在部署域名填写模型/Resend 凭证并用真人 WhatsApp 扫码；代码与生产配置不会回退到替身                  |
 
 ## 内容导航
 
@@ -37,13 +31,14 @@ sha256:0593546ba8752ee91ffd4772fdae906cb650ff64d620d3269b956b95d5975d8a
 - [WhatsApp Guard](#whatsapp-guard)
 - [账号、SQLite 与家庭邮箱](#账号sqlite-与家庭邮箱)
 - [安全与隐私边界](#安全与隐私边界)
-- [真实实现与 Mock 模式](#真实实现与-mock-模式)
+- [生产真实运行与测试替身](#生产真实运行与测试替身)
 - [项目目录](#项目目录)
 - [本地开发](#本地开发)
 - [Docker 与生产部署](#docker-与生产部署)
 - [环境变量](#环境变量)
 - [主要 API](#主要-api)
 - [自动化验证](#自动化验证)
+- [源码提交包](#源码提交包)
 - [WorkBuddy Skill 与演示材料](#workbuddy-skill-与演示材料)
 - [PPT 截图资产](#ppt-截图资产)
 - [文档索引](#文档索引)
@@ -82,7 +77,7 @@ sha256:0593546ba8752ee91ffd4772fdae906cb650ff64d620d3269b956b95d5975d8a
 - 只显示经过服务端 allowlist 的官方 URL。
 - 已登录且设置家庭邮箱后，主动发送安全摘要。
 
-项目还包含预约信、社区通知、安全聊天、诈骗文字、诈骗图片和药品标签等确定性 fixtures，Demo 走同一套前端、API、契约和结果展示链路。
+测试资产还包含预约信、社区通知、安全聊天、诈骗文字、诈骗图片和药品标签等确定性 fixtures。它们只供自动化和截图任务使用，正式 Web 构建不显示 Demo 入口，生产 API 也不会开放 fixture endpoint。
 
 ### 2. WhatsApp Guard
 
@@ -315,38 +310,26 @@ Baileys auth state 位于 `DATA_DIR/whatsapp-auth`，与 SQLite 一起挂载到�
 - REST params/query/body/response、WebSocket event 和模型结果均通过 shared Zod schema。
 - provider failure 返回 `not_analyzed`，绝不伪装成 safe。
 - production 强制显式设置 cookie secret、session pepper 和账号字段加密 key。
-- production / real mode 中 Dev fake endpoints 返回 404。
+- production 中 Dev fake endpoints 与 demo fixtures 均返回 404，正式 Web 构建不注册 Demo 页面。
 - “清除全部数据”以 owner 为根级联删除账号、登录会话、Guard、提醒、联系人和投递审计。
 
 产品不执行支付、银行、Singpass/HealthHub 操作，不作医疗诊断，不自动修改药量，也不自动回复 WhatsApp。
 
-## 真实实现与 Mock 模式
+## 生产真实运行与测试替身
 
-| 能力                             | 真实实现是否存在 | 本地默认             | 切换真实模式所需                          |
-| -------------------------------- | ---------------- | -------------------- | ----------------------------------------- |
-| React / API / SQLite / WebSocket | 是               | 真实运行             | 无                                        |
-| 注册登录和字段加密               | 是               | 真实运行             | production secrets                        |
-| Manual 输入和图片标准化          | 是               | 真实运行             | 无                                        |
-| AI text / vision                 | 是               | `MODEL_MODE=mock`    | `MODEL_MODE=live`、API Key、model IDs     |
-| WhatsApp Linked Devices          | 是               | `WHATSAPP_MODE=fake` | `WHATSAPP_MODE=real`、真人扫码            |
-| 家庭邮件                         | 是               | `EMAIL_MODE=mock`    | `EMAIL_MODE=resend`、已验证域名和 API Key |
-| Demo 扫码/消息注入               | 仅开发           | 开启                 | production 自动关闭                       |
-| PWA / Docker / health            | 是               | 真实运行             | 公开 HTTPS 域名                           |
-
-当前 Compose 默认健康状态可概括为：
+`Dockerfile`、`docker-compose.yml` 和 [`.env.example`](.env.example) 统一使用真实生产 profile：
 
 ```json
 {
-  "database": true,
-  "dataVolume": true,
-  "model": "mock",
-  "email": "mock",
-  "whatsapp": "ready (fake adapter)",
-  "demoControls": true
+  "NODE_ENV": "production",
+  "MODEL_MODE": "live",
+  "WHATSAPP_MODE": "real",
+  "EMAIL_MODE": "resend",
+  "ENABLE_DEMO_CONTROLS": false
 }
 ```
 
-真实 adapter 不是空函数；它们包含实际请求、状态机、错误分支和自动测试。尚未执行的只是依赖外部凭证或真人账号的最终人工 smoke。
+生产边界由 `apps/api/src/config.ts` 强制：任何 mock model、fake WhatsApp、mock email、占位 secret、HTTP public origin 或缺失 text/vision/email 凭证都会使进程启动失败。`MockProvider`、fake Baileys 和 mock email 仅由 Vitest、Playwright、截图资产及本地 fixture 测试使用，不属于正式运行路径。
 
 ## 项目目录
 
@@ -366,6 +349,8 @@ pitch-deck/kakisteps-sg/         12 页演示 deck、PDF、slides、prompts 和 
 docs/                            产品、设计、架构、审查和最终报告
 Dockerfile                       多阶段 production image
 docker-compose.yml               本地同源生产运行配置
+scripts/verify-production-profile.mjs  真实 adapter profile 验证
+scripts/package-submission.mjs          可复现源码交付包生成器
 ```
 
 ## 本地开发
@@ -382,6 +367,8 @@ docker-compose.yml               本地同源生产运行配置
 corepack enable
 pnpm install --frozen-lockfile
 cp .env.example .env
+${EDITOR:-vi} .env
+set -a; source .env; set +a
 pnpm dev
 ```
 
@@ -400,35 +387,31 @@ pnpm dev:api
 pnpm dev:web
 ```
 
-默认 `.env.example` 使用：
+正式环境固定使用：
 
 ```text
-MODEL_MODE=mock
-WHATSAPP_MODE=fake
-EMAIL_MODE=mock
-ENABLE_DEMO_CONTROLS=true
+MODEL_MODE=live
+WHATSAPP_MODE=real
+EMAIL_MODE=resend
+ENABLE_DEMO_CONTROLS=false
 ```
 
-因此不需要外部 secret 或人工扫码即可体验：
-
-1. 打开首页并尝试 Demo sample。
-2. 注册账号并设置家庭邮箱。
-3. 在 Guard setup 完成 consent、创建 fake account 和模拟扫码。
-4. 注入 safe/scam text/image fixture。
-5. 查看实时提醒、处理状态、家庭邮件 mock delivery 和 erase 流程。
+本地开发若要调用完整外部链路，需要填写真实模型与 Resend 凭证，并通过手机扫描真实 Linked Devices QR。自动化测试自己注入隔离的 test profile，不读取 `.env` 中的生产凭证。
 
 ## Docker 与生产部署
 
 ### 本地同源 production build
 
 ```bash
+cp .env.example .env
+# 填写 HTTPS 域名、三个独立随机 secret、真实模型与 Resend 凭证
 docker compose build
 docker compose up -d
 docker compose ps
-curl http://localhost:3000/health
+curl https://YOUR_DOMAIN/health
 ```
 
-打开 [http://localhost:3000](http://localhost:3000)。单一 Node 进程提供：
+由 HTTPS reverse proxy 把公开域名转发到容器 `3000` 端口。单一 Node 进程提供：
 
 - React production static files
 - Fastify REST API
@@ -450,7 +433,7 @@ docker compose down
 - `/` 和带 `Accept: text/html` 的深层路由返回 SPA。
 - 未知 `/api/*` 返回 JSON 404，不被 SPA fallback 吞掉。
 - SQLite `integrity_check = ok`。
-- fake linked account 在容器重建后恢复为 `ready`。
+- real Baileys auth state 保存在持久 volume，正常重启不会主动 unlink。
 - PWA service worker scope 为 `/`，Cache Storage 中 `apiCached=false`。
 
 ### 生产检查清单
@@ -462,8 +445,8 @@ docker compose down
    - `SESSION_TOKEN_PEPPER`
    - `ACCOUNT_DATA_ENCRYPTION_KEY`
 4. 挂载持久、私有、加密备份的 `/data` volume。
-5. 关闭 `ENABLE_DEMO_CONTROLS`。
-6. 按需要切换 live model、real WhatsApp 和 Resend。
+5. 保持 `MODEL_MODE=live`、`WHATSAPP_MODE=real`、`EMAIL_MODE=resend` 和 `ENABLE_DEMO_CONTROLS=false`；生产代码会强制检查。
+6. 在 `/health` 确认 model 为 `live`、email 为 `resend`、demo controls 为 `false`。
 7. 不把任何服务端 secret 暴露为 `VITE_*`。
 8. 在真实域名验证 PWA 安装、cookie、WebSocket 和 deep-route fallback。
 
@@ -473,15 +456,15 @@ docker compose down
 
 ### Runtime 与存储
 
-| 变量                      | 作用                   | 默认/示例                 |
-| ------------------------- | ---------------------- | ------------------------- |
-| `NODE_ENV`                | runtime 模式           | `development`             |
-| `HOST` / `PORT`           | API 监听地址           | `0.0.0.0` / `3000`        |
-| `PUBLIC_ORIGIN`           | 对外同源地址           | `http://localhost:3000`   |
-| `DATA_DIR`                | SQLite + WhatsApp auth | `./data`，容器为 `/data`  |
-| `OWNER_SESSION_TTL_HOURS` | 匿名 owner TTL         | `72`                      |
-| `LOGIN_SESSION_TTL_DAYS`  | 登录 cookie TTL        | `30`                      |
-| `COOKIE_SECURE`           | Secure cookie          | 本地 `false`，生产 `true` |
+| 变量                      | 作用                   | 默认/示例                |
+| ------------------------- | ---------------------- | ------------------------ |
+| `NODE_ENV`                | runtime 模式           | 正式交付为 `production`  |
+| `HOST` / `PORT`           | API 监听地址           | `0.0.0.0` / `3000`       |
+| `PUBLIC_ORIGIN`           | 对外同源地址           | 必须为公开 HTTPS URL     |
+| `DATA_DIR`                | SQLite + WhatsApp auth | `./data`，容器为 `/data` |
+| `OWNER_SESSION_TTL_HOURS` | 匿名 owner TTL         | `72`                     |
+| `LOGIN_SESSION_TTL_DAYS`  | 登录 cookie TTL        | `30`                     |
+| `COOKIE_SECURE`           | Secure cookie          | production 强制 `true`   |
 
 ### 安全 secret
 
@@ -561,7 +544,7 @@ EMAIL_TIMEOUT_MS=10000
 | ------ | -------------------------- | ----------------------------- |
 | `POST` | `/api/v1/analyse/text`     | 文字分析                      |
 | `POST` | `/api/v1/analyse/image`    | 图片/视觉分析                 |
-| `GET`  | `/api/v1/demo-fixtures`    | 确定性 Demo 样本              |
+| `GET`  | `/api/v1/demo-fixtures`    | 仅 test profile 的确定性样本  |
 | `POST` | `/api/v1/email/analysis`   | 向固定家庭邮箱发送当前 result |
 | `POST` | `/api/v1/alerts/:id/email` | 发送当前 owner 的 alert 摘要  |
 
@@ -595,25 +578,25 @@ pnpm typecheck
 pnpm test
 pnpm test:e2e
 pnpm build
+pnpm verify:production
 pnpm skill:validate
-docker compose build
-docker compose up -d
 ```
 
 ### 当前结果
 
-| 验证                | 结果                                                    |
-| ------------------- | ------------------------------------------------------- |
-| ESLint              | 全仓通过                                                |
-| TypeScript          | 6 个运行 workspace strict check 通过                    |
-| Core Vitest         | 20 files / 115 tests                                    |
-| Web Vitest          | 11 files / 53 tests                                     |
-| Playwright          | 40 passed / 2 intentional skips                         |
-| Playwright projects | mobile 390×844 + desktop 1280×800                       |
-| Viewport matrix     | 360×800 至 1920×1080，全部无横向 overflow               |
-| Production build    | Web route chunks + API bundle 通过                      |
-| Docker              | build、healthy、SPA fallback、API 404、SQLite、PWA 通过 |
-| WorkBuddy           | 4 fixtures、validator、无 bundled secrets               |
+| 验证                | 结果                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
+| ESLint              | 全仓通过                                                                     |
+| TypeScript          | 6 个运行 workspace strict check 通过                                         |
+| Core Vitest         | 20 files / 116 tests                                                         |
+| Web Vitest          | 11 files / 53 tests                                                          |
+| Playwright          | 40 passed / 2 intentional skips                                              |
+| Playwright projects | mobile 390×844 + desktop 1280×800                                            |
+| Viewport matrix     | 360×800 至 1920×1080，全部无横向 overflow                                    |
+| Production build    | Web route chunks + API bundle 通过                                           |
+| Production profile  | live model + real WhatsApp + Resend，mock/fake 启动被拒绝                    |
+| Docker              | real profile build/healthy、Baileys 到达 QR、无效 provider 返回 not_analyzed |
+| WorkBuddy           | 4 fixtures、validator、无 bundled secrets                                    |
 
 Playwright 覆盖：
 
@@ -633,6 +616,23 @@ Playwright 覆盖：
 - `output/playwright/app-shell/`：最终 mobile/PWA/Docker 截图（本地生成，默认忽略）。
 - `docs/ppt-assets/kakisteps-ui/`：124 张可直接进入 PPT 的手机/桌面 PNG、manifest 和本地画廊（进入 Git）。
 - 详细统计见 [`docs/FRONTEND_FIDELITY_REPORT.md`](docs/FRONTEND_FIDELITY_REPORT.md)。
+
+## 源码提交包
+
+完整验证并打包：
+
+```bash
+pnpm verify:submission
+pnpm package:submission
+```
+
+打包器只读取 Git tracked source，并在 ZIP 内附加：
+
+- `SUBMISSION_PACKAGE_MANIFEST.json`：版本、commit、文件数和 production runtime profile。
+- `PRODUCTION_PROFILE_VERIFICATION.json`：真实 adapter 与 fail-closed 检查结果。
+- `SOURCE_FILE_SHA256SUMS.txt`：每个源码/资产文件的 SHA-256。
+
+输出目录为 `dist/submission/`。压缩包排除 `.git`、`.env`、密钥、`node_modules`、SQLite、WhatsApp auth、日志、缓存和测试临时输出；`.env.example` 只包含明确占位符。
 
 ## WorkBuddy Skill 与演示材料
 
@@ -693,6 +693,7 @@ pnpm assets:ppt
 - [前端 API 可选扩展](docs/FRONTEND_API_GAPS.md)
 - [Pitch deck 交接说明](docs/IMAGEGEN_PITCH_DECK_HANDOFF_PROMPT.md)
 - [PPT 截图资产交接提示词](docs/PPT_SCREENSHOT_HANDOFF_PROMPT.md)
+- [源码提交包说明](docs/SUBMISSION_PACKAGE_GUIDE.md)
 - [第三方声明](THIRD_PARTY_NOTICES.md)
 
 改写自 WhatsGuard 的文件保留源 commit 与 Apache-2.0 attribution；完整说明及其他依赖许可证见 `THIRD_PARTY_NOTICES.md` 和 `docs/licenses/APACHE-2.0.txt`。
