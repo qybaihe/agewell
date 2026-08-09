@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconnecting to service — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <span class="status status--warn" data-od-id="svc-status"><span class="pulse-dot"></span>Reconnecting</span>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="reconnecting-main">
+    <div class="container container--reading center">
+      <p class="eyebrow">System state · Service</p>
+      <h1>Reconnecting to the service…</h1>
+      <p class="muted">The live link between this app and the KakiSteps SG service dropped. It usually restores itself within seconds — your alerts and settings are safe.</p>
+
+      <div class="mt-4 mb-4"><div class="spinner" role="status" aria-label="Reconnecting"></div></div>
+
+      <div class="card" style="text-align:left" data-od-id="reconnecting-note">
+        <ul class="infolist">
+          <li><span class="k">Live updates</span><span class="v">Paused briefly</span></li>
+          <li><span class="k">Saved alerts</span><span class="v">Available</span></li>
+          <li><span class="k">Retrying</span><span class="v">Automatically, every few seconds</span></li>
+        </ul>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center">
+        <a class="btn btn--secondary" href="alerts.html" data-od-id="reconnecting-alerts">Read saved alerts meanwhile</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">If reconnection keeps failing, the state changes to “No internet connection” or “Service unavailable” with clear next steps.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guard dashboard — Re-authorisation needed — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="dash-head">
+    <div class="container">
+      <div class="alert-row__top">
+        <div>
+          <p class="eyebrow" style="margin:0">WhatsApp Guard</p>
+          <h1 style="margin-bottom:4px">My WhatsApp</h1>
+          <p class="muted" style="margin:0">+65 •••• ••4821 · Linked Device removed on the phone</p>
+        </div>
+        <span class="status status--off" style="margin-left:auto" data-od-id="dash-status"><span class="dot"></span>Re-authorisation needed</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="dash-grid">
+    <div class="container">
+      <div class="grid-2">
+        <div class="stack-lg">
+          <div class="notice notice--accent" data-od-id="reauth-note">
+            <p class="notice__title">This Linked Device was removed from the phone</p>
+            <p>Someone (possibly you) removed KakiSteps SG in WhatsApp → Linked Devices, or the authorisation expired. <strong>A new QR scan is required</strong> — the old QR code can never be reused.</p>
+          </div>
+          <div class="card" data-od-id="dash-monitoring">
+            <h3 style="margin-top:0">What still works</h3>
+            <ul class="infolist mt-2">
+              <li><span class="k">Saved alerts</span><span class="v">2 unhandled · kept</span></li>
+              <li><span class="k">Trusted Contacts</span><span class="v">Kept</span></li>
+              <li><span class="k">Monitoring</span><span class="v">Stopped (no authorisation)</span></li>
+            </ul>
+            <div class="btn-row mt-3">
+              <a class="btn btn--accent btn--sm" href="qr-preparing.html" data-od-id="dash-rescan">Scan a new QR code</a>
+              <a class="btn btn--ghost btn--sm" href="settings-disconnect.html" data-od-id="dash-remove">Delete this connection</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-od-id="dash-alerts">
+          <div class="alert-row__top">
+            <h3 style="margin:0">Alerts</h3>
+            <a class="chip chip--accent" style="margin-left:auto; text-decoration:none" href="alerts.html">2 unhandled</a>
+          </div>
+          <p class="muted mt-2" style="font-size:var(--fs-ui)">Existing alerts stay readable until you erase data.</p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--secondary btn--sm" href="alerts.html" data-od-id="dash-alerts-all">View all alerts</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Re-scanning creates a fresh Linked Device session. Your previous alerts are not affected.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

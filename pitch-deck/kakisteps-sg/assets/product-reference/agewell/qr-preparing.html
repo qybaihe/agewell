@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparing QR — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="qr-prep">
+    <div class="container container--reading center">
+      <p class="eyebrow">Setup · Step 4 of 4 · QR connection</p>
+      <h1>Getting your QR code ready</h1>
+      <p class="muted">The secure connection to WhatsApp is being started. This takes a few seconds.</p>
+
+      <div class="mt-4 mb-4"><div class="spinner" role="status" aria-label="Preparing QR code"></div></div>
+
+      <div class="card" style="text-align:left" data-od-id="qr-prep-note">
+        <ul class="infolist">
+          <li><span class="k">Connection name</span><span class="v">My WhatsApp</span></li>
+          <li><span class="k">Status</span><span class="v">Preparing QR</span></li>
+        </ul>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center">
+        <a class="btn btn--ghost" href="guard-overview.html" data-od-id="qr-prep-cancel">Cancel setup</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Next you’ll scan the QR code in WhatsApp → Settings → Linked Devices → Link a Device.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -12,6 +12,7 @@ import {
   PageSection
 } from '../../components/ui/primitives'
 import { Chip } from '../../components/ui/status'
+import type { CopyKey } from '../../i18n/copy'
 import { useI18n } from '../../i18n/i18n-provider'
 import { api, ApiClientError } from '../../lib/api-client'
 import { queryKeys } from '../../lib/query-client'
@@ -305,17 +306,43 @@ export function DemoPage() {
                 : t('common.errorBody')}
             </Notice>
           ) : null}
-          {fixtures.data?.map((fixture, index) => (
-            <ChoiceButton
-              key={fixture.id}
-              title={fixture.label}
-              description={fixture.description}
-              aside={<Chip variant="muted">{t('common.demo')}</Chip>}
-              onClick={() => choose(index)}
-            />
-          ))}
+          {fixtures.data?.map((fixture, index) => {
+            const localCopy = DEMO_FIXTURE_COPY[fixture.id]
+            return (
+              <ChoiceButton
+                key={fixture.id}
+                title={localCopy ? t(localCopy.label) : fixture.label}
+                description={localCopy ? t(localCopy.description) : fixture.description}
+                aside={<Chip variant="muted">{t('common.demo')}</Chip>}
+                onClick={() => choose(index)}
+              />
+            )
+          })}
         </Container>
       </PageSection>
     </AppShell>
   )
+}
+
+const DEMO_FIXTURE_COPY: Record<string, { label: CopyKey; description: CopyKey }> = {
+  'appointment-letter': {
+    label: 'analyse.demo.appointmentLabel',
+    description: 'analyse.demo.appointmentDescription'
+  },
+  'community-notice': {
+    label: 'analyse.demo.noticeLabel',
+    description: 'analyse.demo.noticeDescription'
+  },
+  'suspicious-message': {
+    label: 'analyse.demo.suspiciousLabel',
+    description: 'analyse.demo.suspiciousDescription'
+  },
+  'medication-label': {
+    label: 'analyse.demo.medicationLabel',
+    description: 'analyse.demo.medicationDescription'
+  },
+  'safe-family-text': {
+    label: 'analyse.demo.familyLabel',
+    description: 'analyse.demo.familyDescription'
+  }
 }

@@ -38,11 +38,13 @@ function renderPath(path: string) {
 describe('application routes and live product copy', () => {
   let language: 'en' | 'zh-CN'
   let consentGiven: boolean
+  let userAccount: { email: string; childEmail: string | null; createdAt: string } | null
   let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>
 
   beforeEach(() => {
     language = 'en'
     consentGiven = false
+    userAccount = null
     vi.stubGlobal('WebSocket', QuietWebSocket)
     Object.defineProperty(URL, 'createObjectURL', {
       configurable: true,
@@ -63,8 +65,23 @@ describe('application routes and live product copy', () => {
           consentAt: consentGiven ? '2026-08-09T00:00:00.000Z' : null,
           language,
           speechEnabled: false,
+          userAccount,
           whatsappAccount: null
         })
+      }
+      if (path === '/api/v1/auth/register' && method === 'POST') {
+        const body = JSON.parse(String(init?.body)) as { email: string }
+        userAccount = {
+          email: body.email.toLowerCase(),
+          childEmail: null,
+          createdAt: '2026-08-09T00:00:00.000Z'
+        }
+        return json({ ok: true })
+      }
+      if (path === '/api/v1/auth/child-email' && method === 'PUT') {
+        const body = JSON.parse(String(init?.body)) as { childEmail: string | null }
+        if (userAccount) userAccount = { ...userAccount, childEmail: body.childEmail }
+        return json({ ok: true })
       }
       if (path === '/api/v1/session/settings' && method === 'PUT') {
         const body = JSON.parse(String(init?.body)) as { language?: 'en' | 'zh-CN' }
@@ -113,13 +130,16 @@ describe('application routes and live product copy', () => {
 
   afterEach(() => vi.unstubAllGlobals())
 
-  it('shows real home state, primary navigation, and a complete Chinese switch', async () => {
+  it('keeps language choice inside Settings instead of the global app chrome', async () => {
     const user = userEvent.setup()
     renderPath('/')
     expect(await screen.findByRole('heading', { name: /One message or photo/ })).toBeVisible()
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible()
-    await user.click(screen.getByRole('button', { name: '中文' }))
-    expect(await screen.findByRole('heading', { name: /一条消息或一张照片/ })).toBeVisible()
+    expect(screen.queryByRole('button', { name: '中文' })).not.toBeInTheDocument()
+    await user.click(screen.getAllByRole('link', { name: 'Settings' })[0]!)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    await user.click(screen.getByRole('radio', { name: '简体中文' }))
+    expect(await screen.findByRole('heading', { level: 1, name: '设置' })).toBeVisible()
     await waitFor(() => expect(language).toBe('zh-CN'))
   })
 
@@ -178,5 +198,28 @@ describe('application routes and live product copy', () => {
       'href',
       '/analyse/confirm'
     )
+  })
+
+  it('registers into the personal home, skips the landing, and saves a child email', async () => {
+    const user = userEvent.setup()
+    renderPath('/account/register')
+    await user.type(await screen.findByLabelText('Email address'), 'Parent@Example.com')
+    await user.type(screen.getByLabelText('Password'), 'long-password-42')
+    await user.type(screen.getByLabelText('Confirm password'), 'long-password-42')
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+    expect(await screen.findByRole('heading', { name: 'Your safety home' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: /One message or photo/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Take a photo/ })).toHaveAttribute(
+      'href',
+      '/analyse/camera'
+    )
+    await user.click(screen.getByRole('link', { name: /Add a family email/ }))
+    expect(await screen.findByRole('heading', { name: 'Your KakiSteps account' })).toBeVisible()
+    expect(screen.getByText('parent@example.com')).toBeVisible()
+    await user.type(screen.getByLabelText('Child or caregiver email'), 'daughter@example.net')
+    await user.click(screen.getByRole('button', { name: 'Save family email' }))
+    expect(await screen.findByText('Family email saved.')).toBeVisible()
+    await waitFor(() => expect(userAccount?.childEmail).toBe('daughter@example.net'))
   })
 })

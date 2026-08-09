@@ -21,6 +21,36 @@ export interface OwnerSessionRow {
   speech_enabled: number
 }
 
+export interface UserRow {
+  id: string
+  owner_session_id: string
+  email_hash: string
+  email_ciphertext: string
+  password_salt: string
+  password_hash: string
+  child_email_ciphertext: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface LoginSessionRow {
+  id: string
+  user_id: string
+  token_hash: string
+  created_at: string
+  last_seen_at: string
+  expires_at: string
+}
+
+export interface EmailDeliveryRow {
+  id: string
+  user_id: string
+  kind: 'analysis' | 'alert'
+  provider: 'mock' | 'resend'
+  provider_message_id: string
+  created_at: string
+}
+
 export interface WhatsappAccountRow {
   id: string
   owner_session_id: string
@@ -94,6 +124,26 @@ const MIGRATIONS: string[] = [
     language TEXT NOT NULL DEFAULT 'en',
     speech_enabled INTEGER NOT NULL DEFAULT 1
   )`,
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    owner_session_id TEXT NOT NULL UNIQUE REFERENCES owner_sessions(id) ON DELETE CASCADE,
+    email_hash TEXT NOT NULL UNIQUE,
+    email_ciphertext TEXT NOT NULL,
+    password_salt TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    child_email_ciphertext TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS login_sessions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_login_sessions_user ON login_sessions(user_id, expires_at)`,
   `CREATE TABLE IF NOT EXISTS trusted_contacts (
     id TEXT PRIMARY KEY,
     whatsapp_account_id TEXT NOT NULL REFERENCES whatsapp_accounts(id) ON DELETE CASCADE,
@@ -128,7 +178,17 @@ const MIGRATIONS: string[] = [
     category TEXT NOT NULL,
     count INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (whatsapp_account_id, category)
-  )`
+  )`,
+  `CREATE TABLE IF NOT EXISTS email_deliveries (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    provider_message_id TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_email_deliveries_user
+   ON email_deliveries(user_id, created_at DESC)`
 ]
 
 export class DatabaseService {
@@ -177,15 +237,15 @@ export class DatabaseService {
   }
 
   getOwnerSessionByTokenHash(hash: string): OwnerSessionRow | undefined {
-    return this.db
-      .prepare('SELECT * FROM owner_sessions WHERE token_hash = ?')
-      .get(hash) as OwnerSessionRow | undefined
+    return this.db.prepare('SELECT * FROM owner_sessions WHERE token_hash = ?').get(hash) as
+      | OwnerSessionRow
+      | undefined
   }
 
   getOwnerSession(id: string): OwnerSessionRow | undefined {
-    return this.db
-      .prepare('SELECT * FROM owner_sessions WHERE id = ?')
-      .get(id) as OwnerSessionRow | undefined
+    return this.db.prepare('SELECT * FROM owner_sessions WHERE id = ?').get(id) as
+      | OwnerSessionRow
+      | undefined
   }
 
   touchOwnerSession(id: string, lastSeen: string, expiresAt: string): void {
@@ -218,6 +278,100 @@ export class DatabaseService {
     this.db.prepare('DELETE FROM owner_sessions WHERE id = ?').run(id)
   }
 
+  // --- registered users and login sessions --------------------------------
+
+  registerUser(row: UserRow, disabledOwnerTokenHash: string, persistentExpiry: string): void {
+    const register = this.db.transaction(() => {
+      this.db
+        .prepare(
+          `INSERT INTO users
+           (id, owner_session_id, email_hash, email_ciphertext, password_salt, password_hash,
+            child_email_ciphertext, created_at, updated_at)
+           VALUES (@id, @owner_session_id, @email_hash, @email_ciphertext, @password_salt,
+            @password_hash, @child_email_ciphertext, @created_at, @updated_at)`
+        )
+        .run(row)
+      this.db
+        .prepare(
+          `UPDATE owner_sessions
+           SET token_hash = ?, expires_at = ?, last_seen_at = ?
+           WHERE id = ?`
+        )
+        .run(disabledOwnerTokenHash, persistentExpiry, row.updated_at, row.owner_session_id)
+    })
+    register()
+  }
+
+  getUserById(id: string): UserRow | undefined {
+    return this.db.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow | undefined
+  }
+
+  getUserByOwnerId(ownerId: string): UserRow | undefined {
+    return this.db.prepare('SELECT * FROM users WHERE owner_session_id = ?').get(ownerId) as
+      | UserRow
+      | undefined
+  }
+
+  getUserByEmailHash(hash: string): UserRow | undefined {
+    return this.db.prepare('SELECT * FROM users WHERE email_hash = ?').get(hash) as
+      | UserRow
+      | undefined
+  }
+
+  updateChildEmail(userId: string, ciphertext: string | null, updatedAt: string): void {
+    this.db
+      .prepare('UPDATE users SET child_email_ciphertext = ?, updated_at = ? WHERE id = ?')
+      .run(ciphertext, updatedAt, userId)
+  }
+
+  insertLoginSession(row: LoginSessionRow): void {
+    this.db
+      .prepare(
+        `INSERT INTO login_sessions
+         (id, user_id, token_hash, created_at, last_seen_at, expires_at)
+         VALUES (@id, @user_id, @token_hash, @created_at, @last_seen_at, @expires_at)`
+      )
+      .run(row)
+  }
+
+  getLoginSessionByTokenHash(hash: string): LoginSessionRow | undefined {
+    return this.db.prepare('SELECT * FROM login_sessions WHERE token_hash = ?').get(hash) as
+      | LoginSessionRow
+      | undefined
+  }
+
+  touchLoginSession(id: string, lastSeenAt: string, expiresAt: string): void {
+    this.db
+      .prepare('UPDATE login_sessions SET last_seen_at = ?, expires_at = ? WHERE id = ?')
+      .run(lastSeenAt, expiresAt, id)
+  }
+
+  deleteLoginSessionByTokenHash(hash: string): void {
+    this.db.prepare('DELETE FROM login_sessions WHERE token_hash = ?').run(hash)
+  }
+
+  deleteExpiredLoginSessions(now: string): number {
+    return this.db.prepare('DELETE FROM login_sessions WHERE expires_at <= ?').run(now).changes
+  }
+
+  ownerHasWhatsAppAccount(ownerId: string): boolean {
+    return Boolean(
+      this.db
+        .prepare('SELECT 1 FROM whatsapp_accounts WHERE owner_session_id = ? LIMIT 1')
+        .get(ownerId)
+    )
+  }
+
+  insertEmailDelivery(row: EmailDeliveryRow): void {
+    this.db
+      .prepare(
+        `INSERT INTO email_deliveries
+         (id, user_id, kind, provider, provider_message_id, created_at)
+         VALUES (@id, @user_id, @kind, @provider, @provider_message_id, @created_at)`
+      )
+      .run(row)
+  }
+
   // --- accounts -------------------------------------------------------------
 
   insertAccount(row: WhatsappAccountRow): void {
@@ -237,9 +391,9 @@ export class DatabaseService {
   }
 
   getAccount(id: string): WhatsappAccountRow | undefined {
-    return this.db
-      .prepare('SELECT * FROM whatsapp_accounts WHERE id = ?')
-      .get(id) as WhatsappAccountRow | undefined
+    return this.db.prepare('SELECT * FROM whatsapp_accounts WHERE id = ?').get(id) as
+      | WhatsappAccountRow
+      | undefined
   }
 
   updateAccountStatus(id: string, status: string, maskedNumber?: string | null): void {
@@ -293,9 +447,9 @@ export class DatabaseService {
   }
 
   getTrustedContact(id: string): TrustedContactRow | undefined {
-    return this.db
-      .prepare('SELECT * FROM trusted_contacts WHERE id = ?')
-      .get(id) as TrustedContactRow | undefined
+    return this.db.prepare('SELECT * FROM trusted_contacts WHERE id = ?').get(id) as
+      | TrustedContactRow
+      | undefined
   }
 
   deleteTrustedContact(id: string): void {
@@ -391,9 +545,7 @@ export class DatabaseService {
 
   listFalsePositiveCounters(accountId: string): FalsePositiveCounterRow[] {
     return this.db
-      .prepare(
-        'SELECT * FROM false_positive_counters WHERE whatsapp_account_id = ? AND count > 0'
-      )
+      .prepare('SELECT * FROM false_positive_counters WHERE whatsapp_account_id = ? AND count > 0')
       .all(accountId) as FalsePositiveCounterRow[]
   }
 

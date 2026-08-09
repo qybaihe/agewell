@@ -53,11 +53,12 @@ type AnalysisResult = {
 
 ### Mobile layout
 
-1. **Home** — language switch, manual analysis, and a prominent WhatsApp Guard entry.
-2. **Review** — preview the input and press one clear Analyse button.
-3. **Thinking** — short progress copy; no technical agent logs.
-4. **Result** — show “What this is”, “Do this next”, then up to three action buttons.
-5. **Safety state** — for medium/high risk, lead with “Stop — do not pay or share an OTP”, followed by reasons and trusted help.
+1. **Home** — anonymous users see the product introduction once; signed-in users get a camera-first personal home. The large camera action is primary, upload/text are secondary, and Guard, alerts, and family-email status follow below.
+2. **App navigation** — mobile uses a persistent Home/Camera/Guard/Settings dock. Account is inside Settings, and language is changed only in Settings so global chrome stays quiet.
+3. **Review** — preview the input and press one clear Analyse button.
+4. **Thinking** — short progress copy; no technical agent logs.
+5. **Result** — show “What this is”, “Do this next”, then up to three action buttons.
+6. **Safety state** — for medium/high risk, lead with “Stop — do not pay or share an OTP”, followed by reasons and trusted help.
 
 ### Desktop layout
 
@@ -105,8 +106,9 @@ Result card + live alert + speech + reminder + family share
 - Browser `speechSynthesis` for MVP read-aloud.
 - Client-generated `.ics` reminder, avoiding calendar OAuth in version 1.
 - Web Share API with a WhatsApp share-link fallback for family handoff.
-- Optional PWA manifest so the site can be added to a phone home screen.
-- Anonymous application sessions protected by an opaque, hashed session token; no email/password login.
+- Installable PWA manifest, any/maskable icons, Apple home-screen metadata, camera/Guard shortcuts, and a static-shell-only service worker so the deployed site opens in a standalone phone window without caching API or user content.
+- Anonymous application sessions remain the zero-friction default; users may optionally upgrade the current owner in place to an email/password account for multi-device recovery. Passwords are scrypt-hashed and email fields are encrypted in SQLite.
+- A signed-in user may save one child/caregiver email and actively send a safe result or owned alert through the server-side mock/Resend adapter; there is no automatic forwarding and no client-selected recipient.
 - One production Docker image serves the built React SPA and the API from the same origin.
 
 ### Privacy baseline
@@ -127,20 +129,20 @@ WhatsGuard is an Electron/TypeScript desktop application. It links WhatsApp thro
 
 ### Reuse in the Web MVP
 
-| WhatsGuard capability | Decision | KakiSteps use |
-| --- | --- | --- |
-| Scam categories and descriptions | Port | Seed the Singapore risk taxonomy. |
-| Structured `risk/category/trigger/plain_reason` verdict | Port and extend | Add document kind, next step, actions, dates, and confidence. |
-| Calibrated prompt that avoids over-flagging | Port | Preserve “most messages are harmless” and evidence-based risk. |
-| JSON-schema constrained output | Port | Enforce the `AnalysisResult` contract. |
-| Multilingual plain-language explanation | Port | Start with English and Chinese. |
-| Image input support | Port | Analyse uploaded screenshots and photographed letters. |
-| Risk threshold and de-duplication | Adapt | Use per-session result IDs and medium/high safety states. |
-| False-positive feedback | Port | Persist category counters and raise noisy categories to a high-risk threshold. |
-| Trusted-contact safe list | Adapt | Use trusted family handoff; do not automatically mark all family messages safe. |
-| Baileys WhatsApp bridge | Port into the backend | Preserve passive mode, QR linking, reconnect handling, message normalisation, LID resolution, and image download. |
-| Local `llama.cpp`/Gemma sidecar | Do not port in MVP | A 6–8 GB local model is unsuitable for a mobile web experience. Use a server-side multimodal model call. |
-| Electron renderer UI | Do not port | It is vanilla TypeScript and desktop-oriented; rebuild the UI in React. |
+| WhatsGuard capability                                   | Decision              | KakiSteps use                                                                                                     |
+| ------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Scam categories and descriptions                        | Port                  | Seed the Singapore risk taxonomy.                                                                                 |
+| Structured `risk/category/trigger/plain_reason` verdict | Port and extend       | Add document kind, next step, actions, dates, and confidence.                                                     |
+| Calibrated prompt that avoids over-flagging             | Port                  | Preserve “most messages are harmless” and evidence-based risk.                                                    |
+| JSON-schema constrained output                          | Port                  | Enforce the `AnalysisResult` contract.                                                                            |
+| Multilingual plain-language explanation                 | Port                  | Start with English and Chinese.                                                                                   |
+| Image input support                                     | Port                  | Analyse uploaded screenshots and photographed letters.                                                            |
+| Risk threshold and de-duplication                       | Adapt                 | Use per-session result IDs and medium/high safety states.                                                         |
+| False-positive feedback                                 | Port                  | Persist category counters and raise noisy categories to a high-risk threshold.                                    |
+| Trusted-contact safe list                               | Adapt                 | Use trusted family handoff; do not automatically mark all family messages safe.                                   |
+| Baileys WhatsApp bridge                                 | Port into the backend | Preserve passive mode, QR linking, reconnect handling, message normalisation, LID resolution, and image download. |
+| Local `llama.cpp`/Gemma sidecar                         | Do not port in MVP    | A 6–8 GB local model is unsuitable for a mobile web experience. Use a server-side multimodal model call.          |
+| Electron renderer UI                                    | Do not port           | It is vanilla TypeScript and desktop-oriented; rebuild the UI in React.                                           |
 
 ### Code organisation
 

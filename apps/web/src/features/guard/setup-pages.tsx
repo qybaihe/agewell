@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { AppShell } from '../../components/layout/app-shell'
 import { ConsentCard } from '../../components/ui/forms'
 import {
@@ -117,16 +117,19 @@ export function GuardHowPage() {
 
 export function GuardConsentPage() {
   const { t } = useI18n()
+  const session = useOwnerSession()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const [monitoring, setMonitoring] = useState(false)
-  const [cloud, setCloud] = useState(false)
+  const [params] = useSearchParams()
+  const returnToSettings = params.get('return') === 'settings'
+  const [monitoring, setMonitoring] = useState(session.data?.consentGiven ?? false)
+  const [cloud, setCloud] = useState(session.data?.consentGiven ?? false)
   const [submitted, setSubmitted] = useState(false)
   const mutation = useMutation({
     mutationFn: api.saveConsent,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.session })
-      navigate('/guard/setup/name')
+      navigate(returnToSettings ? '/settings' : '/guard/setup/name')
     }
   })
   const submit = (event: FormEvent) => {
@@ -172,9 +175,9 @@ export function GuardConsentPage() {
             ) : null}
             <div className="btn-row mt-4">
               <Button type="submit" variant="accent" block loading={mutation.isPending}>
-                {t('guard.continue')}
+                {returnToSettings ? t('common.done') : t('guard.continue')}
               </Button>
-              <ButtonLink variant="quiet" to="/guard/setup">
+              <ButtonLink variant="quiet" to={returnToSettings ? '/settings' : '/guard/setup'}>
                 {t('common.cancel')}
               </ButtonLink>
             </div>
@@ -191,11 +194,16 @@ export function GuardNamePage() {
   const queryClient = useQueryClient()
   const session = useOwnerSession()
   const accounts = useQuery({ queryKey: queryKeys.accounts, queryFn: api.listAccounts })
+  const existing = accounts.data?.[0]
   const [label, setLabel] = useState(t('guard.nameDefault'))
   const [submitted, setSubmitted] = useState(false)
+
+  useEffect(() => {
+    if (existing) setLabel(existing.label)
+  }, [existing])
+
   const mutation = useMutation({
     mutationFn: async () => {
-      const existing = accounts.data?.[0]
       const account = existing ?? (await api.createAccount(label.trim()))
       await api.connectAccount(account.id)
       return account
@@ -221,8 +229,12 @@ export function GuardNamePage() {
         <Container reading>
           <BackLink to="/guard/setup/consent">{t('common.back')}</BackLink>
           <p className="eyebrow mt-2">{t('guard.nameStep')}</p>
-          <h1>{t('guard.nameTitle')}</h1>
-          <p className="muted">{t('guard.nameLead')}</p>
+          <h1>
+            {existing
+              ? t('guard.relinkNameTitle', { label: existing.label })
+              : t('guard.nameTitle')}
+          </h1>
+          <p className="muted">{existing ? t('guard.relinkNameLead') : t('guard.nameLead')}</p>
           <form className="mt-4" onSubmit={submit}>
             <div className="field">
               <label htmlFor="connection-name">{t('guard.nameLabel')}</label>
@@ -232,9 +244,10 @@ export function GuardNamePage() {
                 value={label}
                 maxLength={60}
                 autoComplete="off"
+                readOnly={Boolean(existing)}
                 onChange={(event) => setLabel(event.target.value)}
               />
-              <p className="hint">{t('guard.nameHint')}</p>
+              <p className="hint">{existing ? t('guard.relinkNameHint') : t('guard.nameHint')}</p>
             </div>
             {mutation.isError ? (
               <Notice variant="accent" role="alert" title={t('common.errorTitle')}>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guard dashboard — Reconnecting — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="dash-head">
+    <div class="container">
+      <div class="alert-row__top">
+        <div>
+          <p class="eyebrow" style="margin:0">WhatsApp Guard</p>
+          <h1 style="margin-bottom:4px">My WhatsApp</h1>
+          <p class="muted" style="margin:0">+65 •••• ••4821 · Connection dropped 2 minutes ago</p>
+        </div>
+        <span class="status status--warn" style="margin-left:auto" data-od-id="dash-status"><span class="pulse-dot"></span>Reconnecting</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="dash-grid">
+    <div class="container">
+      <div class="grid-2">
+        <div class="stack-lg">
+          <div class="card" data-od-id="dash-monitoring">
+            <h3 style="margin-top:0">Restoring the WhatsApp connection…</h3>
+            <p class="muted" style="font-size:var(--fs-ui)">The link to WhatsApp dropped and is being rebuilt automatically. <strong>Your account has not been logged out</strong> — this is a connection hiccup, not an authorisation problem.</p>
+            <div class="progressbar mt-3" aria-hidden="true"><i style="width:45%"></i></div>
+            <ul class="infolist mt-3">
+              <li><span class="k">WhatsApp connection</span><span class="v">Reconnecting</span></li>
+              <li><span class="k">Monitoring</span><span class="v">Will resume automatically</span></li>
+              <li><span class="k">Existing alerts</span><span class="v">Still available</span></li>
+            </ul>
+            <div class="btn-row mt-3">
+              <button class="btn btn--secondary btn--sm" type="button" data-od-id="dash-retry-now">Retry now</button>
+              <a class="btn btn--ghost btn--sm" href="settings-disconnect.html" data-od-id="dash-disconnect">Disconnect WhatsApp</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-od-id="dash-alerts">
+          <div class="alert-row__top">
+            <h3 style="margin:0">Alerts</h3>
+            <a class="chip chip--accent" style="margin-left:auto; text-decoration:none" href="alerts.html">2 unhandled</a>
+          </div>
+          <p class="muted mt-2" style="font-size:var(--fs-ui)">New alerts pause until the connection returns. Everything already here stays readable.</p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--secondary btn--sm" href="alerts.html" data-od-id="dash-alerts-all">View all alerts</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">If reconnecting keeps failing, the dashboard changes to “Disconnected” with a manual reconnect option.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

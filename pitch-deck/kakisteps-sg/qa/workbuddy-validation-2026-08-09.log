@@ -1,0 +1,5 @@
+
+> kakisteps-sg@1.0.0 skill:validate /Users/baihe/Documents/sg-age
+> node skills/kakisteps-workbuddy/scripts/validate-fixtures.mjs
+
+Validated 4 KakiSteps WorkBuddy fixtures; no bundled secrets found.

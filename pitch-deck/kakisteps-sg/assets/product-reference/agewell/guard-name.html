@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name this connection — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="name-main">
+    <div class="container container--reading">
+      <a class="backlink" href="guard-consent.html" data-od-id="back-consent">← Back to consent</a>
+      <p class="eyebrow mt-2">Setup · Step 3 of 4</p>
+      <h1>Give this connection a name</h1>
+      <p class="muted">So you always know which WhatsApp account this is — for example “My WhatsApp” or “Mum’s phone”. You can skip this and use the default.</p>
+
+      <form class="mt-4" action="qr-preparing.html" method="get" data-od-id="name-form">
+        <div class="field">
+          <label for="conn-name">Connection name</label>
+          <input class="input" id="conn-name" type="text" value="My WhatsApp" maxlength="40" autocomplete="off">
+          <p class="hint">Only you see this name. The phone number is always shown partially hidden.</p>
+        </div>
+        <div class="btn-row mt-4">
+          <button class="btn btn--accent btn--block" type="submit" data-od-id="name-continue">Continue — create QR code</button>
+          <a class="btn btn--quiet" href="guard-consent.html" data-od-id="name-back">Change my consent choices</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Next: scan a QR code with the phone that runs this WhatsApp account.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

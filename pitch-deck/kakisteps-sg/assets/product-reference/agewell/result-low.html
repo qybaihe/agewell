@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Result — Low risk — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="result-hero" data-od-id="result-hero">
+    <div class="container container--reading">
+      <p class="eyebrow">Analysis result · Appointment</p>
+      <span class="risk risk--low risk--lg" data-od-id="risk-badge">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-6"/></svg>
+        Low risk
+      </span>
+      <h1>This looks like a real clinic appointment.</h1>
+      <p class="muted">No scam signals were found in this message. “Low risk” means nothing suspicious was detected — it is never a guarantee that content is 100% safe.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="result-read">
+    <div class="container">
+      <div class="result-grid">
+        <div class="stack-lg">
+          <div class="answer-block" data-od-id="result-what">
+            <h3>What is this?</h3>
+            <p>An appointment reminder from <strong>Hougang Family Clinic</strong>. It asks you to attend on <strong>Tuesday 12 August at 10:40am</strong>, bring your NRIC and medication list, and reply “R” if you need to reschedule.</p>
+          </div>
+
+          <div class="answer-block answer-block--accent" data-od-id="result-next">
+            <h3>What to do now</h3>
+            <p><strong>Save the date.</strong> Add it to your calendar so you don’t miss it — then bring your NRIC and medication list on the day.</p>
+          </div>
+
+          <div class="card" data-od-id="result-facts">
+            <h4>Details we could confirm</h4>
+            <ul class="infolist">
+              <li><span class="k">Date</span><span class="v">Tuesday 12 August</span></li>
+              <li><span class="k">Time</span><span class="v">10:40 am</span></li>
+              <li><span class="k">Place</span><span class="v">Hougang Family Clinic</span></li>
+            </ul>
+            <p class="muted mt-2" style="font-size:var(--fs-caption)">Only details stated in the message are shown. Nothing is guessed.</p>
+          </div>
+
+          <div class="card" data-od-id="result-evidence">
+            <h4>Why we read it this way</h4>
+            <ul class="evidence">
+              <li>Names a real clinic and asks for <mark>NRIC and medication list</mark> — typical of genuine appointment reminders.</li>
+              <li>No links, no payment requests, no urgency or threats.</li>
+              <li>Offers a normal <mark>reply “R” to reschedule</mark> path instead of pushing you to a website.</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="stack-lg" data-od-id="result-side">
+          <div class="readbar" data-readbar data-od-id="readbar">
+            <button type="button" aria-pressed="false" aria-label="Read this explanation aloud">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <div style="flex:1; min-width:0">
+              <div class="label">Listen to this explanation</div>
+              <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+
+          <div class="card card--surface" data-od-id="result-actions">
+            <h4>Safe actions</h4>
+            <div class="stack mt-2">
+              <button class="btn btn--block" type="button" data-od-id="action-calendar">Add calendar reminder</button>
+              <button class="btn btn--secondary btn--block" type="button" data-od-id="action-share">Share with family</button>
+            </div>
+            <p class="muted mt-2" style="font-size:var(--fs-caption)">This message contains a real date, so a reminder can be created.</p>
+          </div>
+
+          <div class="card" data-od-id="result-more">
+            <h4>Not quite right?</h4>
+            <div class="stack mt-2">
+              <a class="btn btn--ghost btn--sm btn--block" href="analyze-choose.html" data-od-id="action-rerun">Analyse again</a>
+              <a class="btn btn--quiet btn--sm" href="home.html" data-od-id="action-home">Back to Home</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">This analysis reflects only the content you submitted. When in doubt, call the clinic on its official number.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

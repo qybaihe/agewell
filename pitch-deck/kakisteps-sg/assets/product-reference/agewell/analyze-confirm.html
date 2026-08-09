@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm content — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="confirm-main">
+    <div class="container container--reading">
+      <a class="backlink" href="analyze-choose.html" data-od-id="back-choose">← Start over</a>
+      <p class="eyebrow mt-2">Step 3 of 4 · Confirm</p>
+      <h1>Check this is the right content</h1>
+
+      <div class="card mt-3" data-od-id="confirm-preview">
+        <div class="alert-row__top">
+          <span class="chip">Pasted text</span>
+          <span class="chip chip--muted">Demo sample</span>
+        </div>
+        <p class="mt-2" style="font-size:var(--fs-ui); overflow-wrap:anywhere">“Your appointment at Hougang Family Clinic is on <strong>Tue 12 Aug, 10:40am</strong>. Please bring your NRIC and medication list. Reply R to reschedule.”</p>
+      </div>
+
+      <div class="btn-row mt-3" data-od-id="confirm-change">
+        <a class="btn btn--ghost btn--sm" href="analyze-text.html" data-od-id="confirm-edit">Edit text</a>
+        <a class="btn btn--ghost btn--sm" href="analyze-camera.html" data-od-id="confirm-retake">Retake / replace</a>
+      </div>
+
+      <div class="notice notice--accent mt-4" data-od-id="confirm-cloud-note">
+        <p class="notice__title">This content goes to a cloud model — once</p>
+        <p>The text or photo above is sent to a secure cloud model for this single analysis. It is not used to build a profile, and it is not linked to your WhatsApp.</p>
+      </div>
+
+      <div class="mt-3" data-od-id="confirm-consent">
+        <label class="consent">
+          <input type="checkbox" id="consent-processing">
+          <span class="box" aria-hidden="true"></span>
+          <span>
+            <span class="consent__label">I agree to send this content to the cloud model for this analysis.</span>
+            <span class="consent__sub">Required. You can withdraw this any time in Settings → Listening &amp; data.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="btn-row mt-4" data-od-id="confirm-actions">
+        <a class="btn btn--accent btn--block" href="analyze-progress.html" data-od-id="confirm-start">Start analysis</a>
+        <a class="btn btn--quiet" href="analyze-choose.html" data-od-id="confirm-cancel">Cancel this check</a>
+      </div>
+      <p class="muted mt-2" style="font-size:var(--fs-caption)">If consent has not been given yet, “Start analysis” first asks for the agreement above — the analysis never starts silently.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Step 4 of 4 is the result. You can cancel while analysis is running.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

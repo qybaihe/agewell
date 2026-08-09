@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useMutation } from '@tanstack/react-query'
 import type {
   ActionAnalysisResult,
   AnalysisOutcome,
@@ -26,6 +27,7 @@ import type { CopyKey } from '../../i18n/copy'
 import { useI18n } from '../../i18n/i18n-provider'
 import { buildIcs, downloadIcs, parseCalendarDate } from '../../lib/ics'
 import { shareSafeSummary } from '../../lib/share'
+import { api } from '../../lib/api-client'
 import { useAnalyse } from './analyse-context'
 
 function kindLabel(kind: ArtifactKind, t: ReturnType<typeof useI18n>['t']): string {
@@ -91,8 +93,9 @@ function designOutcome(): AnalysisOutcome | null {
 }
 
 function ResultActions({ result }: { result: ActionAnalysisResult }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const toast = useToast()
+  const session = useOwnerSession()
   const date = parseCalendarDate(result.deadline)
   const actions = result.actions.filter((action) => {
     if (action === 'create_reminder') return date !== null
@@ -101,6 +104,19 @@ function ResultActions({ result }: { result: ActionAnalysisResult }) {
     return true
   })
   const summary = `${result.title}\n\n${result.simpleSummary}\n\n${result.nextStep}`
+  const email = useMutation({
+    mutationFn: () => api.emailAnalysis(result, language),
+    onSuccess: (delivery) =>
+      toast.showToast({
+        title:
+          delivery.provider === 'mock'
+            ? t('result.emailDemoSent')
+            : t('result.emailSent', { recipient: delivery.recipientMasked })
+      }),
+    onError: () =>
+      toast.showToast({ title: t('common.errorTitle'), message: t('result.emailFailed') })
+  })
+  const userAccount = session.data?.userAccount
 
   const addCalendar = () => {
     if (!date) return
@@ -130,6 +146,23 @@ function ResultActions({ result }: { result: ActionAnalysisResult }) {
     <Card surface>
       <h4>{t('result.actions')}</h4>
       <div className="stack mt-2">
+        {userAccount?.childEmail ? (
+          <Button block loading={email.isPending} onClick={() => email.mutate()}>
+            {t('result.emailChild')}
+          </Button>
+        ) : (
+          <ButtonLink
+            block
+            variant="secondary"
+            to={
+              userAccount
+                ? '/account?return=%2Fanalyse%2Fresult'
+                : '/account/register?return=%2Fanalyse%2Fresult'
+            }
+          >
+            {userAccount ? t('result.addChildEmail') : t('result.loginToEmail')}
+          </ButtonLink>
+        )}
         {actions.map((action) => {
           if (action === 'create_reminder') {
             return (

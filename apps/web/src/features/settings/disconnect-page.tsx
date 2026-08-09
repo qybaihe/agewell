@@ -39,6 +39,7 @@ export function DisconnectPage() {
   })
   const account = accounts.data?.[0]
   const count = alerts.data?.alerts.length ?? 0
+  const countLabel = alerts.data?.nextCursor ? `${count}+` : count
   const disconnect = useMutation({
     mutationFn: async () => {
       if (!account || !choice) throw new Error('missing selection')
@@ -102,7 +103,7 @@ export function DisconnectPage() {
               options={[
                 {
                   value: 'keep',
-                  label: t('settings.keepAlerts', { count }),
+                  label: t('settings.keepAlerts', { count: countLabel }),
                   description: t('settings.keepAlertsSub')
                 },
                 {

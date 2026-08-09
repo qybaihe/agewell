@@ -60,7 +60,11 @@ async function injectAndOpenAlert(page: Page, kind: 'scam_text' | 'scam_image'):
 
 test('first visit → session → manual text → high-risk result', async ({ page }) => {
   await openHome(page)
-  await page.getByRole('link', { name: /Start a check/ }).click()
+  await expect(page.getByRole('link', { name: /Open camera/ })).toHaveAttribute(
+    'href',
+    '/analyse/camera'
+  )
+  await page.getByRole('link', { name: /Upload or paste text instead/ }).click()
   await page.getByRole('link', { name: /Type or paste text/ }).click()
   await page
     .getByLabel('Message text')
@@ -160,6 +164,13 @@ test('pause and resume persist after refresh', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Monitoring is paused' })).toBeVisible()
   await page.getByRole('button', { name: 'Resume monitoring' }).click()
   await expect(page.getByRole('heading', { name: 'Listening for new messages' })).toBeVisible()
+
+  await page.goto('/settings')
+  await page.getByRole('link', { name: 'Review my consents' }).click()
+  await expect(page.getByRole('checkbox').nth(0)).toBeChecked()
+  await expect(page.getByRole('checkbox').nth(1)).toBeChecked()
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page).toHaveURL(/\/settings$/)
 })
 
 test('dashboard renders reconnecting, disconnected, and re-authorisation states', async ({
@@ -193,6 +204,11 @@ test('QR expiry clears the old image and a fresh connection replaces it', async 
   await jsonRequest(page, 'POST', '/api/v1/whatsapp/accounts', { label: 'QR expiry check' })
   await page.goto('/guard/setup/qr')
   const qr = page.getByRole('img', { name: /Linked Devices QR code/ })
+  await expect(qr).toBeVisible()
+
+  // QR payloads are memory-only. A page refresh recovers through the account
+  // status + connect contract and asks the backend to emit a fresh QR.
+  await page.reload()
   await expect(qr).toBeVisible()
   const firstImage = await qr.elementHandle()
   expect(firstImage).not.toBeNull()
@@ -255,11 +271,111 @@ test('alert filters use stable URLs and keep handled alerts available', async ({
 
 test('English and Chinese choice persists through a full refresh', async ({ page }) => {
   await openHome(page)
-  await page.getByRole('button', { name: '中文' }).click()
-  await expect(page.getByRole('heading', { name: /一条消息或一张照片/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: '中文' })).toHaveCount(0)
+  await page.goto('/settings')
+  await page.getByRole('radio', { name: '简体中文' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: '设置' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await page.reload()
-  await expect(page.getByRole('heading', { name: /一条消息或一张照片/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: '中文' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { level: 1, name: '设置' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: '简体中文' })).toBeChecked()
+  await expect(page.getByRole('button', { name: 'English' })).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+  await page.goto('/analyse/demo')
+  await expect(page.getByRole('heading', { name: '选择一个样本体验完整流程' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /诊所预约信/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /可疑消息/ })).toBeVisible()
+})
+
+test('web app metadata exposes a standalone, camera-first install experience', async ({ page }) => {
+  const manifestResponse = await page.request.get('/manifest.webmanifest')
+  expect(manifestResponse.ok()).toBe(true)
+  const manifest = (await manifestResponse.json()) as {
+    display: string
+    start_url: string
+    icons: Array<{ sizes: string; purpose: string }>
+    shortcuts: Array<{ url: string }>
+  }
+  expect(manifest.display).toBe('standalone')
+  expect(manifest.start_url).toBe('/')
+  expect(manifest.icons.some((icon) => icon.sizes === '512x512')).toBe(true)
+  expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(true)
+  expect(manifest.shortcuts[0]?.url).toBe('/analyse/camera')
+
+  const serviceWorkerResponse = await page.request.get('/sw.js')
+  expect(serviceWorkerResponse.ok()).toBe(true)
+  expect(await serviceWorkerResponse.text()).toContain("url.pathname.startsWith('/api/')")
+
+  await page.goto('/')
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+    'href',
+    '/manifest.webmanifest'
+  )
+  await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute(
+    'content',
+    'yes'
+  )
+})
+
+test('mobile account memory, child email, result delivery, logout, and login work end to end', async ({
+  page
+}, testInfo) => {
+  await openHome(page)
+  const dock = page.locator('.mobile-dock')
+  if (testInfo.project.name === 'mobile') {
+    await expect(dock).toBeVisible()
+    await expect(dock.getByRole('link', { name: 'Camera' })).toHaveAttribute(
+      'href',
+      '/analyse/camera'
+    )
+    await expect(dock.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
+    await expect(dock.getByRole('link', { name: 'Account' })).toHaveCount(0)
+  } else await expect(dock).toBeHidden()
+
+  await page.goto('/account/register')
+  const accountEmail = `parent-${testInfo.project.name}@example.com`
+  await page.getByLabel('Email address').fill(accountEmail)
+  await page.getByLabel('Password', { exact: true }).fill('long-e2e-password-42')
+  await page.getByLabel('Confirm password').fill('long-e2e-password-42')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: 'Your safety home' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /One message or photo/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Take a photo/ })).toHaveAttribute(
+    'href',
+    '/analyse/camera'
+  )
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveCount(0)
+
+  await page.goto('/account')
+  await expect(page.getByRole('heading', { name: 'Your KakiSteps account' })).toBeVisible()
+
+  await page.getByLabel('Child or caregiver email').fill('daughter@example.net')
+  await page.getByRole('button', { name: 'Save family email' }).click()
+  await expect(page.getByText('Family email saved.')).toBeVisible()
+
+  await page.goto('/analyse/result?designState=high')
+  await page.getByRole('button', { name: 'Email child / caregiver' }).click()
+  await expect(page.getByText('Demo email created successfully.')).toBeVisible()
+
+  await page.goto('/account')
+  await page.reload()
+  await expect(page.getByText(accountEmail)).toBeVisible()
+  await expect(page.getByLabel('Child or caregiver email')).toHaveValue('daughter@example.net')
+  await page.getByRole('button', { name: 'Log out on this device' }).click()
+  await expect(page).toHaveURL(/\/account\/login/)
+
+  await page.getByLabel('Email address').fill(accountEmail)
+  await page.getByLabel('Password', { exact: true }).fill('long-e2e-password-42')
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('heading', { name: 'Your safety home' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Your safety home' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /One message or photo/ })).toHaveCount(0)
+
+  await page.goto('/account')
+  await expect(page.getByRole('heading', { name: 'Your KakiSteps account' })).toBeVisible()
+  await expect(page.getByLabel('Child or caregiver email')).toHaveValue('daughter@example.net')
 })
 
 test('all five manual-result presentations remain explicit and non-colour-only', async ({
@@ -302,6 +418,17 @@ test('purge, unlink, and double-confirmed erase complete destructive flows', asy
   await expect(
     page.getByRole('heading', { name: 'Quiet protection for new WhatsApp messages.' })
   ).toBeVisible()
+
+  await page.getByRole('link', { name: 'Start setup' }).click()
+  await page.getByRole('link', { name: 'Continue to consent' }).click()
+  await page.getByRole('checkbox').nth(0).check()
+  await page.getByRole('checkbox').nth(1).check()
+  await page.getByRole('button', { name: 'Continue setup' }).click()
+  await expect(page.getByRole('heading', { name: 'Reconnect “My safety line”' })).toBeVisible()
+  await expect(page.getByLabel('Connection name')).toHaveValue('My safety line')
+  await expect(page.getByLabel('Connection name')).toHaveAttribute('readonly', '')
+  await page.getByRole('button', { name: /create QR code/i }).click()
+  await expect(page.getByRole('img', { name: /Linked Devices QR code/ })).toBeVisible()
 
   await page.goto('/settings/erase')
   await page.getByRole('checkbox').check()

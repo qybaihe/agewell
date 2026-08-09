@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erase all data — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="erase-main">
+    <div class="container container--reading">
+      <a class="backlink" href="settings.html" data-od-id="back-settings">← Settings</a>
+      <p class="eyebrow mt-2">The most careful action in this product</p>
+      <h1>Erase all data?</h1>
+      <p class="muted">This returns KakiSteps SG on this device to a completely fresh state — as if opened for the first time.</p>
+
+      <div class="card mt-4" data-od-id="erase-summary">
+        <h4>Everything below is permanently deleted</h4>
+        <ul class="checklist mt-2">
+          <li><span class="mk">×</span><span>WhatsApp authorisation and the Linked Device session</span></li>
+          <li><span class="mk">×</span><span>All 6 saved alert excerpts and verdicts</span></li>
+          <li><span class="mk">×</span><span>Both Trusted Contacts</span></li>
+          <li><span class="mk">×</span><span>Language, voice and consent settings</span></li>
+          <li><span class="mk">×</span><span>This anonymous device session</span></li>
+        </ul>
+        <p class="muted mt-2" style="font-size:var(--fs-caption)">Your WhatsApp messages themselves are untouched — they never lived here.</p>
+      </div>
+
+      <div class="mt-3" data-od-id="erase-ack">
+        <label class="consent">
+          <input type="checkbox">
+          <span class="box" aria-hidden="true"></span>
+          <span>
+            <span class="consent__label">I understand this cannot be undone.</span>
+            <span class="consent__sub">Required before the erase button unlocks.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="btn-row mt-4" data-od-id="erase-actions">
+        <button class="btn btn--block" type="button" data-sheet-open="sheet-erase" data-od-id="erase-confirm">Erase everything</button>
+        <a class="btn btn--secondary btn--block" href="settings.html" data-od-id="erase-cancel">Cancel</a>
+      </div>
+
+      <p class="muted mt-3" style="font-size:var(--fs-caption)" data-od-id="erase-states">While erasing, the button locks so it can’t run twice. If erasing partially fails (e.g. the network dropped), you’ll see exactly what is not yet deleted — with a retry — never a false “done”.</p>
+    </div>
+  </section>
+</main>
+
+<div class="sheet-backdrop" id="sheet-erase" hidden data-od-id="sheet-erase">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-erase-title">
+    <h3 id="sheet-erase-title">Final confirmation</h3>
+    <p><strong>Everything</strong> KakiSteps SG holds on this device will be permanently deleted: WhatsApp authorisation, alerts, Trusted Contacts, settings and this session. There is no recovery.</p>
+    <div class="btn-row mt-3">
+      <a class="btn btn--block" href="home.html" data-od-id="sheet-erase-do">Yes — erase all data</a>
+      <button class="btn btn--secondary btn--block" type="button" data-sheet-close data-od-id="sheet-erase-back">Keep my data</button>
+    </div>
+  </div>
+</div>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">After a successful erase you land on a fresh Home screen with no history.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

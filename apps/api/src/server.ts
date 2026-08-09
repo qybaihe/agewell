@@ -18,6 +18,7 @@ async function main(): Promise<void> {
       port: config.port,
       mode: config.modelMode,
       whatsappMode: config.whatsappMode,
+      emailMode: config.email.mode,
       dataDir: config.dataDir
     },
     'KakiSteps SG starting'
@@ -79,10 +80,7 @@ async function main(): Promise<void> {
 
   // Restore linked sessions with consent + existing auth state.
   await services.sessionManager.restoreAll().catch((err) => {
-    logger.error(
-      { errorCode: err instanceof Error ? err.name : 'unknown' },
-      'restore failed'
-    )
+    logger.error({ errorCode: err instanceof Error ? err.name : 'unknown' }, 'restore failed')
   })
 
   const expirationTimer = setInterval(() => {

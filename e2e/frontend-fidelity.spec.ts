@@ -355,10 +355,14 @@ async function captureCoreViewportMatrix(browser: Browser): Promise<void> {
       await capture(page, 'core', state, viewport, 'core-viewports')
     }
     if (viewport.width === 360) {
+      await page.goto('/settings')
+      await page.getByRole('radio', { name: '简体中文' }).click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
       await page.goto('/')
-      await page.getByRole('button', { name: '中文' }).click()
       await capture(page, 'core', 'home-zh-CN', viewport, 'core-viewports')
-      await page.getByRole('button', { name: 'EN' }).click()
+      await page.goto('/settings')
+      await page.getByRole('radio', { name: 'English' }).click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     }
   }
   await context.close()

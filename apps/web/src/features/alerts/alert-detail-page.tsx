@@ -5,6 +5,7 @@ import { ReadAloudBar } from '../../components/ui/read-aloud-bar'
 import {
   BackLink,
   Button,
+  ButtonLink,
   Card,
   Container,
   EmptyState,
@@ -56,6 +57,18 @@ export function AlertDetailPage() {
     },
     onError: () =>
       toast.showToast({ title: t('common.errorTitle'), message: t('common.errorBody') })
+  })
+  const email = useMutation({
+    mutationFn: () => api.emailAlert(alertId, language),
+    onSuccess: (delivery) =>
+      toast.showToast({
+        title:
+          delivery.provider === 'mock'
+            ? t('result.emailDemoSent')
+            : t('result.emailSent', { recipient: delivery.recipientMasked })
+      }),
+    onError: () =>
+      toast.showToast({ title: t('common.errorTitle'), message: t('result.emailFailed') })
   })
 
   if (alertQuery.isPending) return <LoadingPage label={t('common.loading')} />
@@ -151,6 +164,25 @@ export function AlertDetailPage() {
               <Card surface>
                 <h4>{t('alerts.actions')}</h4>
                 <div className="stack mt-2">
+                  {session.data?.userAccount?.childEmail ? (
+                    <Button block loading={email.isPending} onClick={() => email.mutate()}>
+                      {t('result.emailChild')}
+                    </Button>
+                  ) : (
+                    <ButtonLink
+                      block
+                      variant="secondary"
+                      to={
+                        session.data?.userAccount
+                          ? `/account?return=${encodeURIComponent(`/guard/alerts/${alert.id}`)}`
+                          : `/account/register?return=${encodeURIComponent(`/guard/alerts/${alert.id}`)}`
+                      }
+                    >
+                      {session.data?.userAccount
+                        ? t('result.addChildEmail')
+                        : t('result.loginToEmail')}
+                    </ButtonLink>
+                  )}
                   <Button block onClick={() => void share()}>
                     {t('alerts.share')}
                   </Button>

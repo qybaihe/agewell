@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { LanguageSchema } from './common.js'
-import { AnalysisOutcomeSchema } from './action-analysis.js'
+import { ActionAnalysisResultSchema, AnalysisOutcomeSchema } from './action-analysis.js'
 import { WhatsAppStateSchema } from './whatsapp.js'
 import { AlertSchema } from './alert.js'
 
@@ -40,6 +40,37 @@ export const SessionCreateResponseSchema = z.object({
 })
 export type SessionCreateResponse = z.infer<typeof SessionCreateResponseSchema>
 
+/** Email/password account contracts. Email values are normalised server-side. */
+export const EmailAddressSchema = z
+  .string()
+  .trim()
+  .min(3)
+  .max(254)
+  .email('Enter a valid email address')
+
+export const AccountPasswordSchema = z.string().min(10, 'Use at least 10 characters').max(128)
+
+export const RegisterRequestSchema = z.object({
+  email: EmailAddressSchema,
+  password: AccountPasswordSchema
+})
+export type RegisterRequest = z.infer<typeof RegisterRequestSchema>
+
+export const LoginRequestSchema = RegisterRequestSchema
+export type LoginRequest = z.infer<typeof LoginRequestSchema>
+
+export const ChildEmailUpdateSchema = z.object({
+  childEmail: EmailAddressSchema.nullable()
+})
+export type ChildEmailUpdate = z.infer<typeof ChildEmailUpdateSchema>
+
+export const UserAccountSummarySchema = z.object({
+  email: EmailAddressSchema,
+  childEmail: EmailAddressSchema.nullable().default(null),
+  createdAt: z.string().datetime()
+})
+export type UserAccountSummary = z.infer<typeof UserAccountSummarySchema>
+
 /** Session summary returned to the browser. */
 export const SessionSummarySchema = z.object({
   sessionId: z.string().uuid(),
@@ -48,6 +79,7 @@ export const SessionSummarySchema = z.object({
   consentAt: z.string().datetime().nullable().default(null),
   language: LanguageSchema,
   speechEnabled: z.boolean(),
+  userAccount: UserAccountSummarySchema.nullable().default(null),
   whatsappAccount: z
     .object({
       id: z.string().uuid(),
@@ -59,6 +91,25 @@ export const SessionSummarySchema = z.object({
     .default(null)
 })
 export type SessionSummary = z.infer<typeof SessionSummarySchema>
+
+export const EmailDeliveryResponseSchema = z.object({
+  ok: z.literal(true),
+  provider: z.enum(['mock', 'resend']),
+  deliveryId: z.string().min(1).max(200),
+  recipientMasked: z.string().min(3).max(254)
+})
+export type EmailDeliveryResponse = z.infer<typeof EmailDeliveryResponseSchema>
+
+export const SendAnalysisEmailRequestSchema = z.object({
+  result: ActionAnalysisResultSchema,
+  language: LanguageSchema.default('en')
+})
+export type SendAnalysisEmailRequest = z.infer<typeof SendAnalysisEmailRequestSchema>
+
+export const SendAlertEmailRequestSchema = z.object({
+  language: LanguageSchema.default('en')
+})
+export type SendAlertEmailRequest = z.infer<typeof SendAlertEmailRequestSchema>
 
 export const ConsentRequestSchema = z.object({
   version: z.number().int().min(1).default(1)
@@ -187,12 +238,19 @@ export const ModelHealthSchema = z.object({
 })
 export type ModelHealth = z.infer<typeof ModelHealthSchema>
 
+export const EmailHealthSchema = z.object({
+  mode: z.enum(['mock', 'resend']),
+  configured: z.boolean()
+})
+export type EmailHealth = z.infer<typeof EmailHealthSchema>
+
 export const HealthResponseSchema = z.object({
   ok: z.boolean(),
   uptime: z.number(),
   database: z.boolean(),
   dataVolume: z.boolean(),
   model: ModelHealthSchema,
+  email: EmailHealthSchema.default({ mode: 'mock', configured: true }),
   whatsapp: WhatsAppStateSchema.shape.status,
   demoControls: z.boolean()
 })

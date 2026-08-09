@@ -45,6 +45,7 @@ export function SettingsPage() {
   })
   const account = accounts.data?.[0]
   const status = account?.status ?? 'idle'
+  const guardConfigured = Boolean(account && status !== 'idle')
   const voice = useSpeech(t('settings.voiceSample'), language)
 
   const speechSetting = useMutation({
@@ -78,6 +79,7 @@ export function SettingsPage() {
   if (session.isPending || accounts.isPending || alerts.isPending)
     return <LoadingPage label={t('common.loading')} />
   const alertCount = alerts.data?.alerts.length ?? 0
+  const alertCountLabel = alerts.data?.nextCursor ? `${alertCount}+` : alertCount
   const consentDate = session.data?.consentAt
     ? new Intl.DateTimeFormat(language === 'zh-CN' ? 'zh-CN' : 'en-SG', {
         dateStyle: 'medium',
@@ -87,7 +89,7 @@ export function SettingsPage() {
 
   return (
     <AppShell>
-      <PageSection id="settings-head">
+      <PageSection id="settings-head" className="settings-page-head">
         <Container reading>
           <p className="eyebrow">{t('settings.eyebrow')}</p>
           <h1>{t('settings.title')}</h1>
@@ -95,46 +97,75 @@ export function SettingsPage() {
         </Container>
       </PageSection>
 
-      <PageSection id="settings-language">
+      <PageSection id="settings-account" className="settings-section">
+        <Container reading>
+          <h2>{t('account.profileTitle')}</h2>
+          <p className="muted">
+            {session.data?.userAccount ? t('account.signedInLead') : t('account.lead')}
+          </p>
+          <Card className="mt-3 settings-card">
+            {session.data?.userAccount ? (
+              <InfoList
+                items={[
+                  { label: t('account.emailLabel'), value: session.data.userAccount.email },
+                  {
+                    label: t('account.childEmailLabel'),
+                    value: session.data.userAccount.childEmail ?? t('common.notAvailable')
+                  }
+                ]}
+              />
+            ) : (
+              <p>{t('account.memoryBody')}</p>
+            )}
+            <div className="btn-row mt-3">
+              <ButtonLink variant="secondary" small to="/account">
+                {session.data?.userAccount
+                  ? t('account.childEmailTitle')
+                  : t('account.registerButton')}
+              </ButtonLink>
+              {!session.data?.userAccount ? (
+                <ButtonLink variant="ghost" small to="/account/login">
+                  {t('account.loginButton')}
+                </ButtonLink>
+              ) : null}
+            </div>
+          </Card>
+        </Container>
+      </PageSection>
+
+      <PageSection id="settings-language" className="settings-section">
         <Container reading>
           <h2>{t('settings.language')}</h2>
           <p className="muted">{t('settings.languageBody')}</p>
           <div
-            className="radio-cards mt-3"
+            className="settings-language-picker mt-3"
             role="radiogroup"
             aria-label={t('settings.language')}
             aria-busy={isSaving || undefined}
           >
-            <label className="radio-card">
+            <label className="settings-language-option">
               <input
                 type="radio"
                 name="language"
                 checked={language === 'en'}
                 onChange={() => setLanguage('en')}
               />
-              <span className="dot-out" aria-hidden="true" />
-              <span>
-                <span className="radio-card__label">{t('settings.english')}</span>
-              </span>
+              <span>{t('settings.english')}</span>
             </label>
-            <label className="radio-card">
+            <label className="settings-language-option">
               <input
                 type="radio"
                 name="language"
                 checked={language === 'zh-CN'}
                 onChange={() => setLanguage('zh-CN')}
               />
-              <span className="dot-out" aria-hidden="true" />
-              <span>
-                <span className="radio-card__label">{t('settings.chinese')}</span>
-                <span className="radio-card__sub">{t('settings.chineseSub')}</span>
-              </span>
+              <span>{t('settings.chinese')}</span>
             </label>
           </div>
         </Container>
       </PageSection>
 
-      <PageSection id="settings-voice">
+      <PageSection id="settings-voice" className="settings-section">
         <Container reading>
           <h2>{t('settings.voice')}</h2>
           <p className="muted">{t('settings.voiceBody')}</p>
@@ -160,7 +191,7 @@ export function SettingsPage() {
         </Container>
       </PageSection>
 
-      <PageSection id="settings-whatsapp">
+      <PageSection id="settings-whatsapp" className="settings-section">
         <Container reading>
           <h2>{t('settings.whatsapp')}</h2>
           <Card className="mt-3">
@@ -178,8 +209,12 @@ export function SettingsPage() {
               />
             </div>
             <div className="btn-row mt-3">
-              <ButtonLink variant="secondary" small to={account ? '/guard' : '/guard/setup'}>
-                {account ? t('settings.openDashboard') : t('guard.start')}
+              <ButtonLink
+                variant="secondary"
+                small
+                to={guardConfigured ? '/guard' : '/guard/setup'}
+              >
+                {guardConfigured ? t('settings.openDashboard') : t('guard.start')}
               </ButtonLink>
               {account && status === 'ready' ? (
                 <Button
@@ -214,7 +249,7 @@ export function SettingsPage() {
                   {t('contacts.title')}
                 </ButtonLink>
               ) : null}
-              {account ? (
+              {account && status !== 'idle' ? (
                 <ButtonLink variant="ghost" small to="/settings/disconnect">
                   {t('guard.disconnect')}
                 </ButtonLink>
@@ -224,7 +259,7 @@ export function SettingsPage() {
         </Container>
       </PageSection>
 
-      <PageSection id="settings-data">
+      <PageSection id="settings-data" className="settings-section">
         <Container reading>
           <h2>{t('settings.data')}</h2>
           <Card className="mt-3">
@@ -238,14 +273,14 @@ export function SettingsPage() {
                 },
                 { label: t('settings.consentGiven'), value: consentDate },
                 { label: t('settings.history'), value: t('settings.never') },
-                { label: t('settings.alertCount'), value: alertCount }
+                { label: t('settings.alertCount'), value: alertCountLabel }
               ]}
             />
             <div className="btn-row mt-3">
               <ButtonLink variant="ghost" small to="/guard/setup/how">
                 {t('settings.readHandling')}
               </ButtonLink>
-              <ButtonLink variant="ghost" small to="/guard/setup/consent">
+              <ButtonLink variant="ghost" small to="/guard/setup/consent?return=settings">
                 {t('settings.reviewConsent')}
               </ButtonLink>
             </div>
@@ -253,7 +288,7 @@ export function SettingsPage() {
         </Container>
       </PageSection>
 
-      <PageSection id="settings-danger">
+      <PageSection id="settings-danger" className="settings-section">
         <Container reading>
           <h2>{t('settings.careful')}</h2>
           <p className="muted">{t('settings.carefulBody')}</p>

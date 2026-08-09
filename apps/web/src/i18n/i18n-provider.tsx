@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Language, SessionSummary } from '@kakisteps/domain'
 import { api } from '../lib/api-client'
@@ -20,13 +20,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const session = useOwnerSession()
   const language = session.data?.language ?? 'en'
 
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
+
   const mutation = useMutation({
     mutationFn: (next: Language) => api.updateSettings({ language: next }),
     onMutate: async (next) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.session })
       const previous = queryClient.getQueryData<SessionSummary>(queryKeys.session)
       if (previous) queryClient.setQueryData(queryKeys.session, { ...previous, language: next })
-      document.documentElement.lang = next === 'zh-CN' ? 'zh-CN' : 'en'
       return { previous }
     },
     onError: (_error, _next, context) => {

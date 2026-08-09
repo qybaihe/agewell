@@ -37,9 +37,9 @@ describe('configuration boundaries', () => {
   it('requires both a key and text model in live mode', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kakisteps-live-config-'))
     try {
-      expect(() =>
-        loadConfig({ DATA_DIR: dir, MODEL_MODE: 'live', LLM_API_KEY: '' })
-      ).toThrow('LLM_API_KEY')
+      expect(() => loadConfig({ DATA_DIR: dir, MODEL_MODE: 'live', LLM_API_KEY: '' })).toThrow(
+        'LLM_API_KEY'
+      )
       expect(() =>
         loadConfig({
           DATA_DIR: dir,
@@ -61,7 +61,8 @@ describe('configuration boundaries', () => {
           DATA_DIR: dir,
           NODE_ENV: 'production',
           COOKIE_SECRET: '',
-          SESSION_TOKEN_PEPPER: ''
+          SESSION_TOKEN_PEPPER: '',
+          ACCOUNT_DATA_ENCRYPTION_KEY: ''
         })
       ).toThrow('Production requires')
       const config = loadConfig({
@@ -69,10 +70,30 @@ describe('configuration boundaries', () => {
         NODE_ENV: 'production',
         COOKIE_SECRET: 'production-cookie-value',
         SESSION_TOKEN_PEPPER: 'production-pepper-value',
+        ACCOUNT_DATA_ENCRYPTION_KEY: 'production-account-data-value',
         WHATSAPP_MODE: 'fake',
         ENABLE_DEMO_CONTROLS: 'true'
       })
       expect(config.enableDemoControls).toBe(false)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('requires Resend credentials only when real email delivery is enabled', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kakisteps-email-config-'))
+    try {
+      expect(() =>
+        loadConfig({ DATA_DIR: dir, EMAIL_MODE: 'resend', RESEND_API_KEY: '', EMAIL_FROM: '' })
+      ).toThrow('RESEND_API_KEY')
+      const config = loadConfig({
+        DATA_DIR: dir,
+        EMAIL_MODE: 'resend',
+        RESEND_API_KEY: 'test-key',
+        EMAIL_FROM: 'KakiSteps <alerts@example.com>',
+        EMAIL_TIMEOUT_MS: '4321'
+      })
+      expect(config.email).toMatchObject({ mode: 'resend', timeoutMs: 4321 })
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

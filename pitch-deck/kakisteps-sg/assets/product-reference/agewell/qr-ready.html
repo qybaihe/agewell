@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan the QR code — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="qr-ready">
+    <div class="container container--reading">
+      <p class="eyebrow center">Setup · Step 4 of 4 · QR connection</p>
+      <h1 class="center">Scan with WhatsApp on the phone</h1>
+      <p class="muted center">On the phone that uses this WhatsApp account: open <strong>WhatsApp → Settings → Linked Devices → Link a Device</strong>, then point the camera at this code.</p>
+
+      <div class="mt-4" data-od-id="qr-block">
+        <div class="qr-frame" data-od-id="qr-frame">
+          <!-- Stylised QR placeholder (not a live code) -->
+          <svg viewBox="0 0 21 21" fill="currentColor" aria-label="QR code placeholder" role="img">
+            <rect x="0" y="0" width="7" height="7"/><rect x="1.5" y="1.5" width="4" height="4" fill="#ffffff"/><rect x="2.5" y="2.5" width="2" height="2"/>
+            <rect x="14" y="0" width="7" height="7"/><rect x="15.5" y="1.5" width="4" height="4" fill="#ffffff"/><rect x="16.5" y="2.5" width="2" height="2"/>
+            <rect x="0" y="14" width="7" height="7"/><rect x="1.5" y="15.5" width="4" height="4" fill="#ffffff"/><rect x="2.5" y="16.5" width="2" height="2"/>
+            <rect x="9" y="1" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/>
+            <rect x="9" y="9" width="2" height="2"/><rect x="13" y="9" width="2" height="2"/><rect x="17" y="9" width="2" height="2"/>
+            <rect x="9" y="13" width="2" height="2"/><rect x="11" y="15" width="2" height="2"/><rect x="15" y="13" width="2" height="2"/>
+            <rect x="13" y="17" width="2" height="2"/><rect x="17" y="15" width="2" height="2"/><rect x="19" y="19" width="2" height="2"/>
+            <rect x="9" y="19" width="2" height="2"/><rect x="19" y="11" width="2" height="2"/>
+          </svg>
+        </div>
+        <p class="qr-countdown" data-qr-countdown="58">This QR code stays valid for another 0:58</p>
+      </div>
+
+      <div class="notice mt-4" data-od-id="qr-auto">
+        <p class="notice__title">No button needed after scanning</p>
+        <p>As soon as the phone scans the code, this page moves on by itself. There is nothing to tap here.</p>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center" data-od-id="qr-actions">
+        <a class="btn btn--ghost" href="qr-ready.html" data-od-id="qr-trouble">Can’t scan it? Get a fresh code</a>
+        <a class="btn btn--quiet" href="guard-overview.html" data-od-id="qr-cancel">Cancel setup</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">This QR is only for linking this one WhatsApp account. It is never shown outside this session.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

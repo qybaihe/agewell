@@ -8,7 +8,7 @@
 
 ## 1. 结论
 
-设计包除 `index.html`（原型目录）和 `ia.html`（信息架构文档）外的 **46 个生产页面/状态**，均已映射到同一个 React 19 应用。应用没有 iframe、整页 HTML 注入、平行前端、前端假成功 mutation 或第二套 domain schema。REST server state 由 TanStack Query 管理，WebSocket 只传递经过共享 Zod schema 验证的增量事件。
+设计包除 `index.html`（原型目录）和 `ia.html`（信息架构文档）外的 **46 个生产页面/状态**，均已映射到同一个 React 19 应用；其上新增账号、登录、注册和家庭邮箱扩展页。应用没有 iframe、整页 HTML 注入、平行前端、前端假成功 mutation 或第二套 domain schema。REST server state 由 TanStack Query 管理，WebSocket 只传递经过共享 Zod schema 验证的增量事件。
 
 视觉实现直接采用设计包的七色 palette、type scale、8px grid、reading/container 宽度、720/1024 断点、边框、圆角、pill 按钮和状态几何。Playwright 对 24 个关键状态在 390×844 与 1440×900 生成了 reference/app 成对截图，并对 Home、Analyse、Result、Guard 完成全部九个要求视口的截图与 overflow 检查。
 
@@ -16,7 +16,7 @@
 
 | 区域             |   数量 | React route / state            | 覆盖状态                                                                                          |
 | ---------------- | -----: | ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Home             |      1 | `/`                            | session、Guard、recent alerts、demo capability 均来自真实 query                                   |
+| Home             |      1 | `/`                            | 原匿名 Landing；登录后 personal home 为新增状态，session、Guard、alerts、家庭邮箱来自真实 query   |
 | Manual Analysis  |     12 | `/analyse/*`                   | choose、camera、upload、text、demo、confirm、progress、low、medium、high、uncertain、not analysed |
 | Guard setup / QR |     10 | `/guard/setup/*`               | overview、how、consent、name、preparing、ready、expired、connecting、success、failed              |
 | Guard dashboard  |      5 | `/guard`                       | ready、paused、reconnecting、disconnected、auth failure                                           |
@@ -37,11 +37,11 @@
 - 8px baseline；8px card radius；1px 常规边框；3px 强边框；pill actions。
 - `--maxw: 1120px`、`--maxw-reading: 680px`；mobile-first，720px/1024px 扩展。
 - High/medium/low/uncertain/failed 均使用图形、边框、字重和文字，不只依赖颜色。
-- 所有生产小按钮和语言按钮最低触控高度提升到 48px；这是相对静态稿中个别 40/44px 控件的可访问性修正。
+- 主要生产按钮最低触控高度为 48px；右上角语言入口改为单一目标语言文字，视觉上不再是双按钮胶囊，同时保留 44px 触控高度。
 
 ### Components
 
-`AppShell`、`TopBar`、`BrandMark`、`PrimaryNav`、`LanguageToggle`、`PageSection`、`Container`、`BackLink`、`Button` variants、`Card`、`ActionCard`、`ChoiceCard`、`Chip`、`FilterChip`、`RiskBadge`、`StatusBadge`、`Notice`、`InfoList`、`ProgressSteps`、`Checklist`、表单 fields、`CharacterCount`、`ConsentCard`、`SwitchControl`、`RadioCardGroup`、`AlertList`、`AlertRow`、`QrFrame`、`QrCountdown`、`Spinner`、`ProgressBar`、`PulseDot`、`ReadAloudBar`、`ResultHero`、`AnswerBlock`、`EvidenceList`、`ConfirmSheet`、`EmptyState`、`PageFooter` 和 `SystemStatePage` 均为复用组件。
+`AppShell`、`TopBar`、`BrandMark`、`PrimaryNav`、`MobileDock`、`PageSection`、`Container`、`BackLink`、`Button` variants、`Card`、`ActionCard`、`ChoiceCard`、`Chip`、`FilterChip`、`RiskBadge`、`StatusBadge`、`Notice`、`InfoList`、`ProgressSteps`、`Checklist`、表单 fields、`CharacterCount`、`ConsentCard`、`SwitchControl`、`RadioCardGroup`、`AlertList`、`AlertRow`、`QrFrame`、`QrCountdown`、`Spinner`、`ProgressBar`、`PulseDot`、`ReadAloudBar`、`ResultHero`、`AnswerBlock`、`EvidenceList`、`ConfirmSheet`、`EmptyState`、`PageFooter` 和 `SystemStatePage` 均为复用组件。
 
 Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-level lazy loading；首屏不打包全部页面逻辑。
 
@@ -68,6 +68,7 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 - `whatsapp.qr`、`whatsapp.state`、`analysis.*`、`alert.created`、`system.health` 由 `RealtimeEventSchema` 验证。
 - WebSocket 使用 bounded backoff，并处理 browser online/offline；invalid JSON/schema event 被边界丢弃。
 - QR 使用服务端 `dataUrl` 与 `expiresAt`，只存在 React memory；replacement、expiry、ready、disconnect/failure 会清除旧值。
+- 刷新导致内存 QR 消失时，页面根据 REST `status=qr` 通过既有 connect contract 请求新码；unlink 后 setup 复用后端保存的 account label 与 Trusted Contacts，不伪造 rename。
 - Fake scan/inject controls 只在 `/health.demoControls === true` 时显示，并明确标为 Demo。
 - 新 alert 增量写入 owner/account 隔离的 query cache；当前 filter 不匹配时只更新新告警计数，不打断用户。
 
@@ -81,8 +82,10 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 
 ## 5. EN / 简体中文
 
-- 所有生产可见 copy 位于 typed dictionary，产品值为 `en` / `zh-CN`。
-- Topbar toggle 的 pressed state、REST persistence 和刷新恢复均经 Playwright 验证。
+- 所有静态生产 copy 及已知 Demo fixture label/description 位于 typed dictionary，产品值为 `en` / `zh-CN`；模型、用户输入和服务端动态内容保持 contract 原值。
+- 语言只在 Settings 的 English/简体中文分段控件中切换；REST persistence、刷新恢复及 `<html lang>` 同步均经 Playwright 验证。
+- 手机顶部只保留品牌，主导航统一放入 Home/Camera/Guard/Settings 四入口 bottom dock；Camera 以突出圆形图标直达 `/analyse/camera`，Account 作为 Settings 子层；个人主页在 320/390px 下无横向 overflow。
+- 登录后主页使用大型紫色拍照操作作为唯一视觉主入口，上传和粘贴缩为两个次级按钮。
 - 360×800 额外保存中文 Home 全页截图并检查无横向溢出。
 - 标题不使用固定高度；中文按钮、状态和卡片可自然换行。
 
@@ -130,7 +133,7 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 | 1440×900  | 0        |
 | 1920×1080 | 0        |
 
-720px 以下隐藏主导航并保留 menu；720px 起展开 nav/grid；1024px 起扩大 section，result 为 `1.5fr 1fr`。同一套 route/component 适配全部视口。
+720px 以下隐藏桌面主导航并显示固定 bottom dock；720px 起展开 top nav/grid 并隐藏 dock；1024px 起扩大 section，result 为 `1.5fr 1fr`。同一套 route/component 适配全部视口。
 
 ## 8. Accessibility
 
@@ -147,8 +150,8 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 
 最终前端验证包括：
 
-- **Vitest：** 11 files / 51 tests；覆盖 API recovery/schema、invalid payload、realtime reconnect、offline/online、i18n、ICS/share、risk/status variants、forms/QR/progress、safe-focus dialog、Manual input、camera error semantics、五类结果、rate-limit route 和 route integration。
-- **Playwright functional：** 18 个场景，mobile 与 desktop 双项目；覆盖 manual text/image、五类 result、QR expiry/replacement、fake scan、safe/scam realtime、五种 dashboard state、filters/dismiss/false alarm、contacts、destructive operations、语言 persistence、keyboard/dialog 和九视口。
+- **Vitest：** 11 files / 52 tests；覆盖 API recovery/schema、账号注册/家庭邮箱、invalid payload、realtime reconnect、offline/online、i18n、ICS/share、risk/status variants、forms/QR/progress、safe-focus dialog、Manual input、camera error semantics、五类结果、rate-limit route 和 route integration。
+- **Playwright functional：** 20 个场景，mobile 与 desktop 双项目；覆盖 camera-first home/dock、Settings 语言持久化、standalone manifest/icons/service worker 静态缓存边界、manual text/image、五类 result、QR expiry/replacement/refresh、unlink 后 re-link、fake scan、safe/scam realtime、五种 dashboard state、filters/dismiss/false alarm、contacts、consent review、destructive operations、keyboard/dialog 和九视口。
 - **Playwright visual：** 1 个 serial evidence workflow，在 desktop project 生成 133 张截图与 geometry comparison；mobile project 有意 skip 避免重复产物。
 - **Build：** TypeScript strict check + Vite production build；Inter 本地 assets、route chunks 和无 source map production bundle。
 
@@ -156,23 +159,24 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 | ---------------- | ---: | ------------------------------------------------------------------------------------------------ |
 | `pnpm lint`      |    0 | 全仓 ESLint 通过                                                                                 |
 | `pnpm typecheck` |    0 | 6 个运行 workspace strict TypeScript 通过                                                        |
-| `pnpm test`      |    0 | core 19 files / 110 tests；Web 11 files / 51 tests                                               |
+| `pnpm test`      |    0 | core 20 files / 115 tests；Web 11 files / 52 tests                                               |
 | `pnpm build`     |    0 | 全 workspace build 通过；Web route chunks 与本地 Inter assets 生成成功                           |
-| `pnpm test:e2e`  |    0 | 36 passed / 2 intentional skips；mobile/desktop 功能流、desktop visual evidence 和九视口矩阵通过 |
+| `pnpm test:e2e`  |    0 | 40 passed / 2 intentional skips；mobile/desktop 功能流、desktop visual evidence 和九视口矩阵通过 |
 
 ## 10. 有意识的设计偏差
 
 1. **图片上限 5 MB：** 静态稿写 10 MB；当前 shared/backend contract 为 5 MB，前端以安全/服务端边界为准并同步 copy。
-2. **触控高度：** 静态稿个别 small/language controls 为 40/44px；生产统一提升到至少 48px。
+2. **触控高度：** 主要操作统一提升到至少 48px；语言切换收入 Settings 的两列 48px 分段控件，不再占用全局顶栏。
 3. **原型 footer/nav：** Screen map、Prototype index 与设计过程入口仅保留在 reference，不发布。
 4. **动态状态：** prototype 中同时展示的多种 validation/failure 变体，生产只显示当前原因；camera failure 也按需展开。
 5. **Offline：** 不用 localStorage 缓存敏感 alert transcript；offline 页面只承诺重新联网后刷新。
 6. **Progress：** 后端尚无 request-scoped progress event，因此四阶段为诚实的 indeterminate semantic steps，不伪造百分比。
 7. **Demo UI：** fake controls 由 health capability 决定；生产截图与生产配置隐藏它们。
 8. **Visual fixtures：** result/dashboard/expired QR 的确定性状态只在 Playwright 环境变量开启；常规 production build 不开放 query override。
+9. **PWA 缓存：** 只缓存静态 SPA 外壳、hashed assets 和 app icons；`/api/*`、`/health`、用户上传和会话内容不进入 Cache Storage。
 
-## 11. Remaining API gaps
+## 11. Non-blocking future contract extensions
 
-仍需后端 contract 才能完全闭环的项目记录在 [`FRONTEND_API_GAPS.md`](./FRONTEND_API_GAPS.md)：server-side analysis cancel、独立 seen lifecycle、unlink+purge 原子操作、consent withdrawal、结构化 QR failure reason 和 request-scoped progress。前端对这些操作不显示本地假成功。
+当前 Definition of Done 的全部功能已经闭环。可选的未来 contract 扩展记录在 [`FRONTEND_API_GAPS.md`](./FRONTEND_API_GAPS.md)：server-side analysis cancel、独立 seen lifecycle、unlink+purge 原子操作、consent withdrawal、结构化 QR failure reason 和 request-scoped progress。它们不属于当前权威产品能力，前端也没有为这些操作显示本地假成功。
 
 Contacts response 已只返回 `maskedNumber`，`/health` 已稳定返回 `demoControls`；这两项在实现期间闭环。

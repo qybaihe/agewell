@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysing — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="progress-main">
+    <div class="container container--reading center">
+      <p class="eyebrow">Step 4 of 4 · Analysing</p>
+      <h1>Reading your content</h1>
+      <p class="muted">This usually takes a few seconds. You don’t need to keep the screen perfectly still.</p>
+
+      <div class="mt-4 mb-4" data-od-id="progress-spinner"><div class="spinner" role="status" aria-label="Analysis in progress"></div></div>
+
+      <div class="card" style="text-align:left" data-od-id="progress-steps">
+        <ol class="steps">
+          <li class="is-done">Uploading content</li>
+          <li class="is-done">Reading the text</li>
+          <li class="is-active">Checking for risk signals</li>
+          <li>Preparing your plain-language answer</li>
+        </ol>
+        <div class="progressbar mt-2" aria-hidden="true"><i style="width:62%"></i></div>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center" data-od-id="progress-actions">
+        <button class="btn btn--ghost" type="button" data-sheet-open="sheet-cancel" data-od-id="progress-cancel">Cancel this analysis</button>
+      </div>
+      <p class="muted mt-2" style="font-size:var(--fs-caption)">The button is disabled while each request finishes, so the same content is never submitted twice.</p>
+    </div>
+  </section>
+</main>
+
+<div class="sheet-backdrop" id="sheet-cancel" hidden data-od-id="sheet-cancel">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-cancel-title">
+    <h3 id="sheet-cancel-title">Cancel this analysis?</h3>
+    <p>The content you sent will be discarded and <strong>no result will be produced</strong>. Nothing is saved. You can start a new check at any time.</p>
+    <ul class="infolist mt-2 mb-3">
+      <li><span class="k">What is deleted</span><span class="v">This content</span></li>
+      <li><span class="k">What is kept</span><span class="v">Your settings</span></li>
+      <li><span class="k">Can it be undone</span><span class="v">No — but you can re-run it</span></li>
+    </ul>
+    <div class="btn-row">
+      <a class="btn btn--block" href="analyze-choose.html" data-od-id="sheet-cancel-confirm">Yes, cancel analysis</a>
+      <button class="btn btn--secondary btn--block" type="button" data-sheet-close data-od-id="sheet-cancel-back">Keep waiting</button>
+    </div>
+  </div>
+</div>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">If the network or service drops, you’ll see exactly what happened and can retry — never a false “safe” result.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -37,11 +37,7 @@ export class WhatsAppSessionManager {
     private readonly config: AppConfig,
     private readonly db: DatabaseService,
     private readonly hub: RealtimeHub,
-    private readonly onIncoming: (
-      ownerId: string,
-      accountId: string,
-      msg: IncomingMessage
-    ) => void,
+    private readonly onIncoming: (ownerId: string, accountId: string, msg: IncomingMessage) => void,
     private readonly createAuthStore: (accountId: string) => AuthStateStore,
     private readonly onClearAccount: (accountId: string) => void = () => undefined
   ) {}
@@ -56,7 +52,10 @@ export class WhatsAppSessionManager {
       expires_at: string
     }>
     for (const owner of owners) {
-      if (new Date(owner.expires_at).getTime() <= Date.now()) {
+      if (
+        new Date(owner.expires_at).getTime() <= Date.now() &&
+        !this.db.getUserByOwnerId(owner.id)
+      ) {
         await this.eraseOwner(owner.id)
         continue
       }
@@ -103,8 +102,7 @@ export class WhatsAppSessionManager {
           await existing.client.shutdown().catch(() => undefined)
           this.runtimes.delete(accountId)
           options = { ...options, authStore: options.authStore ?? existing.authStore }
-        }
-        else if (
+        } else if (
           state === 'initializing' ||
           state === 'connecting' ||
           state === 'ready' ||
@@ -128,8 +126,7 @@ export class WhatsAppSessionManager {
             ...options,
             authStore: options.authStore ?? existing.authStore,
             restore:
-              options.restore ??
-              (state !== 'auth_failure' && (await existing.authStore.hasState()))
+              options.restore ?? (state !== 'auth_failure' && (await existing.authStore.hasState()))
           }
         }
       }
@@ -201,8 +198,8 @@ export class WhatsAppSessionManager {
     if (!account) return
     this.db.updateAccountMonitoring(accountId, true)
     const runtimeStatus = this.runtimes.get(accountId)?.client.getState().status
-    const status: WhatsAppConnectionStatus = runtimeStatus ??
-      (account.masked_phone_number ? 'disconnected' : 'idle')
+    const status: WhatsAppConnectionStatus =
+      runtimeStatus ?? (account.masked_phone_number ? 'disconnected' : 'idle')
     this.db.updateAccountStatus(accountId, status)
     this.emitState(
       ownerId,
@@ -217,9 +214,7 @@ export class WhatsAppSessionManager {
   async shutdownAll(): Promise<void> {
     await Promise.all([...this.stateUpdates.keys()].map((accountId) => this.flushState(accountId)))
     await Promise.all(
-      [...this.runtimes.values()].map((runtime) =>
-        runtime.client.shutdown().catch(() => undefined)
-      )
+      [...this.runtimes.values()].map((runtime) => runtime.client.shutdown().catch(() => undefined))
     )
     this.runtimes.clear()
   }
@@ -251,8 +246,15 @@ export class WhatsAppSessionManager {
 
   /** Wipe expired owner records, sockets, and linked-device credentials. */
   async expireOwners(now = new Date()): Promise<number> {
+    this.db.deleteExpiredLoginSessions(now.toISOString())
     const rows = this.db.raw
-      .prepare('SELECT id FROM owner_sessions WHERE expires_at <= ?')
+      .prepare(
+        `SELECT id FROM owner_sessions
+         WHERE expires_at <= ?
+           AND NOT EXISTS (
+             SELECT 1 FROM users WHERE users.owner_session_id = owner_sessions.id
+           )`
+      )
       .all(now.toISOString()) as Array<{ id: string }>
     for (const row of rows) await this.eraseOwner(row.id)
     return rows.length

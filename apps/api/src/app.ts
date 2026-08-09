@@ -1,6 +1,6 @@
 import { constants, accessSync } from 'node:fs'
-import { randomUUID } from 'node:crypto'
-import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { createHash, randomUUID } from 'node:crypto'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   AccountContactParamsSchema,
   AccountSummaryListSchema,
@@ -13,30 +13,33 @@ import {
   AnalyseImageResponseSchema,
   AnalyseTextRequestSchema,
   AnalyseTextResponseSchema,
+  ChildEmailUpdateSchema,
   ConsentRequestSchema,
   CreateAccountRequestSchema,
   DemoFixtureListSchema,
   DevInjectMessageRequestSchema,
   DismissAlertRequestSchema,
+  EmailDeliveryResponseSchema,
   HealthResponseSchema,
   IdParamsSchema,
   OkResponseSchema,
+  LoginRequestSchema,
+  RegisterRequestSchema,
+  SendAlertEmailRequestSchema,
+  SendAnalysisEmailRequestSchema,
   SessionCreateResponseSchema,
   SessionSummarySchema,
   SettingsUpdateSchema,
   TrustedContactListSchema,
   TrustedContactSchema,
   type Alert,
+  type EmailDeliveryResponse,
   type HealthResponse,
   type WhatsAppConnectionStatus
 } from '@kakisteps/domain'
 import type { ModelProvider } from '@kakisteps/agent-core'
 import { redactBody, safeSenderDisplayName } from '@kakisteps/agent-core'
-import {
-  maskNumber,
-  normalizeNumber,
-  normalizeTrustedNumber
-} from '@kakisteps/whatsapp-core'
+import { maskNumber, normalizeNumber, normalizeTrustedNumber } from '@kakisteps/whatsapp-core'
 import {
   SAFE_FAMILY_MESSAGE,
   SCAM_IMAGE_MESSAGE,
@@ -49,8 +52,11 @@ import { ArtifactPipeline } from './analysis/artifact-pipeline.js'
 import { MessagePipeline } from './analysis/message-pipeline.js'
 import { CookieAuth } from './auth/cookie-auth.js'
 import { OwnerSessionService } from './auth/owner-session-service.js'
+import { UserAccountService } from './auth/user-account-service.js'
 import type { AppConfig } from './config.js'
-import type { AlertRow, DatabaseService, WhatsappAccountRow } from './db/database.js'
+import type { AlertRow, DatabaseService, UserRow, WhatsappAccountRow } from './db/database.js'
+import { buildAlertEmail, buildAnalysisEmail, type RenderedEmail } from './email/email-content.js'
+import { buildEmailProvider, type EmailProvider } from './email/email-provider.js'
 import { parseHttp, sendError, validated } from './http/zod.js'
 import { logger } from './logger.js'
 import { buildModelProvider } from './model/model-factory.js'
@@ -72,6 +78,7 @@ export interface AppDeps {
   db: DatabaseService
   provider?: ModelProvider
   authStoreFactory?: (accountId: string) => AuthStateStore
+  emailProvider?: EmailProvider
 }
 
 export interface AppServices {
@@ -80,18 +87,18 @@ export interface AppServices {
   pipelines: { message: MessagePipeline; artifact: ArtifactPipeline }
   auth: CookieAuth
   provider: ModelProvider
+  emailProvider: EmailProvider
 }
 
 /** Compose the Fastify application with validated HTTP and realtime boundaries. */
 export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<AppServices> {
   const { config, db } = deps
-  const sessions = new OwnerSessionService(
-    config.sessionTokenPepper,
-    config.ownerSessionTtlHours
-  )
-  const auth = new CookieAuth(db, sessions, config.cookieSecret, config.cookieSecure)
+  const sessions = new OwnerSessionService(config.sessionTokenPepper, config.ownerSessionTtlHours)
+  const userAccounts = new UserAccountService(config)
+  const auth = new CookieAuth(db, sessions, userAccounts, config.cookieSecret, config.cookieSecure)
   const hub = new RealtimeHub(config)
   const provider = deps.provider ?? buildModelProvider(config)
+  const emailProvider = deps.emailProvider ?? buildEmailProvider(config)
 
   app.addHook('onSend', async (_request, reply, payload) => {
     reply.header('x-content-type-options', 'nosniff')
@@ -108,9 +115,7 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
   app.setErrorHandler((error, _request, reply) => {
     if (reply.sent) return
     const info =
-      error && typeof error === 'object'
-        ? (error as { statusCode?: number; code?: string })
-        : {}
+      error && typeof error === 'object' ? (error as { statusCode?: number; code?: string }) : {}
     const status = Math.max(400, Math.min(info.statusCode ?? 500, 599))
     logger.warn({ status, code: info.code ?? 'internal_error' }, 'request failed')
     sendError(reply, status, {
@@ -141,17 +146,11 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
   const getSafeList = (accountId: string): Set<string> => {
     const cached = safeListCache.get(accountId)
     if (cached) return cached
-    const list = new Set(
-      db.listTrustedContacts(accountId).map((contact) => contact.number_hash)
-    )
+    const list = new Set(db.listTrustedContacts(accountId).map((contact) => contact.number_hash))
     safeListCache.set(accountId, list)
     return list
   }
-  const isTrustedSender = (
-    accountId: string,
-    sender: string,
-    senderPn: string | null
-  ): boolean => {
+  const isTrustedSender = (accountId: string, sender: string, senderPn: string | null): boolean => {
     const hashes = getSafeList(accountId)
     return [sender, senderPn]
       .filter((candidate): candidate is string => Boolean(candidate))
@@ -175,17 +174,12 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
   const authStoreFactory =
     deps.authStoreFactory ??
     ((accountId: string) =>
-      new MultiFileAuthStateStore(
-        config.authStateDir,
-        accountId,
-        config.whatsappMode === 'fake'
-      ))
+      new MultiFileAuthStateStore(config.authStateDir, accountId, config.whatsappMode === 'fake'))
   const sessionManager = new WhatsAppSessionManager(
     config,
     db,
     hub,
-    (ownerId, accountId, message) =>
-      messagePipeline.handleIncoming(ownerId, accountId, message),
+    (ownerId, accountId, message) => messagePipeline.handleIncoming(ownerId, accountId, message),
     authStoreFactory,
     (accountId) => {
       messagePipeline.clearHistory(accountId)
@@ -212,6 +206,7 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
       database,
       dataVolume,
       model,
+      email: { mode: emailProvider.mode, configured: emailProvider.configured },
       whatsapp: aggregateWhatsAppStatus(rows.map((row) => row.status)),
       demoControls: config.enableDemoControls
     }
@@ -250,6 +245,7 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
     const session = db.getOwnerSession(ownerId)
     if (!session) return sendError(reply, 401, unauthorizedError())
     const account = db.listAccountsByOwner(ownerId)[0]
+    const user = db.getUserByOwnerId(ownerId)
     return validated(SessionSummarySchema, {
       sessionId: ownerId,
       consentGiven: session.consent_at !== null,
@@ -257,6 +253,7 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
       consentAt: session.consent_at,
       language: session.language,
       speechEnabled: session.speech_enabled === 1,
+      userAccount: user ? userToSummary(user, userAccounts) : null,
       whatsappAccount: account
         ? {
             id: account.id,
@@ -299,6 +296,129 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
     return validated(OkResponseSchema, { ok: true })
   })
 
+  // --- registered account ------------------------------------------------
+  app.post(
+    '/api/v1/auth/register',
+    { config: { rateLimit: { max: 5, timeWindow: '1 hour' } } },
+    async (request, reply) => {
+      const context = auth.resolveContext(request)
+      if (!context) return sendError(reply, 401, unauthorizedError())
+      if (context.userId) {
+        return sendError(reply, 409, {
+          error: 'already_authenticated',
+          message: 'Log out before creating another account.'
+        })
+      }
+      const body = parseHttp(RegisterRequestSchema, request.body, reply)
+      if (!body) return
+      const email = userAccounts.normalizeEmail(body.email)
+      if (db.getUserByEmailHash(userAccounts.hashEmail(email))) {
+        return sendError(reply, 409, {
+          error: 'email_exists',
+          message: 'An account already uses this email address.'
+        })
+      }
+      const password = await userAccounts.hashPassword(body.password)
+      const now = new Date().toISOString()
+      const userId = randomUUID()
+      try {
+        db.registerUser(
+          {
+            id: userId,
+            owner_session_id: context.ownerId,
+            email_hash: userAccounts.hashEmail(email),
+            email_ciphertext: userAccounts.encryptEmail(email),
+            password_salt: password.salt,
+            password_hash: password.hash,
+            child_email_ciphertext: null,
+            created_at: now,
+            updated_at: now
+          },
+          `registered:${userId}:${randomUUID()}`,
+          userAccounts.persistentOwnerExpiry()
+        )
+      } catch (error) {
+        if (error instanceof Error && /unique|constraint/i.test(error.message)) {
+          return sendError(reply, 409, {
+            error: 'email_exists',
+            message: 'An account already uses this email address.'
+          })
+        }
+        throw error
+      }
+      issueLoginCookie(db, sessions, userAccounts, auth, reply, userId)
+      return validated(OkResponseSchema, { ok: true })
+    }
+  )
+
+  app.post(
+    '/api/v1/auth/login',
+    { config: { rateLimit: { max: 8, timeWindow: '15 minutes' } } },
+    async (request, reply) => {
+      const body = parseHttp(LoginRequestSchema, request.body, reply)
+      if (!body) return
+      const context = auth.resolveContext(request)
+      if (context?.userId) {
+        return sendError(reply, 409, {
+          error: 'already_authenticated',
+          message: 'This browser is already logged in.'
+        })
+      }
+      const user = db.getUserByEmailHash(userAccounts.hashEmail(body.email))
+      const matches = user
+        ? await userAccounts.passwordMatches(body.password, user.password_salt, user.password_hash)
+        : (await userAccounts.consumeDummyPasswordCheck(body.password), false)
+      if (!user || !matches) {
+        return sendError(reply, 401, {
+          error: 'invalid_credentials',
+          message: 'The email or password is incorrect.'
+        })
+      }
+      if (
+        context?.credential === 'anonymous' &&
+        context.ownerId !== user.owner_session_id &&
+        db.ownerHasWhatsAppAccount(context.ownerId)
+      ) {
+        return sendError(reply, 409, {
+          error: 'local_data_conflict',
+          message:
+            'This browser has a local WhatsApp Guard. Register it or erase it before logging in.'
+        })
+      }
+      issueLoginCookie(db, sessions, userAccounts, auth, reply, user.id)
+      if (
+        context?.credential === 'anonymous' &&
+        context.ownerId !== user.owner_session_id &&
+        !db.getUserByOwnerId(context.ownerId)
+      ) {
+        db.deleteOwnerSession(context.ownerId)
+      }
+      return validated(OkResponseSchema, { ok: true })
+    }
+  )
+
+  app.post('/api/v1/auth/logout', async (request, reply) => {
+    const context = auth.resolveContext(request)
+    if (context?.credential === 'login') {
+      db.deleteLoginSessionByTokenHash(context.tokenHash)
+    }
+    auth.clearSessionCookie(reply)
+    return validated(OkResponseSchema, { ok: true })
+  })
+
+  app.put('/api/v1/auth/child-email', async (request, reply) => {
+    const context = auth.resolveContext(request)
+    if (!context?.userId) return sendError(reply, 401, accountRequiredError())
+    const body = parseHttp(ChildEmailUpdateSchema, request.body, reply)
+    if (!body) return
+    db.updateChildEmail(
+      context.userId,
+      body.childEmail ? userAccounts.encryptEmail(body.childEmail) : null,
+      new Date().toISOString()
+    )
+    return validated(OkResponseSchema, { ok: true })
+  })
+
   // --- manual analysis ----------------------------------------------------
   app.post('/api/v1/analyse/text', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
@@ -316,17 +436,36 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
     if (!requireConsent(ownerId, db, reply)) return
     const body = parseHttp(AnalyseImageRequestSchema, request.body, reply)
     if (!body) return
-    const outcome = await artifactPipeline.analyseImage(
-      body.imageDataUrl,
-      body.text,
-      body.language
-    )
+    const outcome = await artifactPipeline.analyseImage(body.imageDataUrl, body.text, body.language)
     return validated(AnalyseImageResponseSchema, outcome)
   })
 
-  app.get('/api/v1/demo-fixtures', async () =>
-    validated(DemoFixtureListSchema, demoFixtures())
+  app.post(
+    '/api/v1/email/analysis',
+    { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } },
+    async (request, reply) => {
+      const context = auth.resolveContext(request)
+      if (!context?.userId) return sendError(reply, 401, accountRequiredError())
+      const body = parseHttp(SendAnalysisEmailRequestSchema, request.body, reply)
+      if (!body) return
+      try {
+        const delivery = await deliverToChild({
+          db,
+          userAccounts,
+          emailProvider,
+          userId: context.userId,
+          kind: 'analysis',
+          contentKey: JSON.stringify(body.result),
+          rendered: buildAnalysisEmail(body.result, body.language)
+        })
+        return validated(EmailDeliveryResponseSchema, delivery)
+      } catch (error) {
+        return sendEmailError(reply, error)
+      }
+    }
   )
+
+  app.get('/api/v1/demo-fixtures', async () => validated(DemoFixtureListSchema, demoFixtures()))
 
   // --- WhatsApp accounts --------------------------------------------------
   app.post('/api/v1/whatsapp/accounts', async (request, reply) => {
@@ -441,18 +580,12 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
     if (!query) return
     const account = db.listAccountsByOwner(ownerId)[0]
     if (!account) return validated(AlertPageSchema, { alerts: [], nextCursor: null })
-    const rows = db.listAlerts(
-      account.id,
-      query.limit + 1,
-      query.before,
-      query.risk,
-      query.status
-    )
+    const rows = db.listAlerts(account.id, query.limit + 1, query.before, query.risk, query.status)
     const hasMore = rows.length > query.limit
     const page = hasMore ? rows.slice(0, query.limit) : rows
     return validated(AlertPageSchema, {
       alerts: page.map(rowToAlert),
-      nextCursor: hasMore ? page.at(-1)?.created_at ?? null : null
+      nextCursor: hasMore ? (page.at(-1)?.created_at ?? null) : null
     })
   })
 
@@ -467,6 +600,38 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
     }
     return validated(AlertSchema, rowToAlert(alert))
   })
+
+  app.post(
+    '/api/v1/alerts/:id/email',
+    { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } },
+    async (request, reply) => {
+      const context = auth.resolveContext(request)
+      if (!context?.userId) return sendError(reply, 401, accountRequiredError())
+      const params = parseHttp(IdParamsSchema, request.params, reply)
+      if (!params) return
+      const body = parseHttp(SendAlertEmailRequestSchema, request.body ?? {}, reply)
+      if (!body) return
+      const row = db.getAlert(params.id)
+      if (!row || !ownedAccount(db, context.ownerId, row.whatsapp_account_id)) {
+        return sendError(reply, 404, notFoundError())
+      }
+      const alert = rowToAlert(row)
+      try {
+        const delivery = await deliverToChild({
+          db,
+          userAccounts,
+          emailProvider,
+          userId: context.userId,
+          kind: 'alert',
+          contentKey: alert.id,
+          rendered: buildAlertEmail(alert, body.language)
+        })
+        return validated(EmailDeliveryResponseSchema, delivery)
+      } catch (error) {
+        return sendEmailError(reply, error)
+      }
+    }
+  )
 
   app.post('/api/v1/alerts/:id/dismiss', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
@@ -660,7 +825,8 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<App
     sessionManager,
     pipelines: { message: messagePipeline, artifact: artifactPipeline },
     auth,
-    provider
+    provider,
+    emailProvider
   }
 }
 
@@ -777,4 +943,99 @@ function aggregateWhatsAppStatus(statuses: string[]): WhatsAppConnectionStatus {
 function safeUserLabel(raw: string, fallback: string): string {
   const safe = safeSenderDisplayName(raw)
   return safe === 'Unknown contact' ? fallback : redactBody(safe, 60)
+}
+
+function userToSummary(user: UserRow, accounts: UserAccountService) {
+  return {
+    email: accounts.decryptEmail(user.email_ciphertext),
+    childEmail: user.child_email_ciphertext
+      ? accounts.decryptEmail(user.child_email_ciphertext)
+      : null,
+    createdAt: user.created_at
+  }
+}
+
+function issueLoginCookie(
+  db: DatabaseService,
+  sessions: OwnerSessionService,
+  accounts: UserAccountService,
+  auth: CookieAuth,
+  reply: FastifyReply,
+  userId: string
+): void {
+  const login = accounts.createLogin()
+  db.insertLoginSession({
+    id: login.id,
+    user_id: userId,
+    token_hash: sessions.hashToken(login.rawToken),
+    created_at: login.createdAt,
+    last_seen_at: login.createdAt,
+    expires_at: login.expiresAt
+  })
+  auth.setLoginCookie(reply, login.rawToken)
+}
+
+class MissingChildEmailError extends Error {}
+
+async function deliverToChild(input: {
+  db: DatabaseService
+  userAccounts: UserAccountService
+  emailProvider: EmailProvider
+  userId: string
+  kind: 'analysis' | 'alert'
+  contentKey: string
+  rendered: RenderedEmail
+}): Promise<EmailDeliveryResponse> {
+  const user = input.db.getUserById(input.userId)
+  if (!user?.child_email_ciphertext) throw new MissingChildEmailError()
+  const recipient = input.userAccounts.decryptEmail(user.child_email_ciphertext)
+  const bucket = Math.floor(Date.now() / (5 * 60_000))
+  const digest = createHash('sha256')
+    .update(`${input.userId}:${input.kind}:${input.contentKey}:${bucket}`)
+    .digest('hex')
+  const result = await input.emailProvider.send({
+    to: recipient,
+    subject: input.rendered.subject,
+    text: input.rendered.text,
+    html: input.rendered.html,
+    idempotencyKey: `kakisteps-${input.kind}-${digest}`
+  })
+  input.db.insertEmailDelivery({
+    id: randomUUID(),
+    user_id: input.userId,
+    kind: input.kind,
+    provider: result.provider,
+    provider_message_id: result.id,
+    created_at: new Date().toISOString()
+  })
+  return {
+    ok: true,
+    provider: result.provider,
+    deliveryId: result.id,
+    recipientMasked: input.userAccounts.maskEmail(recipient)
+  }
+}
+
+function sendEmailError(reply: FastifyReply, error: unknown) {
+  if (error instanceof MissingChildEmailError) {
+    return sendError(reply, 409, {
+      error: 'child_email_required',
+      message: 'Add a child email address in Account settings first.'
+    })
+  }
+  logger.error(
+    { errorCode: error instanceof Error ? error.name : 'unknown' },
+    'email delivery failed'
+  )
+  return sendError(reply, 503, {
+    error: 'email_delivery_failed',
+    message: 'The email could not be sent. Please try again.'
+  })
+}
+
+function accountRequiredError() {
+  return {
+    error: 'account_required',
+    message: 'Log in or create an account to use family email.'
+  }
 }

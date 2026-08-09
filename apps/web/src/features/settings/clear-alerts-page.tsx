@@ -27,6 +27,7 @@ export function ClearAlertsPage() {
     queryFn: () => api.listAlerts({ limit: 100 })
   })
   const count = alerts.data?.alerts.length ?? 0
+  const countLabel = alerts.data?.nextCursor ? `${count}+` : count
   const clear = useMutation({
     mutationFn: api.purgeAlerts,
     onSuccess: async () => {
@@ -50,7 +51,10 @@ export function ClearAlertsPage() {
           <Card className="mt-4">
             <InfoList
               items={[
-                { label: t('settings.whatDeleted'), value: t('settings.alertsCount', { count }) },
+                {
+                  label: t('settings.whatDeleted'),
+                  value: t('settings.alertsCount', { count: countLabel })
+                },
                 { label: t('settings.connectionKept'), value: t('settings.staysConnected') },
                 { label: t('settings.contactsKept'), value: t('settings.kept') },
                 { label: t('settings.undo'), value: t('common.no') }

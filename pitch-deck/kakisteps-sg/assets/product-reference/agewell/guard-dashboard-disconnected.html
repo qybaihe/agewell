@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guard dashboard — Disconnected — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="dash-head">
+    <div class="container">
+      <div class="alert-row__top">
+        <div>
+          <p class="eyebrow" style="margin:0">WhatsApp Guard</p>
+          <h1 style="margin-bottom:4px">My WhatsApp</h1>
+          <p class="muted" style="margin:0">+65 •••• ••4821 · Last connected yesterday, 6:40 pm</p>
+        </div>
+        <span class="status status--off" style="margin-left:auto" data-od-id="dash-status"><span class="dot"></span>Disconnected</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="dash-grid">
+    <div class="container">
+      <div class="grid-2">
+        <div class="stack-lg">
+          <div class="card" data-od-id="dash-monitoring">
+            <h3 style="margin-top:0">The connection is currently unavailable</h3>
+            <p class="muted" style="font-size:var(--fs-ui)">Automatic reconnection didn’t succeed. Your WhatsApp account itself is fine — only the link from KakiSteps SG is down. Saved alerts and settings are untouched.</p>
+            <ul class="infolist mt-2">
+              <li><span class="k">WhatsApp connection</span><span class="v">Disconnected</span></li>
+              <li><span class="k">Monitoring</span><span class="v">Off (connection down)</span></li>
+              <li><span class="k">Saved alerts</span><span class="v">2 unhandled · kept</span></li>
+            </ul>
+            <div class="btn-row mt-3">
+              <a class="btn btn--accent btn--sm" href="guard-dashboard-reconnecting.html" data-od-id="dash-reconnect">Reconnect now</a>
+              <a class="btn btn--ghost btn--sm" href="settings-disconnect.html" data-od-id="dash-remove">Remove this connection</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-od-id="dash-alerts">
+          <div class="alert-row__top">
+            <h3 style="margin:0">Alerts</h3>
+            <a class="chip chip--accent" style="margin-left:auto; text-decoration:none" href="alerts.html">2 unhandled</a>
+          </div>
+          <p class="muted mt-2" style="font-size:var(--fs-ui)">Previously saved alerts remain available while disconnected.</p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--secondary btn--sm" href="alerts.html" data-od-id="dash-alerts-all">View all alerts</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">If the phone removed this Linked Device, the dashboard shows “Re-authorisation needed” instead — that requires a new QR scan.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

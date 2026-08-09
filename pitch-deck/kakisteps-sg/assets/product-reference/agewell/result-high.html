@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Result — High risk — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="result-hero" data-od-id="result-hero">
+    <div class="container container--reading">
+      <p class="eyebrow">Analysis result · Suspicious message</p>
+      <span class="risk risk--high risk--lg" data-od-id="risk-badge">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>
+        High risk
+      </span>
+      <h1 data-od-id="result-stop">Stop. Don’t pay, don’t share any OTP, don’t tap the link.</h1>
+      <p class="muted">This message matches well-known bank-impersonation scams. You have not done anything wrong by receiving it.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="result-read">
+    <div class="container">
+      <div class="result-grid">
+        <div class="stack-lg">
+          <div class="notice notice--alert" data-od-id="result-immediate">
+            <p class="notice__title">If you already tapped the link or shared a code</p>
+            <p>Call your bank using the number on the back of your bank card, and call <strong>ScamShield 1799</strong> right away. Do not use any number from the message itself.</p>
+          </div>
+
+          <div class="answer-block" data-od-id="result-what">
+            <h3>What is this?</h3>
+            <p>A message pretending to be your bank, claiming your account is “suspended” and pushing you to “verify” with a one-time code. Real banks in Singapore <strong>never</strong> ask for OTPs or passwords through SMS links.</p>
+          </div>
+
+          <div class="answer-block answer-block--accent" data-od-id="result-next">
+            <h3>What to do now</h3>
+            <p><strong>Delete the message.</strong> If you are worried about your account, open your bank’s official app yourself, or call the number printed on your bank card. Then call <strong>ScamShield 1799</strong> if you want advice.</p>
+          </div>
+
+          <div class="card" data-od-id="result-evidence">
+            <h4>Key evidence behind this call</h4>
+            <ul class="evidence">
+              <li>Creates panic with <mark>“URGENT: account suspended”</mark> to rush you.</li>
+              <li>Asks for a <mark>one-time password / OTP</mark> — no legitimate bank does this by SMS.</li>
+              <li>The link leads to a <mark>look-alike domain</mark>, not the bank’s real domain.</li>
+              <li>Threatens consequences if you <mark>don’t act within hours</mark>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="stack-lg" data-od-id="result-side">
+          <div class="readbar" data-readbar data-od-id="readbar">
+            <button type="button" aria-pressed="false" aria-label="Read this explanation aloud">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <div style="flex:1; min-width:0">
+              <div class="label">Listen to this explanation</div>
+              <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+
+          <div class="card card--surface" data-od-id="result-actions">
+            <h4>Safe actions</h4>
+            <div class="stack mt-2">
+              <button class="btn btn--block" type="button" data-od-id="action-share">Share with family</button>
+              <a class="btn btn--accent btn--block" href="tel:1799" data-od-id="action-scamshield">Call ScamShield 1799</a>
+            </div>
+            <p class="muted mt-2" style="font-size:var(--fs-caption)">For your safety, this page never offers to open the link or call the number in the original message.</p>
+          </div>
+
+          <div class="card" data-od-id="result-more">
+            <h4>Not quite right?</h4>
+            <div class="stack mt-2">
+              <a class="btn btn--ghost btn--sm btn--block" href="analyze-choose.html" data-od-id="action-rerun">Analyse again</a>
+              <a class="btn btn--quiet btn--sm" href="home.html" data-od-id="action-home">Back to Home</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">ScamShield is a free Singapore government helpline: <strong>1799</strong>, available 24/7.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

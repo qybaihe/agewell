@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disconnect WhatsApp — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="disconnect-main">
+    <div class="container container--reading">
+      <a class="backlink" href="settings.html" data-od-id="back-settings">← Settings</a>
+      <p class="eyebrow mt-2">Confirm before anything changes</p>
+      <h1>Disconnect “My WhatsApp”?</h1>
+      <p class="muted">This removes the Linked Device from WhatsApp and deletes the authorisation KakiSteps SG holds. To use Guard again you must scan a new QR code.</p>
+
+      <div class="card mt-4" data-od-id="disconnect-summary">
+        <ul class="infolist">
+          <li><span class="k">Connection</span><span class="v">My WhatsApp · +65 •••• ••4821</span></li>
+          <li><span class="k">Authorisation</span><span class="v">Deleted</span></li>
+          <li><span class="k">Using Guard again</span><span class="v">Needs a new QR scan</span></li>
+          <li><span class="k">Trusted Contacts</span><span class="v">Kept</span></li>
+        </ul>
+      </div>
+
+      <h3 class="mt-4">What happens to your saved alerts?</h3>
+      <p class="muted">Choose one — there is no default, you must pick.</p>
+      <div class="radio-cards mt-2" role="radiogroup" aria-label="Alerts choice" data-od-id="disconnect-alerts-choice">
+        <label class="radio-card">
+          <input type="radio" name="alerts" value="keep">
+          <span class="dot-out" aria-hidden="true"></span>
+          <span><span class="radio-card__label">Keep my 6 saved alerts</span><span class="radio-card__sub">They stay readable on this device.</span></span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="alerts" value="clear">
+          <span class="dot-out" aria-hidden="true"></span>
+          <span><span class="radio-card__label">Also delete all alerts</span><span class="radio-card__sub">Saved alert excerpts are permanently removed.</span></span>
+        </label>
+      </div>
+
+      <div class="btn-row mt-4" data-od-id="disconnect-actions">
+        <button class="btn btn--block" type="button" data-sheet-open="sheet-disconnect" data-od-id="disconnect-confirm">Disconnect WhatsApp</button>
+        <a class="btn btn--secondary btn--block" href="settings.html" data-od-id="disconnect-cancel">Cancel</a>
+      </div>
+
+      <p class="muted mt-3" style="font-size:var(--fs-caption)" data-od-id="disconnect-states">During disconnection the button locks to prevent repeats, then shows “Disconnected” on success — or a plain failure message with a retry if the network dropped.</p>
+    </div>
+  </section>
+</main>
+
+<div class="sheet-backdrop" id="sheet-disconnect" hidden data-od-id="sheet-disconnect">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-disc-title">
+    <h3 id="sheet-disc-title">Disconnect now?</h3>
+    <p>The Linked Device will be removed and monitoring stops immediately. Reconnecting later always requires a <strong>new QR scan</strong> — the old one cannot be revived.</p>
+    <div class="btn-row mt-3">
+      <a class="btn btn--block" href="guard-overview.html" data-od-id="sheet-disc-do">Yes, disconnect</a>
+      <button class="btn btn--secondary btn--block" type="button" data-sheet-close data-od-id="sheet-disc-back">Stay connected</button>
+    </div>
+  </div>
+</div>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Disconnecting never deletes your WhatsApp messages — they live in WhatsApp, not here.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

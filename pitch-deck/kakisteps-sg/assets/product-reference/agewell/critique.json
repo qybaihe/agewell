@@ -1,0 +1,11 @@
+{
+  "kind": "critique-panel",
+  "score": 4,
+  "axes": {
+    "clarity":      { "score": 5, "notes": "Every screen states its purpose in one headline; five analysis result states and all QR/dashboard states are plainly named and mutually exclusive." },
+    "hierarchy":    { "score": 4, "notes": "One obvious landing point per screen (risk badge + verdict + next step); result pages split explanation vs actions cleanly on desktop, stack on mobile." },
+    "typography":   { "score": 4, "notes": "Single Inter family per brand rules, senior-friendly scale (18–20px body), mono reserved for eyebrows/meta/countdowns; display and body intentionally same family per registered brand." },
+    "motion":       { "score": 4, "notes": "Static hi-fi per brief; motion limited to spinner/pulse/read-aloud wave, all reduced-motion safe. No scroll-jacking." },
+    "brand":        { "score": 5, "notes": "Palette restricted to the seven registered hex values; 8px radius, 1px borders, 8px grid; accent #653aff used sparingly for primary actions and focus states only." }
+  }
+}

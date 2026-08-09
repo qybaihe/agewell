@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take a photo — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="camera-main">
+    <div class="container container--reading">
+      <a class="backlink" href="analyze-choose.html" data-od-id="back-choose">← Change input method</a>
+      <p class="eyebrow mt-2">Step 2 of 4 · Camera</p>
+      <h1>Take a photo</h1>
+      <p class="muted">Fill the frame with the letter, label or notice. Make sure the text is sharp and well lit.</p>
+
+      <div class="ph-img ph-img--tall mt-3" data-od-id="camera-viewfinder" role="img" aria-label="Camera viewfinder placeholder">
+        CAMERA VIEWFINDER<br>Text area guide
+      </div>
+
+      <div class="btn-row mt-3" data-od-id="camera-actions">
+        <a class="btn btn--block" href="analyze-confirm.html" data-od-id="camera-capture">Take photo</a>
+        <a class="btn btn--secondary btn--block" href="analyze-choose.html" data-od-id="camera-cancel">Cancel</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="camera-denied">
+    <div class="container container--reading">
+      <div class="notice notice--accent" data-od-id="camera-denied-notice">
+        <p class="notice__title">Camera is not available</p>
+        <p>KakiSteps SG can’t use your camera right now — permission may be off, or this device has no camera. You can allow camera access in your browser or device settings, then try again.</p>
+      </div>
+      <div class="btn-row mt-3">
+        <a class="btn btn--accent" href="analyze-upload.html" data-od-id="camera-fallback-upload">Upload an image instead</a>
+        <button class="btn btn--ghost" type="button" data-od-id="camera-retry">Try the camera again</button>
+      </div>
+      <p class="muted mt-3" style="font-size:var(--fs-ui)">After a photo is taken you will see it on the confirmation screen, where you can retake it before anything is analysed.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Photos are used for this one analysis only. Nothing is uploaded until you confirm.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

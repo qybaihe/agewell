@@ -7,6 +7,7 @@ import {
   AnalyseTextResponseSchema,
   ApiErrorSchema,
   DemoFixtureListSchema,
+  EmailDeliveryResponseSchema,
   HealthResponseSchema,
   OkResponseSchema,
   SessionCreateResponseSchema,
@@ -14,11 +15,13 @@ import {
   TrustedContactListSchema,
   TrustedContactSchema,
   type AccountSummary,
+  type ActionAnalysisResult,
   type Alert,
   type AlertPage,
   type AnalysisOutcome,
   type ApiError,
   type DemoFixture,
+  type EmailDeliveryResponse,
   type HealthResponse,
   type Language,
   type SessionSummary,
@@ -128,6 +131,22 @@ export const api = {
       body: jsonBody(settings)
     }),
   eraseSession: () => request('/api/v1/session', OkResponseSchema, { method: 'DELETE' }),
+  register: (email: string, password: string) =>
+    request('/api/v1/auth/register', OkResponseSchema, {
+      method: 'POST',
+      body: jsonBody({ email, password })
+    }),
+  login: (email: string, password: string) =>
+    request('/api/v1/auth/login', OkResponseSchema, {
+      method: 'POST',
+      body: jsonBody({ email, password })
+    }),
+  logout: () => request('/api/v1/auth/logout', OkResponseSchema, { method: 'POST' }),
+  updateChildEmail: (childEmail: string | null) =>
+    request('/api/v1/auth/child-email', OkResponseSchema, {
+      method: 'PUT',
+      body: jsonBody({ childEmail })
+    }),
 
   analyseText: (text: string, language: Language, signal?: AbortSignal) =>
     request('/api/v1/analyse/text', AnalyseTextResponseSchema, {
@@ -140,6 +159,11 @@ export const api = {
       method: 'POST',
       body: jsonBody({ imageDataUrl, text, language }),
       signal
+    }),
+  emailAnalysis: (result: ActionAnalysisResult, language: Language) =>
+    request('/api/v1/email/analysis', EmailDeliveryResponseSchema, {
+      method: 'POST',
+      body: jsonBody({ result, language })
     }),
   getDemoFixtures: () => request('/api/v1/demo-fixtures', DemoFixtureListSchema),
 
@@ -191,6 +215,11 @@ export const api = {
       method: 'POST',
       body: jsonBody({ falsePositive })
     }),
+  emailAlert: (alertId: string, language: Language) =>
+    request(`/api/v1/alerts/${encodeURIComponent(alertId)}/email`, EmailDeliveryResponseSchema, {
+      method: 'POST',
+      body: jsonBody({ language })
+    }),
   purgeAlerts: () => request('/api/v1/alerts', OkResponseSchema, { method: 'DELETE' }),
 
   listTrustedContacts: (accountId: string) =>
@@ -225,6 +254,7 @@ export type {
   AlertPage,
   AnalysisOutcome,
   DemoFixture,
+  EmailDeliveryResponse,
   HealthResponse,
   SessionSummary,
   TrustedContact

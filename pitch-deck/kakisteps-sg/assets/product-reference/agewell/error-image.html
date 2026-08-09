@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This image can’t be used — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="image-main">
+    <div class="container container--reading">
+      <a class="backlink" href="analyze-upload.html" data-od-id="back-upload">← Upload an image</a>
+      <p class="eyebrow mt-2">System state · Image problem</p>
+      <h1>This image can’t be used</h1>
+      <p class="muted">The exact reason is below. Nothing was uploaded or analysed.</p>
+
+      <div class="card mt-4" data-od-id="image-reason">
+        <div class="alert-row__top">
+          <h4 style="margin:0">Reason</h4>
+          <span class="chip chip--muted" style="margin-left:auto">Too large</span>
+        </div>
+        <p class="mt-2" style="font-size:var(--fs-ui)">“IMG_2041.jpg” is <strong>14.2&nbsp;MB</strong> — the limit is 10&nbsp;MB. A screenshot instead of a full-resolution photo is almost always small enough.</p>
+      </div>
+
+      <h3 class="mt-4">The three image problems, in plain words</h3>
+      <div class="stack mt-2">
+        <div class="notice" data-od-id="img-format"><p class="notice__title">Format not supported</p><p>JPG, PNG and HEIC work. Documents like PDF or Word files don’t — take a screenshot of them instead.</p></div>
+        <div class="notice notice--accent" data-od-id="img-size"><p class="notice__title">Too large (current)</p><p>Over 10&nbsp;MB. Try a screenshot, or crop the photo to just the message area.</p></div>
+        <div class="notice" data-od-id="img-read"><p class="notice__title">Can’t be read</p><p>The file looks damaged. Export or capture it again, then retry.</p></div>
+      </div>
+
+      <div class="btn-row mt-4" data-od-id="image-actions">
+        <a class="btn btn--accent btn--block" href="analyze-upload.html" data-od-id="image-retry">Choose another image</a>
+        <a class="btn btn--secondary btn--block" href="analyze-text.html" data-od-id="image-text">Type the text instead</a>
+        <a class="btn btn--quiet" href="analyze-choose.html" data-od-id="image-cancel">Cancel</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Images are checked on your device first — a rejected image never leaves it.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

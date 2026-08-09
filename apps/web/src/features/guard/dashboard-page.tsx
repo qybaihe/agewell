@@ -104,6 +104,7 @@ export function GuardDashboardPage() {
   const status = designStatus(liveState?.status ?? account?.status ?? 'idle')
   const stateCopy = dashboardStateCopy(status)
   const openAlerts = alerts.data?.alerts.filter((alert) => !alert.dismissedAt) ?? []
+  const openAlertCount = alerts.data?.nextCursor ? `${openAlerts.length}+` : openAlerts.length
   const updatedAt = liveState?.updatedAt ?? account?.createdAt
 
   const refreshDashboard = async () => {
@@ -288,7 +289,7 @@ export function GuardDashboardPage() {
               <div className="alert-row__top">
                 <h3 className="mb-0">{t('guard.alerts')}</h3>
                 <Chip variant={openAlerts.length > 0 ? 'accent' : 'muted'} className="ml-auto">
-                  {t('guard.unhandledCount', { count: openAlerts.length })}
+                  {t('guard.unhandledCount', { count: openAlertCount })}
                 </Chip>
               </div>
               {openAlerts.length > 0 ? (

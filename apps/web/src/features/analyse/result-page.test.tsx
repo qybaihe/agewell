@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AnalysisOutcome } from '@kakisteps/domain'
 import { ResultPage } from './result-page'
+import { createQueryClient } from '../../lib/query-client'
 
 const state = vi.hoisted(() => ({ outcome: null as AnalysisOutcome | null }))
 
@@ -61,7 +63,9 @@ function outcome(risk: 'low' | 'medium' | 'high', confidence = 0.94): AnalysisOu
 function renderResult(): void {
   render(
     <MemoryRouter>
-      <ResultPage />
+      <QueryClientProvider client={createQueryClient()}>
+        <ResultPage />
+      </QueryClientProvider>
     </MemoryRouter>
   )
 }

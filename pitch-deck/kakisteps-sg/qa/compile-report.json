@@ -1,0 +1,93 @@
+{
+  "input": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides",
+  "output_pdf": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/final/KakiSteps-SG-Pitch-Deck.pdf",
+  "target_size": "1920x1080",
+  "fit": "contain",
+  "strict": true,
+  "slides": [
+    {
+      "index": 1,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-01-cover.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 2,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-02-why-now.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 3,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-03-human-tension.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 4,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-04-solution.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 5,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-05-manual-flow.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 6,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-06-whatsapp-guard.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 7,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-07-senior-first.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 8,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-08-trust.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 9,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-09-technology.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 10,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-10-demo.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 11,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-11-impact-roadmap.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    },
+    {
+      "index": 12,
+      "source": "/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/slides/slide-12-closing.png",
+      "original_size": "1672x941",
+      "aspect_error": 0.000531,
+      "warnings": []
+    }
+  ]
+}

@@ -81,10 +81,12 @@ export function GuardQrPage() {
   }, [navigate, status])
 
   useEffect(() => {
-    if (!account || requestedRef.current || status !== 'idle') return
+    const needsInitialConnection = status === 'idle'
+    const needsQrRecovery = status === 'qr' && !qr && !expired
+    if (!account || requestedRef.current || (!needsInitialConnection && !needsQrRecovery)) return
     requestedRef.current = true
     connect.mutate()
-  }, [account, connect.mutate, status])
+  }, [account, connect.mutate, expired, qr, status])
 
   if (accounts.isPending) return <LoadingPage label={t('common.loading')} />
   if (!account) return <Navigate to="/guard/setup/name" replace />

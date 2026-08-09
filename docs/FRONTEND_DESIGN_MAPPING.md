@@ -7,12 +7,12 @@ Archive SHA-256: `e326aaab6f39aec2410549ecd981580c554d5b6073a60dedabdb5683353e88
 
 ## Shared system
 
-| Design source                   | React implementation                                               | Data / state                                                                    | Verification                                 |
-| ------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------- | -------------------------------------------- |
-| `css/tokens.css`, `css/app.css` | `apps/web/src/styles/tokens.css`, `apps/web/src/styles/app.css`    | Fixed seven-colour palette, Inter, 8px grid, 720/1024 breakpoints               | token/component tests; reference screenshots |
-| Repeated top bars/footers       | `AppShell`, `TopBar`, `PrimaryNav`, `LanguageToggle`, `PageFooter` | `GET /api/v1/session`; `PUT /api/v1/session/settings`                           | language persistence; mobile/desktop nav     |
-| Repeated cards/forms/status     | `apps/web/src/components/ui/`                                      | Typed props and shared domain types                                             | component tests and keyboard checks          |
-| `js/app.js`                     | React hooks and controlled components                              | API settings, `speechSynthesis`, URL filters, dialog state, service `expiresAt` | integration and Playwright tests             |
+| Design source                   | React implementation                                            | Data / state                                                                    | Verification                                   |
+| ------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `css/tokens.css`, `css/app.css` | `apps/web/src/styles/tokens.css`, `apps/web/src/styles/app.css` | Fixed seven-colour palette, Inter, 8px grid, 720/1024 breakpoints               | token/component tests; reference screenshots   |
+| Repeated app chrome             | `AppShell`, `TopBar`, `PrimaryNav`, `MobileDock`, `PageFooter`  | `GET /api/v1/session`; `PUT /api/v1/session/settings`                           | language lives in Settings; mobile/desktop nav |
+| Repeated cards/forms/status     | `apps/web/src/components/ui/`                                   | Typed props and shared domain types                                             | component tests and keyboard checks            |
+| `js/app.js`                     | React hooks and controlled components                           | API settings, `speechSynthesis`, URL filters, dialog state, service `expiresAt` | integration and Playwright tests               |
 
 ## Home
 

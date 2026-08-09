@@ -1,0 +1,218 @@
+=== git status --short ===
+ M .env.example
+ M README.md
+ M apps/api/src/app.ts
+ M apps/api/src/auth/cookie-auth.ts
+ M apps/api/src/config.ts
+ M apps/api/src/db/database.ts
+ M apps/api/src/server.ts
+ M apps/api/src/whatsapp/whatsapp-session-manager.ts
+ M apps/api/test/config.test.ts
+ M apps/api/test/helpers.ts
+ M apps/web/src/app/app.integration.test.tsx
+ M apps/web/src/app/app.tsx
+ M apps/web/src/components/layout/app-shell.tsx
+ M apps/web/src/features/alerts/alert-detail-page.tsx
+ M apps/web/src/features/analyse/analyse-feature.tsx
+ M apps/web/src/features/analyse/input-pages.tsx
+ M apps/web/src/features/analyse/result-page.test.tsx
+ M apps/web/src/features/analyse/result-page.tsx
+ M apps/web/src/features/guard/dashboard-page.tsx
+ M apps/web/src/features/guard/qr-pages.tsx
+ M apps/web/src/features/guard/setup-pages.tsx
+ M apps/web/src/features/home/home-page.tsx
+ M apps/web/src/features/settings/clear-alerts-page.tsx
+ M apps/web/src/features/settings/disconnect-page.tsx
+ M apps/web/src/features/settings/settings-page.tsx
+ M apps/web/src/i18n/copy.ts
+ M apps/web/src/i18n/i18n-provider.tsx
+ M apps/web/src/lib/api-client.ts
+ M apps/web/src/styles/app.css
+ M dist/skills/kakisteps-workbuddy.zip
+ M docker-compose.yml
+ M docs/FINAL_RUN_REPORT.md
+ M docs/FRONTEND_API_GAPS.md
+ M docs/FRONTEND_FIDELITY_REPORT.md
+ M docs/IMPLEMENTATION_BLUEPRINT.md
+ M docs/PRODUCT_PLAN.md
+ M e2e/kakisteps.spec.ts
+ M packages/domain/src/schemas/rest.ts
+?? apps/api/src/auth/user-account-service.ts
+?? apps/api/src/email/
+?? apps/api/test/account-email.test.ts
+?? apps/web/src/features/account/
+?? docs/ACCOUNT_EMAIL_INTEGRATION_REPORT.md
+?? docs/FULL_STACK_INTEGRATION_REPORT.md
+?? docs/IMAGEGEN_PITCH_DECK_HANDOFF_PROMPT.md
+?? pitch-deck/
+=== pnpm lint ===
+
+> kakisteps-sg@1.0.0 lint /Users/baihe/Documents/sg-age
+> eslint .
+
+
+/Users/baihe/Documents/sg-age/pitch-deck/kakisteps-sg/assets/product-reference/agewell/js/app.js
+  15:67  error  'e' is defined but never used  @typescript-eslint/no-unused-vars
+  15:70  error  Empty block statement          no-empty
+  21:94  error  'e' is defined but never used  @typescript-eslint/no-unused-vars
+  21:97  error  Empty block statement          no-empty
+
+✖ 4 problems (4 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.
+=== pnpm typecheck ===
+
+> kakisteps-sg@1.0.0 typecheck /Users/baihe/Documents/sg-age
+> pnpm -r typecheck
+
+Scope: 6 of 7 workspace projects
+packages/domain typecheck$ tsc --noEmit
+packages/domain typecheck: Done
+packages/agent-core typecheck$ tsc --noEmit
+packages/test-fixtures typecheck$ tsc --noEmit
+packages/whatsapp-core typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit
+packages/test-fixtures typecheck: Done
+packages/whatsapp-core typecheck: Done
+packages/agent-core typecheck: Done
+apps/web typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
+=== pnpm test ===
+
+> kakisteps-sg@1.0.0 test /Users/baihe/Documents/sg-age
+> vitest run && pnpm --filter @kakisteps/web test
+
+
+ RUN  v3.2.7 /Users/baihe/Documents/sg-age
+
+{"level":30,"time":1786267633790,"pid":69525,"hostname":"MacBook-Pro-6.local","accountRef":"b50cd3f1","risk":"high","category":"otp_account_takeover","msg":"alert surfaced"}
+{"level":30,"time":1786267634114,"pid":69525,"hostname":"MacBook-Pro-6.local","accountRef":"81a887bf","risk":"high","category":"otp_account_takeover","msg":"alert surfaced"}
+{"level":30,"time":1786267634889,"pid":69525,"hostname":"MacBook-Pro-6.local","accountRef":"7142a6fc","risk":"high","category":"urgency_money","msg":"alert surfaced"}
+ ✓ apps/api/test/guard-flow.test.ts (9 tests) 1386ms
+   ✓ WhatsApp Guard flow with fake Baileys client > normalises an incoming scam image and produces a realtime alert  322ms
+   ✓ WhatsApp Guard flow with fake Baileys client > does not alert on a safe family message  673ms
+ ✓ apps/api/test/whatsapp-lifecycle.test.ts (5 tests) 1276ms
+   ✓ WhatsApp lifecycle state machine > replaces terminal clients and requires a fresh QR after auth failure  530ms
+ ✓ apps/api/test/account-email.test.ts (4 tests) 472ms
+{"level":30,"time":1786267637728,"pid":69595,"hostname":"MacBook-Pro-6.local","accountRef":"70ef1230","reason":"safe_listed_sender","type":"chat","msg":"message filtered before analysis"}
+ ✓ apps/api/test/security-boundaries.test.ts (5 tests) 415ms
+ ✓ apps/api/test/manual-analysis.test.ts (7 tests) 319ms
+{"level":30,"time":1786267639097,"pid":69623,"hostname":"MacBook-Pro-6.local","accountRef":"cfc05b7e","risk":"high","category":"otp_account_takeover","msg":"alert surfaced"}
+{"level":30,"time":1786267639097,"pid":69623,"hostname":"MacBook-Pro-6.local","accountRef":"7e23c298","risk":"high","category":"otp_account_takeover","msg":"alert surfaced"}
+{"level":30,"time":1786267639199,"pid":69623,"hostname":"MacBook-Pro-6.local","accountRef":"7e23c298","risk":"medium","category":"parcel_delivery","msg":"alert surfaced"}
+ ✓ apps/api/test/message-isolation.test.ts (1 test) 287ms
+ ✓ apps/api/test/session.test.ts (8 tests) 149ms
+{"level":40,"time":1786267640146,"pid":69643,"hostname":"MacBook-Pro-6.local","reason":"timeout","msg":"manual analysis failed"}
+{"level":40,"time":1786267640165,"pid":69643,"hostname":"MacBook-Pro-6.local","reason":"parse_failure","msg":"manual analysis failed"}
+{"level":40,"time":1786267640179,"pid":69643,"hostname":"MacBook-Pro-6.local","reason":"provider_error","msg":"manual analysis failed"}
+ ✓ apps/api/test/artifact-failures.test.ts (3 tests) 103ms
+ ✓ packages/agent-core/test/openai-provider.test.ts (10 tests) 17ms
+ ✓ apps/api/test/database-privacy.test.ts (1 test) 14ms
+ ✓ apps/api/test/config.test.ts (4 tests) 9ms
+ ✓ packages/agent-core/test/model.test.ts (12 tests) 5ms
+ ✓ packages/domain/test/schemas.test.ts (6 tests) 4ms
+ ✓ packages/agent-core/test/redact.test.ts (3 tests) 3ms
+ ✓ packages/whatsapp-core/test/numbers.test.ts (11 tests) 3ms
+ ✓ packages/whatsapp-core/test/message-filter.test.ts (10 tests) 3ms
+ ✓ packages/agent-core/test/risk-engine.test.ts (7 tests) 2ms
+ ✓ apps/api/test/passive-interface.test.ts (2 tests) 2ms
+ ✓ packages/whatsapp-core/test/chat-history.test.ts (4 tests) 2ms
+ ✓ packages/agent-core/test/labels.test.ts (3 tests) 1ms
+
+ Test Files  20 passed (20)
+      Tests  115 passed (115)
+   Start at  17:27:12
+   Duration  9.65s (transform 229ms, setup 0ms, collect 1.53s, tests 4.47s, environment 2ms, prepare 727ms)
+
+
+> @kakisteps/web@1.0.0 test /Users/baihe/Documents/sg-age/apps/web
+> vitest run
+
+
+ RUN  v3.2.7 /Users/baihe/Documents/sg-age/apps/web
+
+ ✓ src/i18n/copy.test.ts (2 tests) 2ms
+ ✓ src/lib/share.test.ts (3 tests) 3ms
+ ✓ src/lib/ics.test.ts (3 tests) 4ms
+ ✓ src/components/ui/confirm-sheet.test.tsx (2 tests) 126ms
+ ✓ src/components/ui/status.test.tsx (9 tests) 121ms
+ ✓ src/components/ui/components.test.tsx (10 tests) 199ms
+ ✓ src/lib/realtime.test.ts (3 tests) 9ms
+ ✓ src/lib/api-client.test.ts (3 tests) 9ms
+ ✓ src/features/analyse/result-page.test.tsx (8 tests) 223ms
+ ✓ src/features/analyse/input-pages.test.tsx (3 tests) 465ms
+   ✓ manual analysis inputs > announces empty and short text, then advances only with valid text  425ms
+ ✓ src/app/app.integration.test.tsx (6 tests) 2323ms
+   ✓ application routes and live product copy > shows real home state, primary navigation, and a complete Chinese switch  467ms
+   ✓ application routes and live product copy > validates short manual text before sending any content  362ms
+   ✓ application routes and live product copy > shows image validation and a route-level 404 without leaking prototype pages  328ms
+   ✓ application routes and live product copy > maps the HTTP 429 route to the dedicated rate-limit recovery state  321ms
+   ✓ application routes and live product copy > registers the current mobile session and saves a child email  606ms
+
+ Test Files  11 passed (11)
+      Tests  52 passed (52)
+   Start at  17:27:23
+   Duration  4.67s (transform 930ms, setup 2.79s, collect 2.23s, tests 3.48s, environment 12.81s, prepare 1.89s)
+
+=== pnpm build ===
+
+> kakisteps-sg@1.0.0 build /Users/baihe/Documents/sg-age
+> pnpm -r build
+
+Scope: 6 of 7 workspace projects
+packages/domain build$ tsc --noEmit
+packages/domain build: Done
+apps/web build$ tsc --noEmit && vite build
+packages/agent-core build$ tsc --noEmit
+packages/test-fixtures build$ tsc --noEmit
+packages/whatsapp-core build$ tsc --noEmit
+packages/test-fixtures build: Done
+packages/whatsapp-core build: Done
+packages/agent-core build: Done
+apps/web build: vite v8.2.1 building client environment for production...
+apps/web build: [2K
+apps/web build: transforming...✓ 146 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                                              0.58 kB │ gzip:   0.34 kB
+apps/web build: dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+apps/web build: dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+apps/web build: dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+apps/web build: dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+apps/web build: dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+apps/web build: dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+apps/web build: dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+apps/web build: dist/assets/index-DEvjf0iN.css                              36.70 kB │ gzip:   8.15 kB
+apps/web build: dist/assets/use-realtime-CC5VOjoJ.js                         0.02 kB │ gzip:   0.04 kB
+apps/web build: dist/assets/progress-B0D52Oxm.js                             0.64 kB │ gzip:   0.37 kB
+apps/web build: dist/assets/not-found-page-Bqf-uUab.js                       0.81 kB │ gzip:   0.39 kB
+apps/web build: dist/assets/status-CBmBfx7j.js                               0.96 kB │ gzip:   0.49 kB
+apps/web build: dist/assets/use-speech-DwdUKzE4.js                           1.05 kB │ gzip:   0.52 kB
+apps/web build: dist/assets/share-DDmdevDV.js                                1.53 kB │ gzip:   0.80 kB
+apps/web build: dist/assets/confirm-sheet-DLg637QH.js                        1.58 kB │ gzip:   0.79 kB
+apps/web build: dist/assets/alert-view-BpXISIDE.js                           1.84 kB │ gzip:   0.85 kB
+apps/web build: dist/assets/forms-BgroTQg3.js                                2.11 kB │ gzip:   0.74 kB
+apps/web build: dist/assets/useQueries-B7rfc3ol.js                           3.43 kB │ gzip:   1.47 kB
+apps/web build: dist/assets/system-state-page-OpvvV4El.js                    3.73 kB │ gzip:   1.38 kB
+apps/web build: dist/assets/home-page-BgYMvZve.js                            4.50 kB │ gzip:   1.30 kB
+apps/web build: dist/assets/contacts-feature-DjV2NY2S.js                     7.54 kB │ gzip:   2.33 kB
+apps/web build: dist/assets/account-feature-D5iWYTxe.js                      7.76 kB │ gzip:   2.28 kB
+apps/web build: dist/assets/alerts-feature-reNzB4l8.js                       9.06 kB │ gzip:   3.09 kB
+apps/web build: dist/assets/settings-feature-NOKdYR8-.js                    14.66 kB │ gzip:   3.48 kB
+apps/web build: dist/assets/guard-feature-B1_mGOJH.js                       18.96 kB │ gzip:   4.66 kB
+apps/web build: dist/assets/analyse-feature-BwI8U3GP.js                     24.48 kB │ gzip:   6.48 kB
+apps/web build: dist/assets/index-CDWhqaqB.js                              415.21 kB │ gzip: 125.55 kB
+apps/web build: ✓ built in 204ms
+apps/web build: Done
+apps/api build$ tsup
+apps/api build: CLI Building entry: src/server.ts
+apps/api build: CLI Using tsconfig: tsconfig.json
+apps/api build: CLI tsup v8.5.0
+apps/api build: CLI Using tsup config: /Users/baihe/Documents/sg-age/apps/api/tsup.config.ts
+apps/api build: CLI Target: node22
+apps/api build: CLI Cleaning output folder
+apps/api build: ESM Build start
+apps/api build: ESM dist/server.js 157.74 KB
+apps/api build: ESM ⚡️ Build success in 23ms
+apps/api build: Done

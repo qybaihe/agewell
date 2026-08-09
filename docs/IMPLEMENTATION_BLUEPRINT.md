@@ -89,7 +89,7 @@ sg-age/
 - Browser `speechSynthesis` for read-aloud.
 - `ics` or a small local generator for calendar downloads.
 - Web Share API with WhatsApp deep-link fallback.
-- Optional PWA manifest/service worker after the main flow passes.
+- Installable standalone PWA manifest, Apple/any/maskable icons, camera/Guard shortcuts, and a static-shell-only service worker that excludes API and user content.
 
 ### 3.3 Backend
 
@@ -190,12 +190,9 @@ const ActionAnalysisResultSchema = z.object({
   deadline: z.string().nullable(),
   location: z.string().nullable(),
   evidence: z.array(z.string().max(240)).max(6),
-  actions: z.array(z.enum([
-    'create_reminder',
-    'share_family',
-    'call_1799',
-    'open_official_link'
-  ])).max(3),
+  actions: z
+    .array(z.enum(['create_reminder', 'share_family', 'call_1799', 'open_official_link']))
+    .max(3),
   officialUrl: z.string().url().nullable(),
   confidence: z.number().min(0).max(1)
 })
@@ -209,8 +206,14 @@ const ActionAnalysisResultSchema = z.object({
 const WhatsAppStateSchema = z.object({
   accountId: z.string().uuid(),
   status: z.enum([
-    'idle', 'initializing', 'qr', 'connecting', 'ready',
-    'reconnecting', 'disconnected', 'auth_failure'
+    'idle',
+    'initializing',
+    'qr',
+    'connecting',
+    'ready',
+    'reconnecting',
+    'disconnected',
+    'auth_failure'
   ]),
   maskedNumber: z.string().nullable(),
   detail: z.string().nullable(),
@@ -298,7 +301,7 @@ The local development `data/` directory is gitignored. Production mounts `/data`
 
 ## 6. Anonymous owner-session security
 
-The demo does not require email/password registration, but the WhatsApp session cannot be globally accessible.
+The demo does not require email/password registration, but an optional registered account can bind the existing owner for multi-device recovery. The WhatsApp session is never globally accessible and remains scoped to the canonical owner.
 
 Flow:
 
@@ -316,47 +319,53 @@ Prefix all routes with `/api/v1`.
 
 ### 7.1 Health and session
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/health` | Process, database, data-volume, and model-adapter health. |
-| POST | `/api/v1/session` | Create/restore anonymous owner session and cookie. |
-| GET | `/api/v1/session` | Return consent/settings/linked-account summary. |
-| POST | `/api/v1/session/consent` | Record versioned monitoring/cloud-processing consent. |
-| DELETE | `/api/v1/session` | Erase all owner data and invalidate cookie. |
+| Method | Path                       | Purpose                                                       |
+| ------ | -------------------------- | ------------------------------------------------------------- |
+| GET    | `/health`                  | Process, database, data-volume, and model-adapter health.     |
+| POST   | `/api/v1/session`          | Create/restore anonymous owner session and cookie.            |
+| POST   | `/api/v1/auth/register`    | Upgrade the current anonymous owner to a persistent account.  |
+| POST   | `/api/v1/auth/login`       | Restore a registered canonical owner on this device.          |
+| POST   | `/api/v1/auth/logout`      | Revoke only the current login token.                          |
+| PUT    | `/api/v1/auth/child-email` | Set/remove the encrypted fixed family recipient.              |
+| POST   | `/api/v1/email/analysis`   | Send a validated manual result to the saved recipient.        |
+| POST   | `/api/v1/alerts/:id/email` | Send an owner-validated alert summary to the saved recipient. |
+| GET    | `/api/v1/session`          | Return consent/settings/linked-account summary.               |
+| POST   | `/api/v1/session/consent`  | Record versioned monitoring/cloud-processing consent.         |
+| DELETE | `/api/v1/session`          | Erase all owner data and invalidate cookie.                   |
 
 ### 7.2 Manual analysis
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| POST | `/api/v1/analyse/text` | Analyse pasted text. |
-| POST | `/api/v1/analyse/image` | Analyse one uploaded image. |
-| GET | `/api/v1/demo-fixtures` | List safe built-in demo samples. |
+| Method | Path                    | Purpose                          |
+| ------ | ----------------------- | -------------------------------- |
+| POST   | `/api/v1/analyse/text`  | Analyse pasted text.             |
+| POST   | `/api/v1/analyse/image` | Analyse one uploaded image.      |
+| GET    | `/api/v1/demo-fixtures` | List safe built-in demo samples. |
 
 Manual results may be returned directly and kept in browser memory; persistence is optional and off by default.
 
 ### 7.3 WhatsApp account
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| POST | `/api/v1/whatsapp/accounts` | Create one account record. |
-| GET | `/api/v1/whatsapp/accounts` | List owned accounts and live status. |
-| POST | `/api/v1/whatsapp/accounts/:id/connect` | Start/restore Baileys connection. |
-| POST | `/api/v1/whatsapp/accounts/:id/pause` | Pause analysis without unlinking. |
-| POST | `/api/v1/whatsapp/accounts/:id/resume` | Resume analysis. |
-| DELETE | `/api/v1/whatsapp/accounts/:id/link` | Logout/unlink and delete auth state. |
-| DELETE | `/api/v1/whatsapp/accounts/:id` | Delete account, alerts, and auth state. |
+| Method | Path                                    | Purpose                                 |
+| ------ | --------------------------------------- | --------------------------------------- |
+| POST   | `/api/v1/whatsapp/accounts`             | Create one account record.              |
+| GET    | `/api/v1/whatsapp/accounts`             | List owned accounts and live status.    |
+| POST   | `/api/v1/whatsapp/accounts/:id/connect` | Start/restore Baileys connection.       |
+| POST   | `/api/v1/whatsapp/accounts/:id/pause`   | Pause analysis without unlinking.       |
+| POST   | `/api/v1/whatsapp/accounts/:id/resume`  | Resume analysis.                        |
+| DELETE | `/api/v1/whatsapp/accounts/:id/link`    | Logout/unlink and delete auth state.    |
+| DELETE | `/api/v1/whatsapp/accounts/:id`         | Delete account, alerts, and auth state. |
 
 ### 7.4 Alerts and contacts
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/v1/alerts` | Paginated alert list. |
-| GET | `/api/v1/alerts/:id` | One owned alert. |
-| POST | `/api/v1/alerts/:id/dismiss` | Dismiss and optionally mark false positive. |
-| DELETE | `/api/v1/alerts` | Purge stored alerts. |
-| GET | `/api/v1/whatsapp/accounts/:id/trusted-contacts` | List trusted contacts. |
-| POST | `/api/v1/whatsapp/accounts/:id/trusted-contacts` | Add normalised number/label. |
-| DELETE | `/api/v1/whatsapp/accounts/:id/trusted-contacts/:contactId` | Remove trusted contact. |
+| Method | Path                                                        | Purpose                                     |
+| ------ | ----------------------------------------------------------- | ------------------------------------------- |
+| GET    | `/api/v1/alerts`                                            | Paginated alert list.                       |
+| GET    | `/api/v1/alerts/:id`                                        | One owned alert.                            |
+| POST   | `/api/v1/alerts/:id/dismiss`                                | Dismiss and optionally mark false positive. |
+| DELETE | `/api/v1/alerts`                                            | Purge stored alerts.                        |
+| GET    | `/api/v1/whatsapp/accounts/:id/trusted-contacts`            | List trusted contacts.                      |
+| POST   | `/api/v1/whatsapp/accounts/:id/trusted-contacts`            | Add normalised number/label.                |
+| DELETE | `/api/v1/whatsapp/accounts/:id/trusted-contacts/:contactId` | Remove trusted contact.                     |
 
 ## 8. Realtime contract
 
@@ -369,8 +378,14 @@ type ServerEvent =
   | { type: 'whatsapp.state'; payload: WhatsAppState }
   | { type: 'whatsapp.qr'; payload: { accountId: string; dataUrl: string; expiresAt: string } }
   | { type: 'analysis.started'; payload: { accountId: string; messageRef: string } }
-  | { type: 'analysis.completed'; payload: { accountId: string; messageRef: string; surfaced: boolean } }
-  | { type: 'analysis.failed'; payload: { accountId: string; messageRef: string; retryable: boolean } }
+  | {
+      type: 'analysis.completed'
+      payload: { accountId: string; messageRef: string; surfaced: boolean }
+    }
+  | {
+      type: 'analysis.failed'
+      payload: { accountId: string; messageRef: string; retryable: boolean }
+    }
   | { type: 'alert.created'; payload: Alert }
   | { type: 'system.health'; payload: { model: string; whatsapp: string } }
 ```
@@ -758,7 +773,7 @@ Verify the current WorkBuddy Skill manifest/packaging format from official docum
 - Complete bilingual copy and speech.
 - Add reminder/family share/1799 actions.
 - Finish responsive desktop layout and all error states.
-- Add optional PWA shell.
+- Add the installable PWA shell and verify its privacy-aware cache boundary.
 
 ### Milestone 6 — verification and submission
 

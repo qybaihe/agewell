@@ -12,7 +12,9 @@ export interface AppConfig {
   publicDir: string | null
   cookieSecret: string
   sessionTokenPepper: string
+  accountDataEncryptionKey: string
   ownerSessionTtlHours: number
+  loginSessionTtlDays: number
   cookieSecure: boolean
   modelMode: 'mock' | 'live'
   llm: {
@@ -32,6 +34,13 @@ export interface AppConfig {
   /** When true, the fake Baileys adapter is used instead of a real socket. */
   whatsappMode: 'real' | 'fake'
   enableDemoControls: boolean
+  email: {
+    mode: 'mock' | 'resend'
+    resendApiKey: string
+    from: string
+    replyTo: string
+    timeoutMs: number
+  }
 }
 
 function parseIntValue(v: string | undefined, fallback: number): number {
@@ -69,30 +78,37 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
 
   const modelMode = get('MODEL_MODE', 'mock') === 'live' ? 'live' : 'mock'
   const cookieSecret = get('COOKIE_SECRET', 'dev-cookie-secret-change-me')
-  const sessionTokenPepper = get(
-    'SESSION_TOKEN_PEPPER',
-    'dev-session-pepper-change-me'
+  const sessionTokenPepper = get('SESSION_TOKEN_PEPPER', 'dev-session-pepper-change-me')
+  const accountDataEncryptionKey = get(
+    'ACCOUNT_DATA_ENCRYPTION_KEY',
+    'dev-account-data-key-change-me'
   )
 
   if (
     nodeEnv === 'production' &&
     (cookieSecret === 'dev-cookie-secret-change-me' ||
-      sessionTokenPepper === 'dev-session-pepper-change-me')
+      sessionTokenPepper === 'dev-session-pepper-change-me' ||
+      accountDataEncryptionKey === 'dev-account-data-key-change-me')
   ) {
     throw new Error(
-      'Production requires explicit COOKIE_SECRET and SESSION_TOKEN_PEPPER values.'
+      'Production requires explicit COOKIE_SECRET, SESSION_TOKEN_PEPPER, and ACCOUNT_DATA_ENCRYPTION_KEY values.'
     )
   }
 
   // Live mode requires an API key; mock mode must work with none.
   const apiKey = get('LLM_API_KEY', '')
   if (modelMode === 'live' && !apiKey) {
-    throw new Error(
-      'MODEL_MODE=live requires LLM_API_KEY. Set it, or run with MODEL_MODE=mock.'
-    )
+    throw new Error('MODEL_MODE=live requires LLM_API_KEY. Set it, or run with MODEL_MODE=mock.')
   }
   if (modelMode === 'live' && !get('LLM_TEXT_MODEL', '')) {
     throw new Error('MODEL_MODE=live requires LLM_TEXT_MODEL.')
+  }
+
+  const emailMode = get('EMAIL_MODE', 'mock') === 'resend' ? 'resend' : 'mock'
+  const resendApiKey = get('RESEND_API_KEY', '')
+  const emailFrom = get('EMAIL_FROM', '')
+  if (emailMode === 'resend' && (!resendApiKey || !emailFrom)) {
+    throw new Error('EMAIL_MODE=resend requires RESEND_API_KEY and EMAIL_FROM.')
   }
 
   return {
@@ -104,11 +120,12 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     sqlitePath: join(dataDir, 'kakisteps.sqlite'),
     authStateDir,
     publicDir:
-      get('PUBLIC_DIR', '') ||
-      (nodeEnv === 'production' ? resolve('apps/web/dist') : null),
+      get('PUBLIC_DIR', '') || (nodeEnv === 'production' ? resolve('apps/web/dist') : null),
     cookieSecret,
     sessionTokenPepper,
+    accountDataEncryptionKey,
     ownerSessionTtlHours: parsePositiveInt(env.OWNER_SESSION_TTL_HOURS, 72),
+    loginSessionTtlDays: parsePositiveInt(env.LOGIN_SESSION_TTL_DAYS, 30),
     cookieSecure: parseBoolValue(env.COOKIE_SECURE, nodeEnv === 'production'),
     modelMode,
     llm: {
@@ -129,7 +146,14 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     enableDemoControls:
       nodeEnv !== 'production' &&
       get('WHATSAPP_MODE', 'real') === 'fake' &&
-      parseBoolValue(env.ENABLE_DEMO_CONTROLS, nodeEnv !== 'production')
+      parseBoolValue(env.ENABLE_DEMO_CONTROLS, nodeEnv !== 'production'),
+    email: {
+      mode: emailMode,
+      resendApiKey,
+      from: emailFrom,
+      replyTo: get('EMAIL_REPLY_TO', ''),
+      timeoutMs: parsePositiveInt(env.EMAIL_TIMEOUT_MS, 10_000, 100)
+    }
   }
 }
 
@@ -148,6 +172,8 @@ export const PUBLIC_ENV_KEYS = [
   'LLM_MAX_CONCURRENCY',
   'LLM_ENABLE_JSON_SCHEMA',
   'RATE_LIMIT_MAX',
+  'EMAIL_MODE',
+  'EMAIL_TIMEOUT_MS',
   'WHATSAPP_MODE',
   'ENABLE_DEMO_CONTROLS'
 ] as const

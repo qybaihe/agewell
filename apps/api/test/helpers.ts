@@ -35,6 +35,7 @@ export async function startTestApp(
     HOST: '127.0.0.1',
     COOKIE_SECRET: 'test-cookie-secret',
     SESSION_TOKEN_PEPPER: 'test-session-pepper',
+    ACCOUNT_DATA_ENCRYPTION_KEY: 'test-account-data-encryption-key',
     ...overrides
   })
   const db = new DatabaseService(config)
