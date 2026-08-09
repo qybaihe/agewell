@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>KakiSteps SG — Age Well</title>
+<style>
+  :root{
+    --bg:#f5f8f6; --surface:#fff; --border:#d7deda; --text:#18222d; --muted:#54626f;
+    --primary:#1b6b52; --primary-strong:#145341; --on-primary:#fff;
+    --low:#1b6b52; --low-bg:#e3f2ec; --med:#a55b00; --med-bg:#fbeed9; --high:#b3261e; --high-bg:#fde7e5;
+    --radius:16px; --shadow:0 1px 3px rgba(16,24,40,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 16px 64px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .brand{background:var(--primary);color:#fff;padding:6px 12px;border-radius:12px;font-weight:700}
+  select,button,input,textarea{font:inherit}
+  .langsel{padding:8px;border-radius:10px;border:1px solid var(--border);background:#fff}
+  h1{font-size:28px;margin:18px 0 4px}
+  .tag{color:var(--muted);margin:0 0 18px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tab{flex:1;padding:14px;border-radius:12px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:700;text-align:center}
+  .tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:12px;border:1px solid transparent;cursor:pointer;font-weight:700}
+  .btn.primary{background:var(--primary);color:var(--on-primary)}
+  .btn.primary:hover{background:var(--primary-strong)}
+  .btn.secondary{background:#fff;color:var(--primary);border-color:var(--primary)}
+  .btn.danger{background:var(--high);color:#fff}
+  .btn.ghost{background:transparent;color:var(--primary)}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  textarea{width:100%;padding:14px;border-radius:12px;border:1px solid var(--border);min-height:120px}
+  .samples{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .sample{padding:12px;border-radius:12px;border:1px solid var(--border);background:#fff;cursor:pointer;text-align:left}
+  .sample b{display:block}
+  .sample span{font-size:14px;color:var(--muted)}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:800}
+  .badge .dot{width:10px;height:10px;border-radius:50%}
+  .b-low{background:var(--low-bg);color:var(--low)} .b-low .dot{background:var(--low)}
+  .b-med{background:var(--med-bg);color:var(--med)} .b-med .dot{background:var(--med)}
+  .b-high{background:var(--high-bg);color:var(--high)} .b-high .dot{background:var(--high)}
+  .stop{background:var(--high-bg);color:var(--high);font-weight:800;padding:12px;border-radius:12px;margin-top:10px}
+  .kv{color:var(--muted);font-size:15px}
+  ul{margin:6px 0 0;padding-left:22px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .alert{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+  .muted{color:var(--muted)}
+  .hidden{display:none}
+  img.preview{max-width:100%;border-radius:12px;border:1px solid var(--border);margin-top:8px}
+  .note{font-size:14px;color:var(--muted)}
+  @media (max-width:560px){ .samples{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand">KakiSteps SG</span>
+    <select id="lang" class="langsel" aria-label="Language">
+      <option value="en">English</option>
+      <option value="zh-CN">简体中文</option>
+    </select>
+  </div>
+  <h1 id="homeTitle"></h1>
+  <p class="tag" id="tagline"></p>
+
+  <div class="tabs">
+    <div class="tab active" id="tabAnalyse" role="tab"></div>
+    <div class="tab" id="tabGuard" role="tab"></div>
+  </div>
+
+  <!-- ============ MANUAL ANALYSIS ============ -->
+  <section id="viewAnalyse">
+    <div class="card">
+      <b id="chooseInput"></b>
+      <div class="samples" id="samples"></div>
+      <textarea id="text" style="margin-top:12px"></textarea>
+      <input type="file" id="file" accept="image/*" class="hidden" />
+      <div class="row">
+        <button class="btn secondary" id="uploadBtn"></button>
+        <button class="btn primary" id="analyseBtn"></button>
+      </div>
+      <div id="imgPreviewWrap"></div>
+      <p class="note" id="cloudNote"></p>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <!-- ============ WHATSAPP GUARD (demo) ============ -->
+  <section id="viewGuard" class="hidden">
+    <div class="card">
+      <b id="guardTitle"></b>
+      <p class="muted" id="guardDoes"></p>
+      <p class="note" id="guardDoesNot"></p>
+      <div class="row">
+        <button class="btn secondary" id="injSafe"></button>
+        <button class="btn secondary" id="injScam"></button>
+      </div>
+    </div>
+    <div class="card">
+      <b id="alertsTitle"></b>
+      <div id="alerts" style="margin-top:10px"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------------- i18n ---------------- */
+const S = {
+  homeTitle:{en:"How can I help you today?","zh-CN":"今天我能帮您什么？"},
+  tagline:{en:"One message or photo. One clear and safe next step.","zh-CN":"一条消息或一张照片，一个清晰安全的下一步。"},
+  tabAnalyse:{en:"Analyse a message / photo","zh-CN":"分析消息 / 照片"},
+  tabGuard:{en:"WhatsApp Guard","zh-CN":"WhatsApp 守护"},
+  chooseInput:{en:"Pick a sample, paste text, or upload a photo:","zh-CN":"选择样本、粘贴文字，或上传照片："},
+  upload:{en:"Upload a photo","zh-CN":"上传照片"},
+  analyse:{en:"Analyse now","zh-CN":"开始分析"},
+  cloudNote:{en:"In the live app this is read by a secure cloud model. This demo runs fully offline.","zh-CN":"正式版由安全的云端模型读取。本演示完全离线运行。"},
+  whatIs:{en:"What is this?","zh-CN":"这是什么？"},
+  whatToDo:{en:"What to do now","zh-CN":"现在该做什么"},
+  evidence:{en:"Why we think this","zh-CN":"判断依据"},
+  confidence:{en:"Confidence","zh-CN":"把握程度"},
+  when:{en:"Date & time","zh-CN":"日期与时间"},
+  where:{en:"Location","zh-CN":"地点"},
+  low:{en:"Low risk","zh-CN":"低风险"},
+  medium:{en:"Medium risk","zh-CN":"中风险"},
+  high:{en:"High risk","zh-CN":"高风险"},
+  stop:{en:"Stop. Do not pay, share a code, or click any link.","zh-CN":"请停止。不要付款、不要提供验证码、不要点击任何链接。"},
+  readAloud:{en:"Read aloud","zh-CN":"朗读"},
+  stopReading:{en:"Stop","zh-CN":"停止"},
+  reminder:{en:"Create a reminder","zh-CN":"创建日历提醒"},
+  share:{en:"Share with family","zh-CN":"分享给家人"},
+  call:{en:"Call ScamShield 1799","zh-CN":"拨打反诈专线 1799"},
+  again:{en:"Analyse something else","zh-CN":"分析其他内容"},
+  guardTitle:{en:"How WhatsApp Guard works","zh-CN":"WhatsApp 守护如何工作"},
+  guardDoes:{en:"It quietly watches new incoming messages and warns you about medium/high-risk scams.","zh-CN":"它持续留意新收到的消息，发现中高风险诈骗时提醒您。"},
+  guardDoesNot:{en:"It never sends, replies, forwards, or reads your full chat history.","zh-CN":"它不会发送、回复、转发，也不会读取您的完整聊天记录。"},
+  injSafe:{en:"Simulate a safe message","zh-CN":"模拟安全消息"},
+  injScam:{en:"Simulate a scam message","zh-CN":"模拟诈骗消息"},
+  alerts:{en:"Alerts","zh-CN":"告警"},
+  noAlerts:{en:"No alerts yet. Risky messages will appear here.","zh-CN":"暂无告警。可疑消息会显示在这里。"},
+  dismiss:{en:"Dismiss","zh-CN":"知道了"},
+  from:{en:"From","zh-CN":"来自"},
+  empty:{en:"Please paste some text, upload a photo, or pick a sample first.","zh-CN":"请先粘贴文字、上传照片或选择样本。"}
+};
+let lang = 'en';
+const t = k => S[k][lang];
+
+/* ---------------- demo samples (from packages/test-fixtures) ---------------- */
+const SAMPLES = [
+  {id:'appt', label:{en:'Appointment letter','zh-CN':'预约信'}, desc:{en:'Polyclinic appointment','zh-CN':'综合诊疗所预约'},
+   text:'Polyclinic Appointment Letter\nDear Patient,\nYour appointment is on 2026-09-01 at 10:00 AM.\nVenue: 100 Ang Mo Kio Avenue 8, Singapore 569996\nPlease arrive 15 minutes early.'},
+  {id:'notice', label:{en:'Community notice','zh-CN':'社区通知'}, desc:{en:'Town council lift works','zh-CN':'市镇会电梯工程'},
+   text:'Town Council Notice\nLift upgrading works at Block 123\nEvery Saturday 9am - 5pm in September 2026\nPlease use the staircase during works.'},
+  {id:'scam', label:{en:'Suspicious message','zh-CN':'可疑消息'}, desc:{en:'Urgent OTP / PayNow scam','zh-CN':'紧急验证码/转账诈骗'},
+   text:'URGENT: Your bank account will be suspended! Send your OTP code now to confirm. Click this link to verify: http://bank-verify-now.com'},
+  {id:'med', label:{en:'Medication label','zh-CN':'药品标签'}, desc:{en:'Paracetamol dosage','zh-CN':'扑热息痛剂量'},
+   text:'Paracetamol 500mg\nTake 1 tablet every 6 hours as needed\nDo not exceed 4 tablets in 24 hours.'},
+  {id:'safe', label:{en:'Safe family message','zh-CN':'安全家人消息'}, desc:{en:'Ordinary chat','zh-CN':'普通聊天'},
+   text:'Hi grandma! Sunday dim sum at Chinatown at 11am. See you there!'}
+];
+
+/* ---------------- classification logic (ported from packages/agent-core mock provider) ---------------- */
+const LOW_KW=['otp','one-time password','one time password','verification code','paynow','pay now','transfer','bank account','credit card','gift card','crypto','bitcoin','urgent','immediately','account suspended','singpass','moe','mas','police','irs','ird','government','verify','suspension','click this link'];
+const SAFE_KW=['dinner','lunch','see you','tomorrow','how are you','thank you','ok ok','sure','no problem','love you','good morning','good night','weather','birthday','dim sum','grandma'];
+
+function extractDate(text){const m=text.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);if(m){return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}T10:00:00+08:00`}return null}
+
+function classify(text){
+  const lower=text.toLowerCase();
+  if(/(polyclinic|clinic|appointment|预约|诊所)/.test(lower))
+    return {kind:'appointment',risk:'low',title:{en:'Medical appointment','zh-CN':'医疗预约'},
+      summary:{en:'This is a letter about a medical appointment. It shows the clinic, date and time you need to be there.','zh-CN':'这是一封医疗预约信，写明您需要前往的诊所、日期和时间。'},
+      next:{en:'Keep the letter. Arrive at the clinic 15 minutes before the appointment time.','zh-CN':'请收好这封信，提前 15 分钟到达诊所。'},
+      deadline:extractDate(text),location:lower.includes('polyclinic')?'Polyclinic':null,
+      evidence:['appointment date and time','clinic name'],actions:['reminder','share'],conf:0.9};
+  if(/(hdb|town council|notice|公告|组屋)/.test(lower))
+    return {kind:'notice',risk:'low',title:{en:'Community notice','zh-CN':'社区通知'},
+      summary:{en:'This is a community or government notice with information you may need to act on.','zh-CN':'这是一份社区或政府通知，包含您可能需要处理的信息。'},
+      next:{en:'Read the notice carefully. If it asks for payment or personal details, verify with the official agency first.','zh-CN':'请仔细阅读。如涉及付款或个人资料，请先向官方机构核实。'},
+      deadline:extractDate(text),location:null,evidence:['community notice'],actions:['share','reminder'],conf:0.82};
+  if(/(otp|paynow|transfer|urgent|verification code|click this link|验证码)/.test(lower))
+    return {kind:'suspicious_message',risk:'high',title:{en:'Possible scam message','zh-CN':'疑似诈骗消息'},
+      summary:{en:'This message uses wording typical of scams — it asks for money, a code, or urgent action.','zh-CN':'这条消息使用了典型诈骗措辞——索要钱财、验证码或要求紧急操作。'},
+      next:{en:'Stop. Do not pay, do not share any code or personal details, and do not click any link.','zh-CN':'请停止。不要付款、不要提供验证码或个人资料、不要点击任何链接。'},
+      deadline:null,location:null,evidence:['requests money or a verification code','urgent wording'],actions:['call','share'],conf:0.93};
+  if(/(paracetamol|medication|dose|tablet|药物|剂量)/.test(lower))
+    return {kind:'medication_label',risk:'low',title:{en:'Medication label','zh-CN':'药品标签'},
+      summary:{en:'This appears to be a medication label. Follow the printed dosage instructions exactly.','zh-CN':'这似乎是药品标签，请严格按照印刷的剂量说明服用。'},
+      next:{en:'Follow the dose and frequency printed on the label. If unsure, ask your doctor or pharmacist.','zh-CN':'请按照标签上的剂量和频率服用。如有疑问，请咨询医生或药剂师。'},
+      deadline:null,location:null,evidence:['medication label with dosage instructions'],actions:['share','reminder'],conf:0.85};
+  if(SAFE_KW.some(k=>lower.includes(k)))
+    return {kind:'unknown',risk:'low',title:{en:'Ordinary message','zh-CN':'普通消息'},
+      summary:{en:'This looks like ordinary conversation between people who know each other. No scam signs found.','zh-CN':'这看起来像是熟人之间的普通对话，未发现诈骗迹象。'},
+      next:{en:'No action needed.','zh-CN':'无需操作。'},deadline:null,location:null,evidence:[],actions:['share'],conf:0.85};
+  return {kind:'unknown',risk:'low',title:{en:'Unclear input','zh-CN':'无法确定'},
+    summary:{en:'We could not clearly identify what this is. It does not appear dangerous, but please check with family if unsure.','zh-CN':'我们无法确定这是什么。看起来没有危险，但如有疑问请咨询家人。'},
+    next:{en:'If this involves money, codes, or personal information, verify with a trusted person first.','zh-CN':'如涉及钱财、验证码或个人信息，请先向可信的人核实。'},
+    deadline:null,location:null,evidence:[],actions:['share'],conf:0.6};
+}
+
+/* ---------------- UI wiring ---------------- */
+const $=id=>document.getElementById(id);
+let speaking=false;
+
+function renderStatic(){
+  $('homeTitle').textContent=t('homeTitle'); $('tagline').textContent=t('tagline');
+  $('tabAnalyse').textContent=t('tabAnalyse'); $('tabGuard').textContent=t('tabGuard');
+  $('chooseInput').textContent=t('chooseInput'); $('uploadBtn').textContent='🖼️ '+t('upload');
+  $('analyseBtn').textContent=t('analyse'); $('cloudNote').textContent=t('cloudNote');
+  $('text').placeholder= lang==='zh-CN'?'请把消息、信件或通知粘贴到这里…':'Paste the message, letter or notice here…';
+  $('guardTitle').textContent=t('guardTitle'); $('guardDoes').textContent=t('guardDoes');
+  $('guardDoesNot').textContent=t('guardDoesNot'); $('injSafe').textContent=t('injSafe');
+  $('injScam').textContent=t('injScam'); $('alertsTitle').textContent=t('alerts');
+  const s=$('samples'); s.innerHTML='';
+  SAMPLES.forEach((sm,i)=>{const d=document.createElement('button');d.className='sample';
+    d.innerHTML=`<b>${sm.label[lang]}</b><span>${sm.desc[lang]}</span>`;
+    d.onclick=()=>{$('text').value=sm.text;window.scrollTo({top:$('text').offsetTop-80,behavior:'smooth'})};
+    s.appendChild(d);});
+}
+
+function riskBadge(r){const m={low:['b-low',t('low')],medium:['b-med',t('medium')],high:['b-high',t('high')]}[r];
+  return `<span class="badge ${m[0]}"><span class="dot"></span>${m[1]}</span>`}
+
+function speak(text){ if(!('speechSynthesis' in window))return;
+  if(speaking){speechSynthesis.cancel();speaking=false;return}
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang==='zh-CN'?'zh-CN':'en-SG';u.rate=0.92;
+  u.onend=()=>speaking=false;speechSynthesis.speak(u);speaking=true}
+
+function downloadIcs(title,iso,loc){const start=new Date(iso);if(isNaN(start))return;
+  const end=new Date(start.getTime()+3600000);
+  const fmt=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const esc=s=>s.replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@kakisteps',
+    'DTSTAMP:'+fmt(new Date()),'DTSTART:'+fmt(start),'DTEND:'+fmt(end),'SUMMARY:'+esc(title),
+    loc?'LOCATION:'+esc(loc):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download='kakisteps-reminder.ics';a.click();}
+
+function share(title,body){const text=title+'\n\n'+body;
+  if(navigator.share){navigator.share({title,text}).catch(()=>{})}
+  else{window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')}}
+
+function runAnalysis(){
+  const text=$('text').value.trim();
+  if(!text){$('result').innerHTML=`<div class="card"><p class="muted">${t('empty')}</p></div>`;return}
+  const r=classify(text);
+  const readText=`${r.title[lang]}. ${r.summary[lang]}. ${t('whatToDo')}: ${r.next[lang]}`;
+  let meta='';
+  if(r.deadline)meta+=`<p class="kv"><b>${t('when')}:</b> ${new Date(r.deadline).toLocaleString(lang==='zh-CN'?'zh-CN':'en-SG',{dateStyle:'medium',timeStyle:'short'})}</p>`;
+  if(r.location)meta+=`<p class="kv"><b>${t('where')}:</b> ${r.location}</p>`;
+  const ev=r.evidence.length?`<b>${t('evidence')}</b><ul>${r.evidence.map(e=>`<li>${e}</li>`).join('')}</ul>`:'';
+  const acts=[];
+  acts.push(`<button class="btn secondary" onclick="speak(${JSON.stringify(readText).replace(/"/g,'&quot;')})">🔊 ${t('readAloud')}</button>`);
+  if(r.actions.includes('reminder')&&r.deadline)acts.push(`<button class="btn secondary" id="icsBtn">📅 ${t('reminder')}</button>`);
+  if(r.actions.includes('share'))acts.push(`<button class="btn secondary" id="shareBtn">👪 ${t('share')}</button>`);
+  if(r.actions.includes('call'))acts.push(`<a href="tel:1799"><button class="btn danger">📞 ${t('call')}</button></a>`);
+  $('result').innerHTML=`<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">${riskBadge(r.risk)}<span class="kv">${t('confidence')}: ${Math.round(r.conf*100)}%</span></div>
+    ${r.risk==='high'?`<div class="stop">${t('stop')}</div>`:''}
+    <h2 style="margin:14px 0 4px">${r.title[lang]}</h2>
+    <b>${t('whatIs')}</b><p style="margin:4px 0">${r.summary[lang]}</p>
+    <b>${t('whatToDo')}</b><p style="margin:4px 0;font-weight:700">${r.next[lang]}</p>
+    ${meta}${ev}
+    <div class="row">${acts.join('')}</div>
+    <div class="row"><button class="btn ghost" onclick="clearResult()">${t('again')}</button></div>
+  </div>`;
+  const ib=$('icsBtn');if(ib)ib.onclick=()=>downloadIcs(r.title[lang],r.deadline,r.location);
+  const sb=$('shareBtn');if(sb)sb.onclick=()=>share(r.title[lang],r.summary[lang]+'\n'+r.next[lang]);
+  $('result').scrollIntoView({behavior:'smooth'});
+}
+function clearResult(){$('result').innerHTML='';$('text').value='';window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------------- Guard demo ---------------- */
+const alerts=[];
+function inject(kind){
+  const scam=kind==='scam';
+  const msg=scam
+    ?{from:'DBS Bank Alert',body:'URGENT: Your account will be suspended. Send your OTP now to verify. PayNow transfer of $500 needed immediately.'}
+    :{from:'Ah Ma',body:'Dinner on Sunday at 6pm at the usual place. See you there!'};
+  const r=classify(msg.body);
+  if(r.risk==='low'&&r.kind==='unknown'){return} // safe message: no alert (by design)
+  alerts.unshift({...r,from:msg.from,excerpt:msg.body.slice(0,140),time:new Date()});
+  renderAlerts();
+}
+function renderAlerts(){
+  const box=$('alerts');
+  if(!alerts.length){box.innerHTML=`<p class="muted">${t('noAlerts')}</p>`;return}
+  box.innerHTML=alerts.map((a,i)=>`<div class="alert">
+    <div style="display:flex;justify-content:space-between;align-items:center">${riskBadge(a.risk)}<span class="kv">${a.time.toLocaleTimeString(lang==='zh-CN'?'zh-CN':'en-SG')}</span></div>
+    <p style="margin:8px 0 2px"><b>${t('from')}:</b> ${a.from}</p>
+    <p class="muted" style="margin:2px 0">${a.excerpt}</p>
+    <p style="margin:6px 0;font-weight:700">${a.next[lang]}</p>
+    <div class="row"><a href="tel:1799"><button class="btn danger">📞 ${t('call')}</button></a>
+    <button class="btn ghost" onclick="dismissAlert(${i})">${t('dismiss')}</button></div>
+  </div>`).join('');
+}
+function dismissAlert(i){alerts.splice(i,1);renderAlerts()}
+
+/* ---------------- events ---------------- */
+$('lang').onchange=e=>{lang=e.target.value;renderStatic();renderAlerts();};
+$('tabAnalyse').onclick=()=>{$('tabAnalyse').classList.add('active');$('tabGuard').classList.remove('active');$('viewAnalyse').classList.remove('hidden');$('viewGuard').classList.add('hidden')};
+$('tabGuard').onclick=()=>{$('tabGuard').classList.add('active');$('tabAnalyse').classList.remove('active');$('viewGuard').classList.remove('hidden');$('viewAnalyse').classList.add('hidden')};
+$('analyseBtn').onclick=runAnalysis;
+$('uploadBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{$('imgPreviewWrap').innerHTML=`<img class="preview" src="${rd.result}"/><p class="note">${lang==='zh-CN'?'已收到照片。正式版由云端视觉模型读取图片内容；本演示请同时粘贴图片中的文字。':'Photo received. In the live app a cloud vision model reads it; in this demo please also paste the text in the image.'}</p>`};
+  rd.readAsDataURL(f)};
+$('injSafe').onclick=()=>inject('safe');
+$('injScam').onclick=()=>inject('scam');
+
+renderStatic();renderAlerts();
+</script>
+</body>
+</html>

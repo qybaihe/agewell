@@ -1,4 +1,5 @@
 import Fastify from 'fastify'
+import type { FastifyBaseLogger } from 'fastify'
 import cors from '@fastify/cors'
 import cookie from '@fastify/cookie'
 import websocket from '@fastify/websocket'
@@ -26,7 +27,7 @@ async function main(): Promise<void> {
   const db = new DatabaseService(config)
 
   const app = Fastify({
-    logger,
+    loggerInstance: logger as FastifyBaseLogger,
     trustProxy: true,
     bodyLimit: 14 * 1024 * 1024
   })

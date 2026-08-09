@@ -1,10 +1,15 @@
-import Database from 'better-sqlite3'
+import { DatabaseSync } from 'node:sqlite'
 import type { Alert, ScamCategory, RiskLevel } from '@kakisteps/domain'
 import type { AppConfig } from '../config.js'
 
 /**
  * SQLite storage for owner sessions, settings, trusted contacts, and redacted
  * alerts. Message bodies are never stored here — only short redacted excerpts.
+ *
+ * Uses Node's built-in `node:sqlite` (DatabaseSync) so the project needs no
+ * native compilation step; it is API-compatible with the better-sqlite3 calls
+ * used below (prepare/get/all/run/exec). node:sqlite's get()/all() return
+ * `Record<string, SQLOutputValue>`, so row casts go through `unknown`.
  */
 
 export interface OwnerSessionRow {
@@ -128,16 +133,16 @@ const MIGRATIONS: string[] = [
 ]
 
 export class DatabaseService {
-  private readonly db: Database.Database
+  private readonly db: DatabaseSync
 
   constructor(private readonly config: AppConfig) {
-    this.db = new Database(config.sqlitePath)
-    this.db.pragma('journal_mode = WAL')
-    this.db.pragma('foreign_keys = ON')
+    this.db = new DatabaseSync(config.sqlitePath)
+    this.db.exec('PRAGMA journal_mode = WAL')
+    this.db.exec('PRAGMA foreign_keys = ON')
     for (const m of MIGRATIONS) this.db.exec(m)
   }
 
-  get raw(): Database.Database {
+  get raw(): DatabaseSync {
     return this.db
   }
 
@@ -169,13 +174,13 @@ export class DatabaseService {
   getOwnerSessionByTokenHash(hash: string): OwnerSessionRow | undefined {
     return this.db
       .prepare('SELECT * FROM owner_sessions WHERE token_hash = ?')
-      .get(hash) as OwnerSessionRow | undefined
+      .get(hash) as unknown as OwnerSessionRow | undefined
   }
 
   getOwnerSession(id: string): OwnerSessionRow | undefined {
     return this.db
       .prepare('SELECT * FROM owner_sessions WHERE id = ?')
-      .get(id) as OwnerSessionRow | undefined
+      .get(id) as unknown as OwnerSessionRow | undefined
   }
 
   touchOwnerSession(id: string, lastSeen: string, expiresAt: string): void {
@@ -223,13 +228,13 @@ export class DatabaseService {
   listAccountsByOwner(ownerId: string): WhatsappAccountRow[] {
     return this.db
       .prepare('SELECT * FROM whatsapp_accounts WHERE owner_session_id = ? ORDER BY created_at')
-      .all(ownerId) as WhatsappAccountRow[]
+      .all(ownerId) as unknown as WhatsappAccountRow[]
   }
 
   getAccount(id: string): WhatsappAccountRow | undefined {
     return this.db
       .prepare('SELECT * FROM whatsapp_accounts WHERE id = ?')
-      .get(id) as WhatsappAccountRow | undefined
+      .get(id) as unknown as WhatsappAccountRow | undefined
   }
 
   updateAccountStatus(id: string, status: string, maskedNumber: string | null): void {
@@ -238,6 +243,13 @@ export class DatabaseService {
         'UPDATE whatsapp_accounts SET status = ?, masked_phone_number = COALESCE(?, masked_phone_number), updated_at = ? WHERE id = ?'
       )
       .run(status, maskedNumber, new Date().toISOString(), id)
+  }
+
+  /** Explicitly set (or clear) the masked number; used when unlinking. */
+  setAccountMaskedNumber(id: string, maskedNumber: string | null): void {
+    this.db
+      .prepare('UPDATE whatsapp_accounts SET masked_phone_number = ?, updated_at = ? WHERE id = ?')
+      .run(maskedNumber, new Date().toISOString(), id)
   }
 
   updateAccountMonitoring(id: string, enabled: boolean): void {
@@ -264,7 +276,7 @@ export class DatabaseService {
   listTrustedContacts(accountId: string): TrustedContactRow[] {
     return this.db
       .prepare('SELECT * FROM trusted_contacts WHERE whatsapp_account_id = ? ORDER BY created_at')
-      .all(accountId) as TrustedContactRow[]
+      .all(accountId) as unknown as TrustedContactRow[]
   }
 
   deleteTrustedContact(id: string): void {
@@ -312,17 +324,17 @@ export class DatabaseService {
           `SELECT * FROM alerts WHERE whatsapp_account_id = ? AND created_at < ?
            ORDER BY created_at DESC LIMIT ?`
         )
-        .all(accountId, before, limit) as AlertRow[]
+        .all(accountId, before, limit) as unknown as AlertRow[]
     }
     return this.db
       .prepare(
         `SELECT * FROM alerts WHERE whatsapp_account_id = ? ORDER BY created_at DESC LIMIT ?`
       )
-      .all(accountId, limit) as AlertRow[]
+      .all(accountId, limit) as unknown as AlertRow[]
   }
 
   getAlert(id: string): AlertRow | undefined {
-    return this.db.prepare('SELECT * FROM alerts WHERE id = ?').get(id) as AlertRow | undefined
+    return this.db.prepare('SELECT * FROM alerts WHERE id = ?').get(id) as unknown as AlertRow | undefined
   }
 
   dismissAlert(id: string, dismissedAt: string, falsePositive: boolean): void {
@@ -352,6 +364,6 @@ export class DatabaseService {
       .prepare(
         'SELECT * FROM false_positive_counters WHERE whatsapp_account_id = ? AND count > 0'
       )
-      .all(accountId) as FalsePositiveCounterRow[]
+      .all(accountId) as unknown as FalsePositiveCounterRow[]
   }
 }
