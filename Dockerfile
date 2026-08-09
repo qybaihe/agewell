@@ -31,7 +31,7 @@ ENV NODE_ENV=production \
     PUBLIC_DIR=/app/web-dist \
     MODEL_MODE=live \
     WHATSAPP_MODE=real \
-    EMAIL_MODE=resend \
+    EMAIL_MODE=disabled \
     ENABLE_DEMO_CONTROLS=false \
     COOKIE_SECURE=true
 WORKDIR /app

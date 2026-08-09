@@ -29,9 +29,9 @@ services:
       ACCOUNT_DATA_ENCRYPTION_KEY: ${ACCOUNT_DATA_ENCRYPTION_KEY:?Set a random 32+ character account encryption key}
       OWNER_SESSION_TTL_HOURS: ${OWNER_SESSION_TTL_HOURS:-72}
       LOGIN_SESSION_TTL_DAYS: ${LOGIN_SESSION_TTL_DAYS:-30}
-      EMAIL_MODE: resend
-      RESEND_API_KEY: ${RESEND_API_KEY:?Set a real Resend API key}
-      EMAIL_FROM: ${EMAIL_FROM:?Set a sender on a verified domain}
+      EMAIL_MODE: ${EMAIL_MODE:-disabled}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
       EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
       EMAIL_TIMEOUT_MS: ${EMAIL_TIMEOUT_MS:-10000}
       MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-5242880}

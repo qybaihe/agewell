@@ -35,7 +35,7 @@ export interface AppConfig {
   whatsappMode: 'real' | 'fake'
   enableDemoControls: boolean
   email: {
-    mode: 'mock' | 'resend'
+    mode: 'disabled' | 'mock' | 'resend'
     resendApiKey: string
     from: string
     replyTo: string
@@ -104,10 +104,11 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     'real',
     'fake'
   ] as const)
-  const emailMode = parseMode('EMAIL_MODE', get('EMAIL_MODE', isProduction ? 'resend' : 'mock'), [
-    'mock',
-    'resend'
-  ] as const)
+  const emailMode = parseMode(
+    'EMAIL_MODE',
+    get('EMAIL_MODE', isProduction ? 'disabled' : 'mock'),
+    ['disabled', 'mock', 'resend'] as const
+  )
   const cookieSecret = get('COOKIE_SECRET', 'dev-cookie-secret-change-me')
   const sessionTokenPepper = get('SESSION_TOKEN_PEPPER', 'dev-session-pepper-change-me')
   const accountDataEncryptionKey = get(
@@ -120,9 +121,9 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
     assertProductionSecret('COOKIE_SECRET', cookieSecret)
     assertProductionSecret('SESSION_TOKEN_PEPPER', sessionTokenPepper)
     assertProductionSecret('ACCOUNT_DATA_ENCRYPTION_KEY', accountDataEncryptionKey)
-    if (modelMode !== 'live' || whatsappMode !== 'real' || emailMode !== 'resend') {
+    if (modelMode !== 'live' || whatsappMode !== 'real' || emailMode === 'mock') {
       throw new Error(
-        'Production requires MODEL_MODE=live, WHATSAPP_MODE=real, and EMAIL_MODE=resend; mock/fake adapters are test-only.'
+        'Production requires MODEL_MODE=live, WHATSAPP_MODE=real, and EMAIL_MODE=disabled or resend; mock/fake adapters are test-only.'
       )
     }
     if (!parseBoolValue(env.COOKIE_SECURE, true)) {

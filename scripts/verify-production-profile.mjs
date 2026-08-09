@@ -47,6 +47,16 @@ try {
   assert.equal(config.enableDemoControls, false)
   assert.equal(config.cookieSecure, true)
 
+  const noEmailConfig = loadConfig({
+    ...productionEnv,
+    EMAIL_MODE: 'disabled',
+    RESEND_API_KEY: '',
+    EMAIL_FROM: '',
+    DATA_DIR: dataDir
+  })
+  assert.equal(noEmailConfig.email.mode, 'disabled')
+  assert.equal(noEmailConfig.email.resendApiKey, '')
+
   for (const [key, value] of [
     ['MODEL_MODE', 'mock'],
     ['WHATSAPP_MODE', 'fake'],
@@ -86,11 +96,11 @@ try {
   const envTemplate = readFileSync(join(root, '.env.example'), 'utf8')
   assert.match(dockerfile, /MODEL_MODE=live/)
   assert.match(dockerfile, /WHATSAPP_MODE=real/)
-  assert.match(dockerfile, /EMAIL_MODE=resend/)
+  assert.match(dockerfile, /EMAIL_MODE=disabled/)
   assert.match(compose, /NODE_ENV:\s*production/)
   assert.match(compose, /MODEL_MODE:\s*live/)
   assert.match(compose, /WHATSAPP_MODE:\s*real/)
-  assert.match(compose, /EMAIL_MODE:\s*resend/)
+  assert.match(compose, /EMAIL_MODE:\s*\$\{EMAIL_MODE:-disabled\}/)
   assert.match(envTemplate, /MODEL_MODE=live/)
   assert.match(envTemplate, /WHATSAPP_MODE=real/)
   assert.match(envTemplate, /EMAIL_MODE=resend/)
@@ -108,10 +118,10 @@ try {
       cookieSecure: config.cookieSecure
     },
     assertions: [
-      'Production configuration selects only live/real/resend adapters.',
+      'Production configuration selects live/real adapters and either disabled or Resend email.',
       'Production startup rejects mock model, fake WhatsApp, and mock email modes.',
       'Production startup rejects placeholder security and provider credentials.',
-      'Dockerfile, Compose, and environment template select the real runtime profile.',
+      'Dockerfile and Compose disable unconfigured email instead of silently using a mock provider.',
       'Built API and Web artifacts exist.'
     ],
     credentialsIncluded: false

@@ -56,7 +56,11 @@ import { UserAccountService } from './auth/user-account-service.js'
 import type { AppConfig } from './config.js'
 import type { AlertRow, DatabaseService, UserRow, WhatsappAccountRow } from './db/database.js'
 import { buildAlertEmail, buildAnalysisEmail, type RenderedEmail } from './email/email-content.js'
-import { buildEmailProvider, type EmailProvider } from './email/email-provider.js'
+import {
+  buildEmailProvider,
+  EmailProviderUnavailableError,
+  type EmailProvider
+} from './email/email-provider.js'
 import { parseHttp, sendError, validated } from './http/zod.js'
 import { logger } from './logger.js'
 import { buildModelProvider } from './model/model-factory.js'
@@ -1024,6 +1028,12 @@ function sendEmailError(reply: FastifyReply, error: unknown) {
     return sendError(reply, 409, {
       error: 'child_email_required',
       message: 'Add a child email address in Account settings first.'
+    })
+  }
+  if (error instanceof EmailProviderUnavailableError) {
+    return sendError(reply, 503, {
+      error: 'email_unavailable',
+      message: 'Family email is not configured on this deployment.'
     })
   }
   logger.error(

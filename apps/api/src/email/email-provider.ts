@@ -15,9 +15,25 @@ export interface EmailSendResult {
 }
 
 export interface EmailProvider {
-  readonly mode: 'mock' | 'resend'
+  readonly mode: 'disabled' | 'mock' | 'resend'
   readonly configured: boolean
   send(message: EmailMessage): Promise<EmailSendResult>
+}
+
+export class EmailProviderUnavailableError extends Error {
+  constructor() {
+    super('Email delivery is not configured')
+    this.name = 'EmailProviderUnavailableError'
+  }
+}
+
+export class DisabledEmailProvider implements EmailProvider {
+  readonly mode = 'disabled' as const
+  readonly configured = false
+
+  async send(_message: EmailMessage): Promise<EmailSendResult> {
+    throw new EmailProviderUnavailableError()
+  }
 }
 
 export class MockEmailProvider implements EmailProvider {
@@ -78,7 +94,7 @@ export class ResendEmailProvider implements EmailProvider {
 }
 
 export function buildEmailProvider(config: AppConfig): EmailProvider {
-  return config.email.mode === 'resend'
-    ? new ResendEmailProvider(config.email)
-    : new MockEmailProvider()
+  if (config.email.mode === 'resend') return new ResendEmailProvider(config.email)
+  if (config.email.mode === 'disabled') return new DisabledEmailProvider()
+  return new MockEmailProvider()
 }

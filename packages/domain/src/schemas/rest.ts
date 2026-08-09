@@ -239,7 +239,7 @@ export const ModelHealthSchema = z.object({
 export type ModelHealth = z.infer<typeof ModelHealthSchema>
 
 export const EmailHealthSchema = z.object({
-  mode: z.enum(['mock', 'resend']),
+  mode: z.enum(['disabled', 'mock', 'resend']),
   configured: z.boolean()
 })
 export type EmailHealth = z.infer<typeof EmailHealthSchema>

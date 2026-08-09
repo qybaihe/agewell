@@ -111,6 +111,15 @@ describe('configuration boundaries', () => {
       expect(config.whatsappMode).toBe('real')
       expect(config.email.mode).toBe('resend')
       expect(config.enableDemoControls).toBe(false)
+
+      const withoutEmail = loadConfig({
+        ...productionEnv,
+        DATA_DIR: dir,
+        EMAIL_MODE: 'disabled',
+        RESEND_API_KEY: '',
+        EMAIL_FROM: ''
+      })
+      expect(withoutEmail.email).toMatchObject({ mode: 'disabled', resendApiKey: '', from: '' })
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
