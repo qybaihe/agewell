@@ -13,11 +13,16 @@ export default tseslint.config(
       '**/playwright-report/**',
       '**/data/**',
       '**/*.d.ts',
-      'apps/web/public/**'
+      'apps/web/public/**',
+      'design/reference/**'
     ]
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    files: ['**/*.{js,mjs,cjs}'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } }
+  },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {

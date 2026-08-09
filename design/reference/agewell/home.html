@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KakiSteps SG — Home</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand" aria-current="page"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="home.html" aria-current="page">Home</a>
+      <a href="analyze-choose.html">Check something</a>
+      <a href="guard-overview.html">WhatsApp Guard</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle data-od-id="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+  <section class="section" data-od-id="home-hero">
+    <div class="container container--reading">
+      <p class="eyebrow">AI safety companion · Singapore</p>
+      <h1 data-od-id="home-headline">One message or photo.<br>One clear and safe next step.</h1>
+      <p>KakiSteps SG reads a suspicious message, letter or label and tells you plainly what it is and what to do next — or quietly watches new WhatsApp messages and warns you when something looks wrong.</p>
+      <p class="muted" data-lang-note hidden>Language preference saved. This page and future AI explanations will use it.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="home-entries">
+    <div class="container">
+      <div class="grid-2">
+        <a class="card card--action" href="analyze-choose.html" data-od-id="entry-analyze">
+          <p class="eyebrow card__eyebrow">Check one thing now</p>
+          <h2>Check a message or photo</h2>
+          <p>Take a photo, upload a screenshot, or paste text. You get a plain explanation, a risk level, and one safe next step.</p>
+          <p class="card__cta">Start a check →</p>
+        </a>
+        <a class="card card--action" href="guard-overview.html" data-od-id="entry-guard">
+          <p class="eyebrow card__eyebrow">Ongoing protection</p>
+          <h2>WhatsApp Guard</h2>
+          <p>Connect one WhatsApp account with a QR code. New incoming messages are checked in the background and medium/high risks raise an alert here.</p>
+          <p class="card__cta">Set up protection →</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="home-status">
+    <div class="container">
+      <div class="grid-2">
+        <div class="card" data-od-id="home-guard-status">
+          <div class="alert-row__top">
+            <h3 style="margin:0">WhatsApp Guard status</h3>
+            <span class="status status--off" style="margin-left:auto"><span class="dot"></span>Not connected</span>
+          </div>
+          <p class="muted mt-2">Protection is off. Connect a WhatsApp account to start checking new incoming messages automatically.</p>
+          <ul class="infolist mt-2">
+            <li><span class="k">Connection</span><span class="v">Not connected</span></li>
+            <li><span class="k">Monitoring</span><span class="v">Off</span></li>
+            <li><span class="k">Unhandled alerts</span><span class="v">—</span></li>
+          </ul>
+          <div class="btn-row mt-3">
+            <a class="btn btn--secondary" href="guard-overview.html" data-od-id="guard-status-cta">Set up WhatsApp Guard</a>
+          </div>
+        </div>
+
+        <div class="card" data-od-id="home-alerts-status">
+          <div class="alert-row__top">
+            <h3 style="margin:0">Recent alerts</h3>
+            <span class="chip chip--muted" style="margin-left:auto">None unhandled</span>
+          </div>
+          <p class="muted mt-2">No unhandled medium or high-risk alerts right now. When WhatsApp Guard flags something, it will appear here and in the alerts list.</p>
+          <div class="btn-row mt-3">
+            <a class="btn btn--ghost" href="alerts-empty.html" data-od-id="alerts-status-cta">View alerts</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="home-demo">
+    <div class="container container--reading">
+      <div class="card card--surface">
+        <div class="split">
+          <div>
+            <p class="eyebrow">No photo or WhatsApp handy?</p>
+            <h3>Try a demo sample</h3>
+            <p>Walk through the full analysis flow with five built-in samples — a clinic appointment, a suspicious “bank” SMS, a medicine label and more. Demo content is clearly marked and stored only on this device.</p>
+            <div class="btn-row mt-3">
+              <a class="btn btn--accent" href="analyze-demo.html" data-od-id="demo-cta">Explore demo samples</a>
+            </div>
+          </div>
+          <div class="ph-img hide-mobile" aria-hidden="true">SAMPLE<br>PREVIEW</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="home-boundaries">
+    <div class="container container--reading">
+      <h3>What KakiSteps SG never does</h3>
+      <ul class="checklist checklist--no mt-2">
+        <li><span class="mk">×</span><span>It never sends, replies to, forwards or reacts to WhatsApp messages, and never marks them read.</span></li>
+        <li><span class="mk">×</span><span>It never touches bank, Singpass, HealthHub or payment accounts — and never asks for an OTP.</span></li>
+        <li><span class="mk">×</span><span>It never contacts your family on its own. Sharing is always your choice, always one tap away.</span></li>
+        <li><span class="mk">×</span><span>It never calls content “100% safe”. It explains what it found and gives one safe next step.</span></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <div class="links">
+      <a href="settings.html">Settings</a>
+      <a href="ia.html">Screen map</a>
+      <a href="index.html">Prototype index</a>
+    </div>
+    <p class="fine">No account needed. An anonymous session was created on this device when you first opened KakiSteps SG.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

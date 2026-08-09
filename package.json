@@ -9,17 +9,19 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @kakisteps/api --filter @kakisteps/web dev",
+    "dev": "MODEL_MODE=${MODEL_MODE:-mock} WHATSAPP_MODE=${WHATSAPP_MODE:-fake} ENABLE_DEMO_CONTROLS=${ENABLE_DEMO_CONTROLS:-true} DATA_DIR=${DATA_DIR:-../../data/dev} pnpm --parallel --filter @kakisteps/api --filter @kakisteps/web dev",
     "dev:api": "pnpm --filter @kakisteps/api dev",
     "dev:web": "pnpm --filter @kakisteps/web dev",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "pnpm -r typecheck",
-    "test": "vitest run",
+    "test": "vitest run && pnpm --filter @kakisteps/web test",
+    "test:web": "pnpm --filter @kakisteps/web test",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "build": "pnpm -r build",
-    "docker:up": "docker compose up --build"
+    "docker:up": "docker compose up --build",
+    "skill:validate": "node skills/kakisteps-workbuddy/scripts/validate-fixtures.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="home.html">Home</a>
+      <a href="analyze-choose.html">Check something</a>
+      <a href="guard-dashboard.html">WhatsApp Guard</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="alerts-head">
+    <div class="container">
+      <a class="backlink" href="guard-dashboard.html" data-od-id="back-dash">← Guard dashboard</a>
+      <div class="alert-row__top mt-2">
+        <div>
+          <h1 style="margin-bottom:4px">Alerts</h1>
+          <p class="muted" style="margin:0">Newest first · 6 saved alerts</p>
+        </div>
+        <a class="btn btn--ghost btn--sm" style="margin-left:auto" href="settings-clear-alerts.html" data-od-id="alerts-clear">Clear all alerts</a>
+      </div>
+
+      <div class="chips mt-3" data-filter-group data-od-id="alerts-filters" role="group" aria-label="Filter alerts">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-filter="medium" aria-pressed="false">Medium risk</button>
+        <button class="chip" type="button" data-filter="high" aria-pressed="false">High risk</button>
+        <button class="chip" type="button" data-filter="unhandled" aria-pressed="false">Unhandled</button>
+        <button class="chip" type="button" data-filter="handled" aria-pressed="false">Handled</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" data-od-id="alerts-list">
+    <div class="container container--reading">
+
+      <a class="alert-row" href="alert-detail.html" data-alert-row data-risk="high" data-state="new" data-od-id="alert-1">
+        <span class="alert-row__top">
+          <span class="risk risk--high" style="padding:6px 12px; font-size:var(--fs-caption)">High risk</span>
+          <span class="alert-row__from">“DBS Alert”</span>
+          <span class="alert-row__time">Today, 10:02 am</span>
+        </span>
+        <p class="alert-row__excerpt">“URGENT: Your account is suspended. Verify within 2 hours with your OTP to restore access. Tap: dbs-secure-verify…”</p>
+        <span class="alert-row__meta"><span class="chip chip--muted">Bank impersonation</span><span class="chip">New</span></span>
+      </a>
+
+      <a class="alert-row" href="alert-detail.html" data-alert-row data-risk="medium" data-state="new" data-od-id="alert-2">
+        <span class="alert-row__top">
+          <span class="risk risk--medium" style="padding:6px 12px; font-size:var(--fs-caption)">Medium</span>
+          <span class="alert-row__from">+65 8••• ••12</span>
+          <span class="alert-row__time">Yesterday, 4:31 pm</span>
+        </span>
+        <p class="alert-row__excerpt">“Your parcel could not be delivered. Pay the $1.20 redelivery fee within 24 hours to avoid return to sender…”</p>
+        <span class="alert-row__meta"><span class="chip chip--muted">Delivery fee scam</span><span class="chip">New</span></span>
+      </a>
+
+      <a class="alert-row" href="alert-detail.html" data-alert-row data-risk="high" data-state="seen" data-od-id="alert-3">
+        <span class="alert-row__top">
+          <span class="risk risk--high" style="padding:6px 12px; font-size:var(--fs-caption)">High risk</span>
+          <span class="alert-row__from">“SingPass Support”</span>
+          <span class="alert-row__time">Mon, 11:18 am</span>
+        </span>
+        <p class="alert-row__excerpt">“Your SingPass will be suspended today. Confirm your identity now to avoid suspension…”</p>
+        <span class="alert-row__meta"><span class="chip chip--muted">Government impersonation</span><span class="chip chip--muted">Seen</span></span>
+      </a>
+
+      <a class="alert-row" href="alert-detail.html" data-alert-row data-risk="medium" data-state="resolved" data-od-id="alert-4">
+        <span class="alert-row__top">
+          <span class="risk risk--medium" style="padding:6px 12px; font-size:var(--fs-caption)">Medium</span>
+          <span class="alert-row__from">“Lucky Draw Centre”</span>
+          <span class="alert-row__time">12 Jul, 9:05 am</span>
+        </span>
+        <p class="alert-row__excerpt">“Congratulations! You won a $500 voucher. Claim within 48 hours by filling in your details…”</p>
+        <span class="alert-row__meta"><span class="chip chip--muted">Prize scam</span><span class="chip chip--muted">Resolved</span></span>
+      </a>
+
+      <a class="alert-row" href="alert-detail.html" data-alert-row data-risk="medium" data-state="resolved" data-od-id="alert-5">
+        <span class="alert-row__top">
+          <span class="risk risk--medium" style="padding:6px 12px; font-size:var(--fs-caption)">Medium</span>
+          <span class="alert-row__from">+65 9••• ••77</span>
+          <span class="alert-row__time">8 Jul, 7:52 pm</span>
+        </span>
+        <p class="alert-row__excerpt">“Hi Mum, I lost my phone. This is my new number. Can you help me pay a bill urgently…”</p>
+        <span class="alert-row__meta"><span class="chip chip--muted">Family impersonation</span><span class="chip chip--muted">Resolved</span></span>
+      </a>
+
+      <a class="alert-row" href="alert-detail.html" data-alert-row data-risk="high" data-state="false-alarm" data-od-id="alert-6">
+        <span class="alert-row__top">
+          <span class="risk risk--high" style="padding:6px 12px; font-size:var(--fs-caption)">High risk</span>
+          <span class="alert-row__from">“Bank Promo”</span>
+          <span class="alert-row__time">2 Jul, 2:14 pm</span>
+        </span>
+        <p class="alert-row__excerpt">“Exclusive: upgrade your account for bonus interest. Verify via OTP to activate…”</p>
+        <span class="alert-row__meta"><span class="chip chip--muted">Bank impersonation</span><span class="chip chip--muted">False alarm</span></span>
+      </a>
+
+      <div class="center mt-4" data-od-id="alerts-more">
+        <button class="btn btn--ghost" type="button">Load older alerts</button>
+        <p class="muted mt-2" style="font-size:var(--fs-caption)">When a new alert arrives while you scroll, a small “1 new alert” note appears at the top — the list you are reading never jumps.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Alerts store short excerpts (up to 140 characters) and verdicts — never your full chat history.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

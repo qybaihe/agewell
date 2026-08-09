@@ -1,0 +1,9 @@
+{
+  "name": "kakisteps-workbuddy",
+  "version": "1.0.0",
+  "runtimeManifest": "SKILL.md YAML frontmatter",
+  "inputs": ["text", "image"],
+  "languages": ["en", "zh-CN"],
+  "outputs": ["ScamVerdict", "ActionAnalysisResult", "not_analyzed"],
+  "networkCredentialsBundled": false
+}

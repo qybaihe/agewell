@@ -1,5 +1,7 @@
 import Database from 'better-sqlite3'
+import { createHmac } from 'node:crypto'
 import type { Alert, ScamCategory, RiskLevel } from '@kakisteps/domain'
+import { maskNumber, normalizeNumber } from '@kakisteps/whatsapp-core'
 import type { AppConfig } from '../config.js'
 
 /**
@@ -33,7 +35,8 @@ export interface WhatsappAccountRow {
 export interface TrustedContactRow {
   id: string
   whatsapp_account_id: string
-  normalised_digits: string
+  number_hash: string
+  masked_number: string
   label: string
   created_at: string
 }
@@ -94,7 +97,8 @@ const MIGRATIONS: string[] = [
   `CREATE TABLE IF NOT EXISTS trusted_contacts (
     id TEXT PRIMARY KEY,
     whatsapp_account_id TEXT NOT NULL REFERENCES whatsapp_accounts(id) ON DELETE CASCADE,
-    normalised_digits TEXT NOT NULL,
+    number_hash TEXT NOT NULL,
+    masked_number TEXT NOT NULL,
     label TEXT NOT NULL,
     created_at TEXT NOT NULL
   )`,
@@ -134,7 +138,13 @@ export class DatabaseService {
     this.db = new Database(config.sqlitePath)
     this.db.pragma('journal_mode = WAL')
     this.db.pragma('foreign_keys = ON')
+    this.db.pragma('secure_delete = ON')
     for (const m of MIGRATIONS) this.db.exec(m)
+    this.migrateLegacyTrustedContacts()
+    this.db.exec(
+      `CREATE UNIQUE INDEX IF NOT EXISTS idx_trusted_contact_hash
+       ON trusted_contacts(whatsapp_account_id, number_hash)`
+    )
   }
 
   get raw(): Database.Database {
@@ -232,10 +242,16 @@ export class DatabaseService {
       .get(id) as WhatsappAccountRow | undefined
   }
 
-  updateAccountStatus(id: string, status: string, maskedNumber: string | null): void {
+  updateAccountStatus(id: string, status: string, maskedNumber?: string | null): void {
+    if (maskedNumber === undefined) {
+      this.db
+        .prepare('UPDATE whatsapp_accounts SET status = ?, updated_at = ? WHERE id = ?')
+        .run(status, new Date().toISOString(), id)
+      return
+    }
     this.db
       .prepare(
-        'UPDATE whatsapp_accounts SET status = ?, masked_phone_number = COALESCE(?, masked_phone_number), updated_at = ? WHERE id = ?'
+        'UPDATE whatsapp_accounts SET status = ?, masked_phone_number = ?, updated_at = ? WHERE id = ?'
       )
       .run(status, maskedNumber, new Date().toISOString(), id)
   }
@@ -252,11 +268,20 @@ export class DatabaseService {
 
   // --- trusted contacts -----------------------------------------------------
 
+  /** Keyed digest used for exact matching without retaining a full number. */
+  hashTrustedNumber(raw: string): string {
+    const digits = normalizeNumber(raw)
+    return createHmac('sha256', this.config.sessionTokenPepper)
+      .update(`trusted-number:${digits}`)
+      .digest('hex')
+  }
+
   insertTrustedContact(row: TrustedContactRow): void {
     this.db
       .prepare(
-        `INSERT INTO trusted_contacts (id, whatsapp_account_id, normalised_digits, label, created_at)
-         VALUES (@id, @whatsapp_account_id, @normalised_digits, @label, @created_at)`
+        `INSERT INTO trusted_contacts
+         (id, whatsapp_account_id, number_hash, masked_number, label, created_at)
+         VALUES (@id, @whatsapp_account_id, @number_hash, @masked_number, @label, @created_at)`
       )
       .run(row)
   }
@@ -265,6 +290,12 @@ export class DatabaseService {
     return this.db
       .prepare('SELECT * FROM trusted_contacts WHERE whatsapp_account_id = ? ORDER BY created_at')
       .all(accountId) as TrustedContactRow[]
+  }
+
+  getTrustedContact(id: string): TrustedContactRow | undefined {
+    return this.db
+      .prepare('SELECT * FROM trusted_contacts WHERE id = ?')
+      .get(id) as TrustedContactRow | undefined
   }
 
   deleteTrustedContact(id: string): void {
@@ -305,20 +336,31 @@ export class DatabaseService {
       })
   }
 
-  listAlerts(accountId: string, limit: number, before?: string): AlertRow[] {
+  listAlerts(
+    accountId: string,
+    limit: number,
+    before?: string,
+    risk?: 'medium' | 'high',
+    status: 'all' | 'open' | 'dismissed' = 'all'
+  ): AlertRow[] {
+    const clauses = ['whatsapp_account_id = ?']
+    const params: Array<string | number> = [accountId]
     if (before) {
-      return this.db
-        .prepare(
-          `SELECT * FROM alerts WHERE whatsapp_account_id = ? AND created_at < ?
-           ORDER BY created_at DESC LIMIT ?`
-        )
-        .all(accountId, before, limit) as AlertRow[]
+      clauses.push('created_at < ?')
+      params.push(before)
     }
+    if (risk) {
+      clauses.push('risk = ?')
+      params.push(risk)
+    }
+    if (status === 'open') clauses.push('dismissed_at IS NULL')
+    if (status === 'dismissed') clauses.push('dismissed_at IS NOT NULL')
+    params.push(limit)
     return this.db
       .prepare(
-        `SELECT * FROM alerts WHERE whatsapp_account_id = ? ORDER BY created_at DESC LIMIT ?`
+        `SELECT * FROM alerts WHERE ${clauses.join(' AND ')} ORDER BY created_at DESC LIMIT ?`
       )
-      .all(accountId, limit) as AlertRow[]
+      .all(...params) as AlertRow[]
   }
 
   getAlert(id: string): AlertRow | undefined {
@@ -353,5 +395,60 @@ export class DatabaseService {
         'SELECT * FROM false_positive_counters WHERE whatsapp_account_id = ? AND count > 0'
       )
       .all(accountId) as FalsePositiveCounterRow[]
+  }
+
+  /**
+   * One-time in-place privacy migration for pre-v1 databases that retained a
+   * normalized trusted number. The replacement stores only a keyed digest and
+   * a display mask; plaintext is removed in the same transaction.
+   */
+  private migrateLegacyTrustedContacts(): void {
+    const columns = this.db.prepare('PRAGMA table_info(trusted_contacts)').all() as Array<{
+      name: string
+    }>
+    if (!columns.some((column) => column.name === 'normalised_digits')) return
+    if (columns.some((column) => column.name === 'number_hash')) return
+
+    const legacy = this.db.prepare('SELECT * FROM trusted_contacts').all() as Array<{
+      id: string
+      whatsapp_account_id: string
+      normalised_digits: string
+      label: string
+      created_at: string
+    }>
+    const migrate = this.db.transaction(() => {
+      this.db.exec('DROP INDEX IF EXISTS idx_trusted_contact_number')
+      this.db.exec('ALTER TABLE trusted_contacts RENAME TO trusted_contacts_legacy')
+      this.db.exec(`CREATE TABLE trusted_contacts (
+        id TEXT PRIMARY KEY,
+        whatsapp_account_id TEXT NOT NULL REFERENCES whatsapp_accounts(id) ON DELETE CASCADE,
+        number_hash TEXT NOT NULL,
+        masked_number TEXT NOT NULL,
+        label TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`)
+      const insert = this.db.prepare(
+        `INSERT INTO trusted_contacts
+         (id, whatsapp_account_id, number_hash, masked_number, label, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      for (const row of legacy) {
+        insert.run(
+          row.id,
+          row.whatsapp_account_id,
+          this.hashTrustedNumber(row.normalised_digits),
+          maskNumber(row.normalised_digits),
+          row.label,
+          row.created_at
+        )
+      }
+      this.db.exec('DROP TABLE trusted_contacts_legacy')
+    })
+    migrate()
+    // Remove legacy plaintext from free pages and the WAL, not merely from the
+    // live table view.
+    this.db.pragma('wal_checkpoint(TRUNCATE)')
+    this.db.exec('VACUUM')
+    this.db.pragma('wal_checkpoint(TRUNCATE)')
   }
 }

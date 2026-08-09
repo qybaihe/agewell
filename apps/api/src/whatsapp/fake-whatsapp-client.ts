@@ -20,7 +20,8 @@ export class FakeWhatsAppClient implements WhatsAppClient {
       onQr: (d: string) => void
       onMessage: (m: IncomingMessage) => void
     },
-    accountRef: string
+    accountRef: string,
+    private readonly restoring = false
   ) {
     this.accountRef = accountRef
   }
@@ -58,8 +59,18 @@ export class FakeWhatsAppClient implements WhatsAppClient {
     this.setState('ready')
   }
 
+  /** Simulate exhaustion of reconnect attempts (test-only fake control). */
+  simulateDisconnected(): void {
+    this.setState('disconnected', { detail: 'simulated network failure' })
+  }
+
   async start(): Promise<void> {
     this.setState('initializing')
+    if (this.restoring) {
+      this.linkedNumber = '+6591234567'
+      this.setState('ready', { detail: 'Restored fake linked session' })
+      return
+    }
     // Emit a deterministic QR, then wait for "user" to connect it.
     const fakeQr = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
     this.setState('qr')
@@ -76,7 +87,8 @@ export class FakeWhatsAppClient implements WhatsAppClient {
 
   async shutdown(): Promise<void> {
     if (this.timer) clearTimeout(this.timer)
-    this.setState('disconnected', { detail: 'service shutdown' })
+    // A process shutdown ends transport only. It must not persist an unlink or
+    // disconnected state because valid auth state is restored on next boot.
   }
 
   async disconnect(): Promise<void> {

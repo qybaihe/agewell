@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" role="img" aria-label="Polyclinic appointment letter">
+  <rect width="800" height="600" fill="white"/>
+  <text x="40" y="90" font-family="Arial" font-size="36" font-weight="bold">Polyclinic Appointment Letter</text>
+  <text x="40" y="180" font-family="Arial" font-size="28">Appointment: 2026-09-01 at 10:00 AM</text>
+  <text x="40" y="250" font-family="Arial" font-size="28">Venue: Ang Mo Kio Polyclinic</text>
+  <text x="40" y="320" font-family="Arial" font-size="28">Please arrive 15 minutes early.</text>
+</svg>

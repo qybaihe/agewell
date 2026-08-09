@@ -40,7 +40,7 @@ export class RealtimeHub {
   emit(ownerId: string, event: RealtimeEvent): void {
     const parsed = RealtimeEventSchema.safeParse(event)
     if (!parsed.success) {
-      logger.warn({ err: parsed.error.message }, 'realtime: dropped invalid event')
+      logger.warn({ issueCount: parsed.error.issues.length }, 'realtime: dropped invalid event')
       return
     }
     const raw = JSON.stringify(parsed.data)

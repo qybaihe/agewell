@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR expired — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="qr-expired">
+    <div class="container container--reading">
+      <p class="eyebrow center">Setup · Step 4 of 4 · QR connection</p>
+      <h1 class="center">This QR code has expired</h1>
+      <p class="muted center">QR codes only stay valid for about a minute. The code below can no longer be used — generate a fresh one.</p>
+
+      <div class="mt-4" data-od-id="qr-block">
+        <div class="qr-frame is-expired" data-od-id="qr-frame">
+          <svg viewBox="0 0 21 21" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="0" width="7" height="7"/><rect x="1.5" y="1.5" width="4" height="4" fill="#ffffff"/><rect x="2.5" y="2.5" width="2" height="2"/>
+            <rect x="14" y="0" width="7" height="7"/><rect x="15.5" y="1.5" width="4" height="4" fill="#ffffff"/><rect x="16.5" y="2.5" width="2" height="2"/>
+            <rect x="0" y="14" width="7" height="7"/><rect x="1.5" y="15.5" width="4" height="4" fill="#ffffff"/><rect x="2.5" y="16.5" width="2" height="2"/>
+            <rect x="9" y="1" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/>
+            <rect x="9" y="9" width="2" height="2"/><rect x="13" y="9" width="2" height="2"/><rect x="17" y="9" width="2" height="2"/>
+            <rect x="9" y="13" width="2" height="2"/><rect x="11" y="15" width="2" height="2"/><rect x="15" y="13" width="2" height="2"/>
+            <rect x="13" y="17" width="2" height="2"/><rect x="17" y="15" width="2" height="2"/><rect x="19" y="19" width="2" height="2"/>
+          </svg>
+          <div class="qr-frame__overlay">
+            <div>
+              <p style="font-weight:700; margin-bottom:4px">Expired</p>
+              <p class="muted" style="font-size:var(--fs-caption); margin:0">Scanning this code will not work</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center" data-od-id="qr-expired-actions">
+        <a class="btn btn--accent btn--block" href="qr-preparing.html" data-od-id="qr-regenerate">Generate a new QR code</a>
+        <a class="btn btn--quiet" href="guard-overview.html" data-od-id="qr-expired-cancel">Cancel setup</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Nothing was connected. No WhatsApp session exists until a fresh code is scanned.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

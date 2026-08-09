@@ -23,7 +23,11 @@ export async function normaliseImage(
   try {
     const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw, 'base64')
     if (buf.byteLength === 0 || buf.byteLength > maxBytes) return null
-    const image = sharp(buf, { failOn: 'error' })
+    const image = sharp(buf, {
+      failOn: 'error',
+      limitInputPixels: 40_000_000,
+      sequentialRead: true
+    })
     const meta = await image.metadata()
     if (!meta.width || !meta.height || !meta.format) return null
     if (!['jpeg', 'png', 'webp', 'gif', 'tiff', 'avif', 'svg'].includes(meta.format)) return null
@@ -41,8 +45,8 @@ export async function normaliseImage(
       width: outMeta.width ?? 0,
       height: outMeta.height ?? 0
     }
-  } catch (err) {
-    logger.debug({ err: err instanceof Error ? err.message : '?' }, 'image normalisation failed')
+  } catch {
+    logger.debug('image normalisation failed')
     return null
   }
 }

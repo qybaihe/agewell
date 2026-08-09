@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KakiSteps SG — Prototype Index</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <a class="btn btn--sm btn--secondary" href="home.html" data-od-id="open-product">Open product</a>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="index-hero">
+    <div class="container container--reading">
+      <p class="eyebrow">Prototype launcher · all 40+ screens</p>
+      <h1>KakiSteps SG</h1>
+      <p>An AI everyday-safety companion for seniors in Singapore and their families. <strong>One message or photo. One clear and safe next step.</strong></p>
+      <p>This index links every designed screen. The product itself starts at <a href="home.html">Home</a>. Screens are organised mobile-first and expand on desktop. See the <a href="ia.html">IA &amp; flow map</a> for canonical state names.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="index-groups">
+    <div class="container">
+      <div class="grid-2">
+        <div class="card" data-od-id="group-core">
+          <p class="eyebrow">Core</p>
+          <h3>Start</h3>
+          <ul class="stack">
+            <li><a href="home.html">1 · Home</a></li>
+            <li><a href="ia.html">IA &amp; flow map</a> <span class="muted">(design reference)</span></li>
+          </ul>
+        </div>
+
+        <div class="card" data-od-id="group-analyze">
+          <p class="eyebrow">Flow 1 · Manual analysis</p>
+          <h3>Check a message or photo</h3>
+          <ul class="stack">
+            <li><a href="analyze-choose.html">2.1 Choose input</a></li>
+            <li><a href="analyze-camera.html">2.2 Camera</a> <span class="muted">(+ denied state)</span></li>
+            <li><a href="analyze-upload.html">2.3 Upload image</a> <span class="muted">(+ validation errors)</span></li>
+            <li><a href="analyze-text.html">2.4 Type or paste text</a></li>
+            <li><a href="analyze-demo.html">2.4D Demo samples</a></li>
+            <li><a href="analyze-confirm.html">2.5 Confirm content</a></li>
+            <li><a href="analyze-progress.html">2.6 Analysing</a></li>
+          </ul>
+          <h4 class="mt-3">2.7 Results — five states</h4>
+          <ul class="stack">
+            <li><a href="result-low.html">Low risk</a></li>
+            <li><a href="result-medium.html">Medium risk</a></li>
+            <li><a href="result-high.html">High risk</a></li>
+            <li><a href="result-uncertain.html">Can’t confirm</a></li>
+            <li><a href="result-failed.html">Analysis not completed</a></li>
+          </ul>
+        </div>
+
+        <div class="card" data-od-id="group-guard">
+          <p class="eyebrow">Flow 2 · WhatsApp Guard</p>
+          <h3>Setup &amp; QR connection</h3>
+          <ul class="stack">
+            <li><a href="guard-overview.html">3.1 Overview (not connected)</a></li>
+            <li><a href="guard-how.html">3.2 How it works &amp; data handling</a></li>
+            <li><a href="guard-consent.html">3.3 Consent</a></li>
+            <li><a href="guard-name.html">3.4 Connection name</a></li>
+            <li><a href="qr-preparing.html">3.5 QR · Preparing</a></li>
+            <li><a href="qr-ready.html">3.5 QR · Ready to scan</a></li>
+            <li><a href="qr-expired.html">3.5 QR · Expired</a></li>
+            <li><a href="qr-connecting.html">3.5 QR · Connecting</a></li>
+            <li><a href="qr-success.html">3.5 QR · Connected</a></li>
+            <li><a href="qr-failed.html">3.5 QR · Failed (4 causes)</a></li>
+          </ul>
+          <h4 class="mt-3">3.6 Dashboard — five states</h4>
+          <ul class="stack">
+            <li><a href="guard-dashboard.html">Monitoring</a></li>
+            <li><a href="guard-dashboard-paused.html">Paused</a></li>
+            <li><a href="guard-dashboard-reconnecting.html">Reconnecting</a></li>
+            <li><a href="guard-dashboard-disconnected.html">Disconnected</a></li>
+            <li><a href="guard-dashboard-reauth.html">Re-authorisation needed</a></li>
+          </ul>
+          <h4 class="mt-3">Alerts</h4>
+          <ul class="stack">
+            <li><a href="alerts.html">3.7 Alerts list</a> · <a href="alerts-empty.html">empty state</a></li>
+            <li><a href="alert-detail.html">3.8 Alert detail</a></li>
+          </ul>
+        </div>
+
+        <div class="card" data-od-id="group-contacts">
+          <p class="eyebrow">Trusted Contacts</p>
+          <h3>Numbers that skip cloud analysis</h3>
+          <ul class="stack">
+            <li><a href="contacts.html">4.1 Contact list</a></li>
+            <li><a href="contacts-empty.html">4.1 Empty list</a></li>
+            <li><a href="contacts-add.html">4.2 Add contact</a> <span class="muted">(+ 4.3 validation states)</span></li>
+            <li><a href="contacts-delete.html">4.4 Delete confirmation</a></li>
+          </ul>
+        </div>
+
+        <div class="card" data-od-id="group-settings">
+          <p class="eyebrow">Settings &amp; destructive actions</p>
+          <h3>5 · Settings</h3>
+          <ul class="stack">
+            <li><a href="settings.html">Settings hub (5.1–5.4)</a></li>
+            <li><a href="settings-clear-alerts.html">5.5 Clear all alerts</a></li>
+            <li><a href="settings-disconnect.html">5.6 Disconnect WhatsApp</a></li>
+            <li><a href="settings-erase.html">5.7 Erase all data</a></li>
+          </ul>
+        </div>
+
+        <div class="card" data-od-id="group-errors">
+          <p class="eyebrow">System &amp; error states</p>
+          <h3>6 · When things go wrong</h3>
+          <ul class="stack">
+            <li><a href="error-offline.html">No internet connection</a></li>
+            <li><a href="error-reconnecting.html">Reconnecting to service</a></li>
+            <li><a href="error-model-down.html">Analysis service unavailable</a></li>
+            <li><a href="error-rate-limit.html">Too many requests</a></li>
+            <li><a href="error-image.html">Image can’t be used</a></li>
+            <li><a href="error-session.html">Session expired</a></li>
+            <li><a href="404.html">Page not found</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">KakiSteps SG · High-fidelity static prototype · Mobile-first, expands on desktop · All product copy in English.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

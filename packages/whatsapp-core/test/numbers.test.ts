@@ -4,7 +4,13 @@
 // Licensed under the Apache License, Version 2.0.
 
 import { describe, expect, it } from 'vitest'
-import { isSafeListed, isSafeListedSender, maskNumber, normalizeNumber } from '../src/numbers.js'
+import {
+  isSafeListed,
+  isSafeListedSender,
+  maskNumber,
+  normalizeNumber,
+  normalizeTrustedNumber
+} from '../src/numbers.js'
 
 describe('normalizeNumber', () => {
   it('strips everything but digits', () => {
@@ -29,8 +35,27 @@ describe('isSafeListed', () => {
     expect(isSafeListed('+659876543210', ['6591234567'])).toBe(false)
   })
 
+  it('never trusts a short suffix', () => {
+    expect(isSafeListed('+6591234567', ['4567'])).toBe(false)
+    expect(isSafeListed('+6591234567', ['1234567'])).toBe(false)
+  })
+
   it('handles empty safe-list entries', () => {
     expect(isSafeListed('6591234567', ['', '  '])).toBe(false)
+  })
+})
+
+describe('normalizeTrustedNumber', () => {
+  it('accepts E.164 and explicit Singapore country codes', () => {
+    expect(normalizeTrustedNumber('+65 9123 4567')).toBe('6591234567')
+    expect(normalizeTrustedNumber('6591234567')).toBe('6591234567')
+  })
+
+  it('rejects missing country codes, short values and invalid characters', () => {
+    expect(normalizeTrustedNumber('91234567')).toBeNull()
+    expect(normalizeTrustedNumber('+123')).toBeNull()
+    expect(normalizeTrustedNumber('+01234567')).toBeNull()
+    expect(normalizeTrustedNumber('+65 abc 4567')).toBeNull()
   })
 })
 

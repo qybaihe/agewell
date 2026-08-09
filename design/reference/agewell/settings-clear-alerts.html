@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear all alerts — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="clear-main">
+    <div class="container container--reading">
+      <a class="backlink" href="settings.html" data-od-id="back-settings">← Settings</a>
+      <p class="eyebrow mt-2">Confirm before anything changes</p>
+      <h1>Clear all alerts?</h1>
+      <p class="muted">This permanently deletes the saved alert excerpts and verdicts on this device.</p>
+
+      <div class="card mt-4" data-od-id="clear-summary">
+        <ul class="infolist">
+          <li><span class="k">What is deleted</span><span class="v">6 saved alerts</span></li>
+          <li><span class="k">WhatsApp connection</span><span class="v">Stays connected</span></li>
+          <li><span class="k">Trusted Contacts</span><span class="v">Kept</span></li>
+          <li><span class="k">Can it be undone</span><span class="v">No</span></li>
+        </ul>
+      </div>
+
+      <div class="btn-row mt-4" data-od-id="clear-actions">
+        <button class="btn btn--block" type="button" data-sheet-open="sheet-clear" data-od-id="clear-confirm">Yes, clear all alerts</button>
+        <a class="btn btn--secondary btn--block" href="settings.html" data-od-id="clear-cancel">Cancel</a>
+      </div>
+
+      <div class="notice notice--strong mt-4" data-od-id="clear-success">
+        <p class="notice__title">After a successful clear</p>
+        <p>The alerts list becomes empty and new detections start a fresh list. If clearing fails (e.g. offline), nothing is deleted and you’ll be asked to retry.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="sheet-backdrop" id="sheet-clear" hidden data-od-id="sheet-clear">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-clear-title">
+    <h3 id="sheet-clear-title">One more check</h3>
+    <p>You are about to <strong>permanently delete 6 saved alerts</strong>. WhatsApp stays connected and Trusted Contacts are kept. This cannot be undone.</p>
+    <div class="btn-row mt-3">
+      <a class="btn btn--block" href="alerts-empty.html" data-od-id="sheet-clear-do">Delete the alerts</a>
+      <button class="btn btn--secondary btn--block" type="button" data-sheet-close data-od-id="sheet-clear-back">Go back</button>
+    </div>
+  </div>
+</div>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Clearing alerts never disconnects WhatsApp and never touches Trusted Contacts.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

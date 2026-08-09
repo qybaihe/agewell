@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No internet connection — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <span class="status status--off" data-od-id="net-status"><span class="dot"></span>Offline</span>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="offline-main">
+    <div class="container container--reading center">
+      <p class="eyebrow">System state · Network</p>
+      <h1>No internet connection</h1>
+      <p class="muted">KakiSteps SG can’t reach the internet right now. Analysis, WhatsApp Guard updates and alerts all pause until the connection returns.</p>
+
+      <div class="card mt-4" style="text-align:left" data-od-id="offline-still">
+        <h4>Still works offline</h4>
+        <ul class="checklist mt-2">
+          <li><span class="mk">✓</span><span>Reading your saved alerts and settings.</span></li>
+          <li><span class="mk">✓</span><span>Reading how your data is handled.</span></li>
+        </ul>
+        <h4 class="mt-3">Needs the internet</h4>
+        <ul class="checklist checklist--no mt-2">
+          <li><span class="mk">×</span><span>New analyses and WhatsApp Guard checks.</span></li>
+        </ul>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center" data-od-id="offline-actions">
+        <button class="btn btn--accent" type="button" data-od-id="offline-retry">Try again</button>
+        <a class="btn btn--secondary" href="alerts.html" data-od-id="offline-alerts">Read saved alerts</a>
+      </div>
+      <p class="muted mt-3" style="font-size:var(--fs-caption)">This page returns you to what you were doing as soon as the connection is back.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Nothing you saved is lost when the network drops.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

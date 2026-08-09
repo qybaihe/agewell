@@ -85,7 +85,10 @@ The verdict will be shown to an elderly person and their family. "plainReason" m
 /** Build the user turn for a WhatsApp message under analysis. */
 export function buildVerdictUserTurn(
   input: MessageAnalysisInput,
-  contextLines: string[] = []
+  contextLines: string[] = input.context.map(
+    (message) =>
+      `${message.fromMe ? 'You' : message.senderName || 'Them'}: ${message.body.slice(0, 2_000)}`
+  )
 ): string {
   const prior = contextLines.length
     ? `Recent conversation (oldest first):\n${contextLines.join('\n')}\n\n`

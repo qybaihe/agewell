@@ -8,17 +8,23 @@ import type { FastifyInstance } from 'fastify'
 import { loadConfig } from '../src/config.js'
 import { DatabaseService } from '../src/db/database.js'
 import { buildApp } from '../src/app.js'
+import type { AppServices } from '../src/app.js'
 import { WebSocket } from 'ws'
+import type { ModelProvider } from '@kakisteps/agent-core'
 
 export interface TestApp {
   app: FastifyInstance
   db: DatabaseService
   baseUrl: string
+  services: AppServices
   close: () => Promise<void>
 }
 
 /** Start a full API app on a random port with mock provider + fake Baileys. */
-export async function startTestApp(overrides: Record<string, string> = {}): Promise<TestApp> {
+export async function startTestApp(
+  overrides: Record<string, string> = {},
+  options: { provider?: ModelProvider } = {}
+): Promise<TestApp> {
   const dir = mkdtempSync(join(tmpdir(), 'kakisteps-test-'))
   const config = loadConfig({
     NODE_ENV: 'test',
@@ -35,13 +41,15 @@ export async function startTestApp(overrides: Record<string, string> = {}): Prom
   const app = Fastify({ logger: false, bodyLimit: 14 * 1024 * 1024 })
   await app.register(cookie)
   await app.register(websocket)
-  await buildApp(app, { config, db })
+  const services = await buildApp(app, { config, db, provider: options.provider })
   const address = await app.listen({ port: 0, host: '127.0.0.1' })
   return {
     app,
     db,
     baseUrl: address,
+    services,
     close: async () => {
+      await services.sessionManager.shutdownAll()
       await app.close()
       db.close()
       rmSync(dir, { recursive: true, force: true })
@@ -64,6 +72,15 @@ export async function createSession(baseUrl: string): Promise<TestSession> {
     cookies: setCookie.split(';')[0]!,
     ownerId: body.sessionId
   }
+}
+
+export async function giveConsent(baseUrl: string, cookies: string): Promise<void> {
+  const response = await fetch(`${baseUrl}/api/v1/session/consent`, {
+    method: 'POST',
+    headers: { cookie: cookies, 'content-type': 'application/json' },
+    body: JSON.stringify({ version: 1 })
+  })
+  if (!response.ok) throw new Error(`consent failed: ${response.status}`)
 }
 
 /** Open a websocket with the owner cookie. */

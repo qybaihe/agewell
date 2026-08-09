@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connection failed — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="qr-failed">
+    <div class="container container--reading">
+      <p class="eyebrow center">Setup · Step 4 of 4 · QR connection</p>
+      <h1 class="center">The connection didn’t go through</h1>
+      <p class="muted center">Nothing was linked to WhatsApp. The exact cause is shown so you know what to try next.</p>
+
+      <div class="card mt-4" data-od-id="failed-cause">
+        <div class="alert-row__top">
+          <h4 style="margin:0">Cause</h4>
+          <span class="chip chip--muted" style="margin-left:auto">Phone declined</span>
+        </div>
+        <p class="mt-2" style="font-size:var(--fs-ui)">The WhatsApp app on the main phone refused this Linked Device. This usually means “Link a Device” was cancelled, or the phone requires a device confirmation you didn’t approve.</p>
+      </div>
+
+      <h3 class="mt-4">All four causes, and what they mean</h3>
+      <div class="stack mt-2">
+        <div class="notice" data-od-id="fail-net"><p class="notice__title">Network failed</p><p>The phone or this device lost internet during linking. Check both connections and retry.</p></div>
+        <div class="notice" data-od-id="fail-qr"><p class="notice__title">QR no longer valid</p><p>The code expired before it was scanned. Generate a fresh QR and scan it promptly.</p></div>
+        <div class="notice notice--accent" data-od-id="fail-declined"><p class="notice__title">Main phone declined (current)</p><p>On the phone, reopen WhatsApp → Linked Devices and approve the link when asked.</p></div>
+        <div class="notice" data-od-id="fail-unknown"><p class="notice__title">Something unknown went wrong</p><p>An unexpected error occurred. Retrying usually resolves it; if not, try again later.</p></div>
+      </div>
+
+      <div class="btn-row mt-4" data-od-id="failed-actions">
+        <a class="btn btn--accent btn--block" href="qr-connecting.html" data-od-id="failed-retry">Retry connection</a>
+        <a class="btn btn--secondary btn--block" href="qr-preparing.html" data-od-id="failed-newqr">Generate a new QR code</a>
+        <a class="btn btn--quiet" href="guard-overview.html" data-od-id="failed-exit">Exit setup</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">No WhatsApp session exists after a failed attempt — nothing needs to be “undone”.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

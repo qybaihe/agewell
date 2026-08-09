@@ -45,6 +45,12 @@ describe('filterMessage', () => {
     expect(r.reason).toBe('system_notification')
   })
 
+  it('drops status broadcasts even when represented as chat text', () => {
+    const r = filterMessage(msg({ chatId: 'status@broadcast', type: 'chat' }), [])
+    expect(r.pass).toBe(false)
+    expect(r.reason).toBe('system_notification')
+  })
+
   it('drops short text', () => {
     const r = filterMessage(msg({ body: 'ok' }), [])
     expect(r.pass).toBe(false)

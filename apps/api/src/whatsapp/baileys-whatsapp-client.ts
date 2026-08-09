@@ -53,7 +53,8 @@ export class BaileysWhatsAppClient implements WhatsAppClient {
   constructor(
     private readonly authStore: AuthStateStore,
     private readonly events: BridgeEvents,
-    accountRef: string
+    accountRef: string,
+    private readonly maxImageBytes = 5 * 1024 * 1024
   ) {
     this.accountRef = accountRef
   }
@@ -120,7 +121,7 @@ export class BaileysWhatsAppClient implements WhatsAppClient {
     }
 
     if (connection === 'connecting') {
-      this.setState(this.state.status === 'qr' ? 'qr' : 'initializing')
+      this.setState(this.state.status === 'qr' ? 'connecting' : 'initializing')
     }
 
     if (connection === 'open') {
@@ -153,7 +154,7 @@ export class BaileysWhatsAppClient implements WhatsAppClient {
         return
       }
       this.reconnectAttempts += 1
-      this.setState('disconnected', { detail: `Reconnecting (attempt ${this.reconnectAttempts})…` })
+      this.setState('reconnecting', { detail: `Reconnecting (attempt ${this.reconnectAttempts})…` })
       setTimeout(() => {
         if (!this.closing) this.spawnSocket(authState)
       }, 2000 * this.reconnectAttempts)
@@ -262,13 +263,13 @@ export class BaileysWhatsAppClient implements WhatsAppClient {
       })) as Buffer
       const m = msg as { message?: { imageMessage?: { mimetype?: string } } }
       const mimetype = m.message?.imageMessage?.mimetype || 'image/jpeg'
-      if (mimetype.startsWith('image/')) {
+      if (mimetype.startsWith('image/') && buffer.byteLength <= this.maxImageBytes) {
         incoming.mediaMimeType = mimetype
         incoming.imageDataUrl = `data:${mimetype};base64,${buffer.toString('base64')}`
       }
-    } catch (err) {
+    } catch {
       // Media download can fail transiently; analyse text/metadata instead.
-      logger.debug({ accountRef: this.accountRef, err: err instanceof Error ? err.message : '?' }, 'media download failed')
+      logger.debug({ accountRef: this.accountRef }, 'media download failed')
     }
   }
 

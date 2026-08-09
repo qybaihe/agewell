@@ -33,9 +33,9 @@ export class AnalysisQueue {
     this.queue.add(async () => {
       try {
         await task.run()
-      } catch (err) {
+      } catch {
         logger.error(
-          { scope: this.scope, err: err instanceof Error ? err.message : '?' },
+          { scope: this.scope },
           'queued analysis task failed'
         )
       } finally {

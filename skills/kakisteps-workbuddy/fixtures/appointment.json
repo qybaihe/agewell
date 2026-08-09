@@ -1,0 +1,13 @@
+{
+  "input": {
+    "type": "image",
+    "language": "en",
+    "path": "appointment.svg",
+    "caption": "Explain this letter."
+  },
+  "expected": {
+    "contract": "ActionAnalysisResult",
+    "kind": "appointment",
+    "risk": "low"
+  }
+}

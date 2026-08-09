@@ -128,6 +128,38 @@ describe('WhatsApp Guard flow with fake Baileys client', () => {
     }
   })
 
+  it('normalises an incoming scam image and produces a realtime alert', async () => {
+    const { s, account } = await setupLinkedAccount()
+    const ws = openRealtime(t.baseUrl, s.cookies)
+    await waitForOpen(ws)
+    try {
+      await fetch(`${t.baseUrl}/api/v1/whatsapp/accounts/${account.id}/connect`, {
+        method: 'POST',
+        headers: { cookie: s.cookies }
+      })
+      await fetch(`${t.baseUrl}/api/v1/dev/simulate-scan`, {
+        method: 'POST',
+        headers: { cookie: s.cookies }
+      })
+      const alertPromise = waitForEvent<{ risk: string; category: string }>(
+        ws,
+        'alert.created'
+      )
+      const injected = await fetch(`${t.baseUrl}/api/v1/dev/inject-message`, {
+        method: 'POST',
+        headers: { cookie: s.cookies, 'content-type': 'application/json' },
+        body: JSON.stringify({ fixture: 'scam_image' })
+      })
+      expect(injected.status).toBe(200)
+      await expect(alertPromise).resolves.toMatchObject({
+        risk: 'high',
+        category: 'otp_account_takeover'
+      })
+    } finally {
+      ws.close()
+    }
+  })
+
   it('does not alert on a safe family message', async () => {
     const { s, account } = await setupLinkedAccount()
     const ws = openRealtime(t.baseUrl, s.cookies)
@@ -233,7 +265,7 @@ describe('WhatsApp Guard flow with fake Baileys client', () => {
     expect(body.alerts.length).toBe(0)
   })
 
-  it('disconnect unlinks and clears alerts', async () => {
+  it('disconnect unlinks and clears the masked link state', async () => {
     const { s, account } = await setupLinkedAccount()
     const res = await fetch(`${t.baseUrl}/api/v1/whatsapp/accounts/${account.id}/link`, {
       method: 'DELETE',

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KakiSteps SG — Information Architecture &amp; Flow Map</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="home.html">Home</a>
+      <a href="analyze-choose.html">Check something</a>
+      <a href="guard-overview.html">WhatsApp Guard</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle data-od-id="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="ia-intro">
+    <div class="container container--reading">
+      <p class="eyebrow">Design reference · not a product screen</p>
+      <h1>Information architecture &amp; flow map</h1>
+      <p>This page is the canonical map of every screen, state and transition in KakiSteps SG. The same business state keeps the <strong>same name and the same behaviour</strong> everywhere it appears. Product screens start at <a href="home.html">Home</a>.</p>
+      <p class="notice notice--strong" data-od-id="ia-principle"><strong>Product promise.</strong> One message or photo. One clear and safe next step. The product never sends, replies, forwards or reacts on WhatsApp, and never touches bank, Singpass, HealthHub or payment accounts.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="ia-tree">
+    <div class="container">
+      <h2>Screen inventory</h2>
+      <div class="grid-2 mt-3">
+        <div class="ia-tree" data-od-id="ia-tree-core">
+          <ul>
+            <li>
+              <span class="ia-node"><a href="home.html">1 · Home</a></span>
+              <span class="sub">Two entries: manual analysis · WhatsApp Guard · demo samples · language</span>
+              <ul>
+                <li><span class="ia-node"><a href="analyze-choose.html">2 · Manual analysis</a><span class="code">analyze-*.html</span></span>
+                  <ul>
+                    <li><a href="analyze-choose.html">2.1 Choose input</a> <span class="sub">camera / upload / text / demo sample</span></li>
+                    <li><a href="analyze-camera.html">2.2 Camera</a> <span class="sub">+ unavailable / permission denied state</span></li>
+                    <li><a href="analyze-upload.html">2.3 Upload image</a> <span class="sub">+ format &amp; size validation errors</span></li>
+                    <li><a href="analyze-text.html">2.4 Type text</a> <span class="sub">+ too-short validation</span></li>
+                    <li><a href="analyze-demo.html">2.4D Demo samples</a> <span class="sub">5 scripted samples, clearly marked</span></li>
+                    <li><a href="analyze-confirm.html">2.5 Confirm content</a> <span class="sub">cloud notice + processing consent gate</span></li>
+                    <li><a href="analyze-progress.html">2.6 Analysing</a> <span class="sub">upload → read → assess → summarise; cancellable</span></li>
+                    <li><a href="result-low.html">2.7A Result — Low risk</a></li>
+                    <li><a href="result-medium.html">2.7B Result — Medium risk</a></li>
+                    <li><a href="result-high.html">2.7C Result — High risk</a></li>
+                    <li><a href="result-uncertain.html">2.7D Result — Can’t confirm</a></li>
+                    <li><a href="result-failed.html">2.7E Result — Analysis not completed</a></li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="ia-tree" data-od-id="ia-tree-guard">
+          <ul>
+            <li>
+              <span class="ia-node"><a href="guard-overview.html">3 · WhatsApp Guard</a><span class="code">guard-*.html · qr-*.html</span></span>
+              <ul>
+                <li><a href="guard-overview.html">3.1 Not connected — overview</a></li>
+                <li><a href="guard-how.html">3.2 How it works &amp; data handling</a></li>
+                <li><a href="guard-consent.html">3.3 Consent</a> <span class="sub">two required consents gate Continue</span></li>
+                <li><a href="guard-name.html">3.4 Connection name</a> <span class="sub">skippable, default provided</span></li>
+                <li><a href="qr-preparing.html">3.5 QR — Preparing</a></li>
+                <li><a href="qr-ready.html">3.5 QR — Ready to scan</a></li>
+                <li><a href="qr-expired.html">3.5 QR — Expired</a></li>
+                <li><a href="qr-connecting.html">3.5 QR — Connecting</a></li>
+                <li><a href="qr-success.html">3.5 QR — Connected</a></li>
+                <li><a href="qr-failed.html">3.5 QR — Connection failed</a> <span class="sub">4 failure causes</span></li>
+                <li><a href="guard-dashboard.html">3.6 Dashboard — Monitoring</a></li>
+                <li><a href="guard-dashboard-paused.html">3.6 Dashboard — Paused</a></li>
+                <li><a href="guard-dashboard-reconnecting.html">3.6 Dashboard — Reconnecting</a></li>
+                <li><a href="guard-dashboard-disconnected.html">3.6 Dashboard — Disconnected</a></li>
+                <li><a href="guard-dashboard-reauth.html">3.6 Dashboard — Re-authorisation needed</a></li>
+                <li><a href="alerts.html">3.7 Alerts list</a> · <a href="alerts-empty.html">empty</a></li>
+                <li><a href="alert-detail.html">3.8 Alert detail</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="ia-tree" data-od-id="ia-tree-contacts">
+          <ul>
+            <li>
+              <span class="ia-node"><a href="contacts.html">4 · Trusted Contacts</a><span class="code">contacts*.html</span></span>
+              <ul>
+                <li><a href="contacts.html">4.1 Contact list</a> · <a href="contacts-empty.html">empty</a></li>
+                <li><a href="contacts-add.html">4.2 Add contact</a> <span class="sub">4.3 inline validation: country code / length / characters / duplicate / save failure</span></li>
+                <li><a href="contacts-delete.html">4.4 Delete confirmation</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="ia-tree" data-od-id="ia-tree-system">
+          <ul>
+            <li>
+              <span class="ia-node"><a href="settings.html">5 · Settings</a><span class="code">settings*.html</span></span>
+              <ul>
+                <li><a href="settings.html">5.1–5.4 Settings hub</a> <span class="sub">language · voice · WhatsApp connection · consent status</span></li>
+                <li><a href="settings-clear-alerts.html">5.5 Clear all alerts</a> <span class="sub">confirm → success / failure</span></li>
+                <li><a href="settings-disconnect.html">5.6 Disconnect WhatsApp</a> <span class="sub">explicit keep-or-clear alerts choice</span></li>
+                <li><a href="settings-erase.html">5.7 Erase all data</a> <span class="sub">double confirm → fresh state</span></li>
+              </ul>
+            </li>
+            <li>
+              <span class="ia-node"><a href="error-offline.html">6 · System states</a><span class="code">error-*.html · 404.html</span></span>
+              <ul>
+                <li><a href="error-offline.html">No internet connection</a></li>
+                <li><a href="error-reconnecting.html">Reconnecting to service</a></li>
+                <li><a href="error-model-down.html">Analysis service temporarily unavailable</a></li>
+                <li><a href="error-rate-limit.html">Too many requests</a></li>
+                <li><a href="error-image.html">Image can’t be used</a></li>
+                <li><a href="404.html">Page not found</a></li>
+                <li><a href="error-session.html">Session expired</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="ia-flows">
+    <div class="container container--reading">
+      <h2>Key flows</h2>
+
+      <h3 class="mt-4">Manual analysis</h3>
+      <div class="flow-strip mt-2" data-od-id="flow-analyze">
+        <a class="node" href="analyze-choose.html">Choose input</a><span class="arr">→</span>
+        <a class="node" href="analyze-text.html">Capture</a><span class="arr">→</span>
+        <a class="node" href="analyze-confirm.html">Confirm</a><span class="arr">→</span>
+        <a class="node" href="analyze-progress.html">Analysing</a><span class="arr">→</span>
+        <a class="node" href="result-high.html">Result (one of 5)</a>
+      </div>
+
+      <h3 class="mt-4">WhatsApp Guard setup</h3>
+      <div class="flow-strip mt-2" data-od-id="flow-guard">
+        <a class="node" href="guard-overview.html">Overview</a><span class="arr">→</span>
+        <a class="node" href="guard-how.html">How it works</a><span class="arr">→</span>
+        <a class="node" href="guard-consent.html">Consent</a><span class="arr">→</span>
+        <a class="node" href="guard-name.html">Name</a><span class="arr">→</span>
+        <a class="node" href="qr-ready.html">QR scan</a><span class="arr">→</span>
+        <a class="node" href="qr-success.html">Connected</a><span class="arr">→</span>
+        <a class="node" href="guard-dashboard.html">Dashboard</a>
+      </div>
+
+      <h3 class="mt-4">Alert handling</h3>
+      <div class="flow-strip mt-2" data-od-id="flow-alerts">
+        <a class="node" href="guard-dashboard.html">Dashboard</a><span class="arr">→</span>
+        <a class="node" href="alerts.html">Alerts</a><span class="arr">→</span>
+        <a class="node" href="alert-detail.html">Detail</a><span class="arr">→</span>
+        <span class="node">Mark resolved / false alarm</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="ia-states">
+    <div class="container container--reading">
+      <h2>State naming — used identically on every page</h2>
+
+      <h3 class="mt-3">WhatsApp connection</h3>
+      <p class="muted">Not connected · Preparing QR · Ready to scan · QR expired · Connecting · Monitoring · Paused · Reconnecting · Disconnected · Re-authorisation needed</p>
+
+      <h3 class="mt-3">AI analysis</h3>
+      <p class="muted">Waiting for input · Uploading · Analysing · Completed (low / medium / high risk) · Can’t confirm · Timed out · Service unavailable · Input error — a failure <strong>never</strong> shows a “safe” verdict, only “this content was not analysed”.</p>
+
+      <h3 class="mt-3">Alert lifecycle</h3>
+      <p class="muted">New → Seen → Resolved / False alarm → (deleted). Real-time inserts never move a row the user is currently reading.</p>
+
+      <h3 class="mt-3">Safety-action rules</h3>
+      <ul class="checklist mt-2">
+        <li><span class="mk">1</span><span>At most <strong>three</strong> safety actions on any result page, from: calendar reminder · share with family · call ScamShield 1799 · open a verified official link.</span></li>
+        <li><span class="mk">2</span><span>No reliable date → no calendar reminder. No verified link → no “open official link”.</span></li>
+        <li><span class="mk">3</span><span>High-risk results never offer to open the original link or call the original number.</span></li>
+        <li><span class="mk">4</span><span>No result page ever claims content is “100% safe”.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <div class="links">
+      <a href="index.html">Prototype index</a>
+      <a href="home.html">Home</a>
+    </div>
+    <p class="fine">KakiSteps SG prototype · All product copy in English · Anonymous device session, no accounts.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

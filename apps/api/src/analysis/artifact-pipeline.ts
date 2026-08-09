@@ -6,8 +6,7 @@ import type {
 import { ActionAnalysisResultSchema } from '@kakisteps/domain'
 import {
   applyOfficialAllowlist,
-  OfficialAllowlist,
-  parseWithRepair
+  OfficialAllowlist
 } from '@kakisteps/agent-core'
 import type { ModelProvider } from '@kakisteps/agent-core'
 import { normaliseImage } from './image-normaliser.js'
@@ -58,10 +57,19 @@ export class ArtifactPipeline {
       let result = await this.provider.analyseArtifact(input)
       result = ActionAnalysisResultSchema.parse(result)
 
-      // officialUrl is NEVER taken from the model verbatim — it must survive
-      // the server allowlist.
+      // officialUrl is NEVER taken from the model verbatim. A validated model
+      // candidate may survive the allowlist, or the server may deterministically
+      // map a recognised Singapore institution to its own canonical entry.
       const checked = applyOfficialAllowlist(result, this.allowlist)
-      result = { ...result, officialUrl: checked.officialUrl }
+      const candidate =
+        checked.officialUrl ??
+        this.allowlist.resolveCandidateFromText(`${input.text}\n${result.title}`)?.url ??
+        null
+      const actions: ActionAnalysisResult['actions'] = result.actions.filter(
+        (action) => action !== 'open_official_link'
+      )
+      if (candidate && actions.length < 3) actions.push('open_official_link')
+      result = { ...result, actions, officialUrl: candidate }
 
       return { status: 'ok', result }
     } catch (err) {
@@ -70,10 +78,7 @@ export class ArtifactPipeline {
         : err instanceof Error && /schema|parse|json/i.test(err.message)
           ? 'parse_failure'
           : 'provider_error'
-      logger.warn(
-        { err: err instanceof Error ? err.message.slice(0, 160) : '?', reason },
-        'manual analysis failed'
-      )
+      logger.warn({ reason }, 'manual analysis failed')
       return { status: 'not_analyzed', reason }
     }
   }

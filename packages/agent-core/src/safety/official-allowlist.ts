@@ -11,11 +11,13 @@ export interface OfficialEntry {
   phone?: string
 }
 
+export const SCAMSHIELD_PHONE = '1799'
+
 const DEFAULT_OFFICIAL_ENTRIES: OfficialEntry[] = [
   {
     url: 'https://www.scamshield.gov.sg',
     labelKey: 'scamshield',
-    phone: '1799'
+    phone: SCAMSHIELD_PHONE
   },
   {
     url: 'https://www.police.gov.sg',
@@ -76,9 +78,37 @@ export class OfficialAllowlist {
     }) ?? null
   }
 
+  /**
+   * Resolve an official destination from deterministic organisation names in
+   * the source material. URLs found in the material are ignored; only this
+   * server-owned mapping can create an action destination.
+   */
+  resolveCandidateFromText(text: string): OfficialEntry | null {
+    const value = text.toLowerCase()
+    const label =
+      /scamshield|scam shield|otp|paynow|phishing|scam/.test(value)
+        ? 'scamshield'
+        : /singpass/.test(value)
+          ? 'singpass'
+          : /monetary authority|\bmas\b/.test(value)
+            ? 'mas'
+            : /ministry of health|\bmoh\b|polyclinic/.test(value)
+              ? 'moh'
+              : /central provident fund|\bcpf\b/.test(value)
+                ? 'cpf'
+                : /inland revenue|\biras\b/.test(value)
+                  ? 'iras'
+                  : /housing development board|\bhdb\b/.test(value)
+                    ? 'hdb'
+                    : /singapore police|police force/.test(value)
+                      ? 'police'
+                      : null
+    return label ? (this.entries.find((entry) => entry.labelKey === label) ?? null) : null
+  }
+
   /** The fixed ScamShield entry (used for the call_1799 action). */
   get scamshield(): OfficialEntry {
-    const e = this.entries.find((x) => x.phone === '1799')
+    const e = this.entries.find((x) => x.phone === SCAMSHIELD_PHONE)
     if (!e) throw new Error('scamshield entry not configured')
     return e
   }

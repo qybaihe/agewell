@@ -7,6 +7,7 @@ import type { ChatMessage, IncomingMessage } from '@kakisteps/domain'
 
 /** How many recent messages of context to keep per chat. */
 export const HISTORY_SIZE = 5
+export const MAX_CHAT_BUFFERS = 500
 
 /**
  * In-memory, transient rolling buffer of the last HISTORY_SIZE messages per
@@ -25,9 +26,16 @@ export class ChatHistory {
       fromMe: msg.fromMe,
       timestamp: msg.timestamp
     }
-    const buf = this.buffers.get(msg.chatId) ?? []
+    const existing = this.buffers.get(msg.chatId)
+    if (!existing && this.buffers.size >= MAX_CHAT_BUFFERS) {
+      const oldest = this.buffers.keys().next().value as string | undefined
+      if (oldest) this.buffers.delete(oldest)
+    }
+    const buf = existing ?? []
     buf.push(entry)
     if (buf.length > HISTORY_SIZE) buf.splice(0, buf.length - HISTORY_SIZE)
+    // Refresh insertion order so the cap behaves as a small LRU.
+    if (existing) this.buffers.delete(msg.chatId)
     this.buffers.set(msg.chatId, buf)
   }
 

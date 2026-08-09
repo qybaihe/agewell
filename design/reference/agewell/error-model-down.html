@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis service temporarily unavailable — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <span class="status status--off" data-od-id="model-status"><span class="dot"></span>Analysis paused</span>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="model-main">
+    <div class="container container--reading center">
+      <p class="eyebrow">System state · Cloud model</p>
+      <h1>Analysis is temporarily unavailable</h1>
+      <p class="muted">The cloud model that reads content is being restarted or updated. <strong>Nothing is being analysed right now</strong> — and no content is shown as “safe” while this is true.</p>
+
+      <div class="notice notice--strong mt-4" style="text-align:left" data-od-id="model-honesty">
+        <p class="notice__title">What this means for you</p>
+        <p>Manual checks can’t run, and WhatsApp Guard can’t create new alerts until the model is back. Your saved alerts, contacts and settings are unaffected.</p>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center" data-od-id="model-actions">
+        <button class="btn btn--accent" type="button" data-od-id="model-retry">Check if it’s back</button>
+        <a class="btn btn--secondary" href="alerts.html" data-od-id="model-alerts">Read saved alerts</a>
+        <a class="btn btn--quiet" href="home.html" data-od-id="model-home">Back to Home</a>
+      </div>
+
+      <p class="muted mt-4" style="font-size:var(--fs-ui)">Worried about a message right now? Call <strong>ScamShield 1799</strong> — free advice, 24/7, no app needed.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Service-down never produces a safety verdict — only “this content was not analysed”.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

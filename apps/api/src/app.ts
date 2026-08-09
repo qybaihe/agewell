@@ -1,91 +1,199 @@
+import { constants, accessSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-
-/** Minimal structural type for the ws socket handed to @fastify/websocket. */
-interface WsSocket {
-  readyState: number
-  OPEN: number
-  send(data: string): void
-  on(event: string, cb: () => void): void
-  close(code?: number, reason?: string): void
-}
+import {
+  AccountContactParamsSchema,
+  AccountSummaryListSchema,
+  AccountSummarySchema,
+  AddTrustedContactRequestSchema,
+  AlertListQuerySchema,
+  AlertPageSchema,
+  AlertSchema,
+  AnalyseImageRequestSchema,
+  AnalyseImageResponseSchema,
+  AnalyseTextRequestSchema,
+  AnalyseTextResponseSchema,
+  ConsentRequestSchema,
+  CreateAccountRequestSchema,
+  DemoFixtureListSchema,
+  DevInjectMessageRequestSchema,
+  DismissAlertRequestSchema,
+  HealthResponseSchema,
+  IdParamsSchema,
+  OkResponseSchema,
+  SessionCreateResponseSchema,
+  SessionSummarySchema,
+  SettingsUpdateSchema,
+  TrustedContactListSchema,
+  TrustedContactSchema,
+  type Alert,
+  type HealthResponse,
+  type WhatsAppConnectionStatus
+} from '@kakisteps/domain'
+import type { ModelProvider } from '@kakisteps/agent-core'
+import { redactBody, safeSenderDisplayName } from '@kakisteps/agent-core'
+import {
+  maskNumber,
+  normalizeNumber,
+  normalizeTrustedNumber
+} from '@kakisteps/whatsapp-core'
+import {
+  SAFE_FAMILY_MESSAGE,
+  SCAM_IMAGE_MESSAGE,
+  SCAM_PAYNOW_MESSAGE,
+  demoFixtures,
+  toIncoming
+} from '@kakisteps/test-fixtures'
 import { AnalysisQueue } from './analysis/analysis-queue.js'
 import { ArtifactPipeline } from './analysis/artifact-pipeline.js'
 import { MessagePipeline } from './analysis/message-pipeline.js'
 import { CookieAuth } from './auth/cookie-auth.js'
 import { OwnerSessionService } from './auth/owner-session-service.js'
 import type { AppConfig } from './config.js'
-import type { DatabaseService } from './db/database.js'
+import type { AlertRow, DatabaseService, WhatsappAccountRow } from './db/database.js'
+import { parseHttp, sendError, validated } from './http/zod.js'
+import { logger } from './logger.js'
 import { buildModelProvider } from './model/model-factory.js'
 import { RealtimeHub } from './realtime/realtime-hub.js'
-import { WhatsAppSessionManager } from './whatsapp/whatsapp-session-manager.js'
+import type { AuthStateStore } from './whatsapp/auth-state-store.js'
 import { MultiFileAuthStateStore } from './whatsapp/auth-state-store.js'
 import type { FakeWhatsAppClient } from './whatsapp/fake-whatsapp-client.js'
-import { normalizeNumber } from '@kakisteps/whatsapp-core'
-import { demoFixtures } from '@kakisteps/test-fixtures'
-import { logger } from './logger.js'
+import { WhatsAppSessionManager } from './whatsapp/whatsapp-session-manager.js'
+
+interface WsSocket {
+  readyState: number
+  send(data: string): void
+  on(event: string, cb: () => void): void
+  close(code?: number, reason?: string): void
+}
 
 export interface AppDeps {
   config: AppConfig
   db: DatabaseService
+  provider?: ModelProvider
+  authStoreFactory?: (accountId: string) => AuthStateStore
 }
 
-/** Compose the Fastify application with all routes and services. */
-export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<{
+export interface AppServices {
   hub: RealtimeHub
   sessionManager: WhatsAppSessionManager
   pipelines: { message: MessagePipeline; artifact: ArtifactPipeline }
   auth: CookieAuth
-}> {
-  const { config, db } = deps
+  provider: ModelProvider
+}
 
-  // --- services -------------------------------------------------------------
+/** Compose the Fastify application with validated HTTP and realtime boundaries. */
+export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<AppServices> {
+  const { config, db } = deps
   const sessions = new OwnerSessionService(
     config.sessionTokenPepper,
     config.ownerSessionTtlHours
   )
   const auth = new CookieAuth(db, sessions, config.cookieSecret, config.cookieSecure)
   const hub = new RealtimeHub(config)
-  const provider = buildModelProvider(config)
+  const provider = deps.provider ?? buildModelProvider(config)
 
-  // Per-owner analysis queue (bounded).
-  const queue = new AnalysisQueue(config.llm.maxConcurrency, config.maxAnalysisQueue, 'global')
+  app.addHook('onSend', async (_request, reply, payload) => {
+    reply.header('x-content-type-options', 'nosniff')
+    reply.header('x-frame-options', 'DENY')
+    reply.header('referrer-policy', 'no-referrer')
+    reply.header('permissions-policy', 'camera=(self), microphone=(), geolocation=()')
+    reply.header(
+      'content-security-policy',
+      "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'"
+    )
+    return payload
+  })
 
-  const safeListCache = new Map<string, string[]>()
-  const getSafeList = (accountId: string): string[] => {
+  app.setErrorHandler((error, _request, reply) => {
+    if (reply.sent) return
+    const info =
+      error && typeof error === 'object'
+        ? (error as { statusCode?: number; code?: string })
+        : {}
+    const status = Math.max(400, Math.min(info.statusCode ?? 500, 599))
+    logger.warn({ status, code: info.code ?? 'internal_error' }, 'request failed')
+    sendError(reply, status, {
+      error: status === 429 ? 'rate_limited' : status >= 500 ? 'internal_error' : 'request_error',
+      message:
+        status === 429
+          ? 'Too many requests. Please wait and try again.'
+          : status >= 500
+            ? 'The service could not complete this request.'
+            : 'The request could not be completed.'
+    })
+  })
+
+  const queues = new Map<string, AnalysisQueue>()
+  const getQueue = (accountId: string): AnalysisQueue => {
+    const existing = queues.get(accountId)
+    if (existing) return existing
+    const created = new AnalysisQueue(
+      config.llm.maxConcurrency,
+      config.maxAnalysisQueue,
+      accountId.slice(0, 8)
+    )
+    queues.set(accountId, created)
+    return created
+  }
+
+  const safeListCache = new Map<string, Set<string>>()
+  const getSafeList = (accountId: string): Set<string> => {
     const cached = safeListCache.get(accountId)
     if (cached) return cached
-    const contacts = db.listTrustedContacts(accountId)
-    const list = contacts.map((c) => c.normalised_digits)
+    const list = new Set(
+      db.listTrustedContacts(accountId).map((contact) => contact.number_hash)
+    )
     safeListCache.set(accountId, list)
     return list
   }
-  const getLanguage = (ownerId: string): 'en' | 'zh-CN' => {
-    const s = db.getOwnerSession(ownerId)
-    return s?.language === 'zh-CN' ? 'zh-CN' : 'en'
+  const isTrustedSender = (
+    accountId: string,
+    sender: string,
+    senderPn: string | null
+  ): boolean => {
+    const hashes = getSafeList(accountId)
+    return [sender, senderPn]
+      .filter((candidate): candidate is string => Boolean(candidate))
+      .map(normalizeNumber)
+      .filter((digits) => digits.length >= 8)
+      .some((digits) => hashes.has(db.hashTrustedNumber(digits)))
   }
+  const getLanguage = (ownerId: string): 'en' | 'zh-CN' =>
+    db.getOwnerSession(ownerId)?.language === 'zh-CN' ? 'zh-CN' : 'en'
 
   const messagePipeline = new MessagePipeline({
-    queue,
+    getQueue,
     provider,
     hub,
     db,
     config,
-    getSafeList,
+    isTrustedSender,
     getLanguage
   })
-
   const artifactPipeline = new ArtifactPipeline(provider, config)
-
+  const authStoreFactory =
+    deps.authStoreFactory ??
+    ((accountId: string) =>
+      new MultiFileAuthStateStore(
+        config.authStateDir,
+        accountId,
+        config.whatsappMode === 'fake'
+      ))
   const sessionManager = new WhatsAppSessionManager(
     config,
     db,
     hub,
-    (ownerId, accountId, msg) => messagePipeline.handleIncoming(ownerId, accountId, msg),
-    (accountId) => new MultiFileAuthStateStore(config.authStateDir, accountId)
+    (ownerId, accountId, message) =>
+      messagePipeline.handleIncoming(ownerId, accountId, message),
+    authStoreFactory,
+    (accountId) => {
+      messagePipeline.clearHistory(accountId)
+      queues.delete(accountId)
+    }
   )
 
-  // --- health ---------------------------------------------------------------
+  // --- health -------------------------------------------------------------
   app.get('/health', async () => {
     const model = await provider.healthCheck().catch(() => ({
       mode: config.modelMode,
@@ -93,25 +201,32 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<{
       provider: 'unknown',
       detail: 'health check failed'
     }))
-    const dbOk = db.health()
-    const accountRows = db.raw.prepare('SELECT COUNT(*) AS n FROM whatsapp_accounts').get() as {
-      n: number
-    }
-    return {
-      ok: dbOk,
+    const database = db.health()
+    const dataVolume = isDataVolumeWritable(config.dataDir)
+    const rows = db.raw.prepare('SELECT status FROM whatsapp_accounts').all() as Array<{
+      status: string
+    }>
+    const value: HealthResponse = {
+      ok: database && dataVolume,
       uptime: process.uptime(),
-      database: dbOk,
-      dataVolume: true,
+      database,
+      dataVolume,
       model,
-      whatsapp: accountRows.n > 0 ? 'idle' : 'idle'
+      whatsapp: aggregateWhatsAppStatus(rows.map((row) => row.status)),
+      demoControls: config.enableDemoControls
     }
+    return validated(HealthResponseSchema, value)
   })
 
-  // --- session --------------------------------------------------------------
+  // --- session ------------------------------------------------------------
   app.post('/api/v1/session', async (request, reply) => {
-    const existing = auth.resolveOwner(request)
-    if (existing) {
-      return { sessionId: existing, createdAt: new Date().toISOString() }
+    const existingId = auth.resolveOwner(request)
+    if (existingId) {
+      const existing = db.getOwnerSession(existingId)
+      return validated(SessionCreateResponseSchema, {
+        sessionId: existingId,
+        createdAt: existing?.created_at ?? new Date().toISOString()
+      })
     }
     const { rawToken, id, createdAt, expiresAt } = sessions.create()
     db.insertOwnerSession({
@@ -126,449 +241,452 @@ export async function buildApp(app: FastifyInstance, deps: AppDeps): Promise<{
       speech_enabled: 1
     })
     auth.setSessionCookie(reply, rawToken)
-    return { sessionId: id, createdAt }
+    return validated(SessionCreateResponseSchema, { sessionId: id, createdAt })
   })
 
   app.get('/api/v1/session', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const s = db.getOwnerSession(ownerId)
-    if (!s) {
-      reply.code(401).send({ error: 'unauthorized' })
-      return
-    }
-    const accounts = db.listAccountsByOwner(ownerId)
-    const account =
-      accounts.length > 0
+    const session = db.getOwnerSession(ownerId)
+    if (!session) return sendError(reply, 401, unauthorizedError())
+    const account = db.listAccountsByOwner(ownerId)[0]
+    return validated(SessionSummarySchema, {
+      sessionId: ownerId,
+      consentGiven: session.consent_at !== null,
+      consentVersion: session.consent_version,
+      consentAt: session.consent_at,
+      language: session.language,
+      speechEnabled: session.speech_enabled === 1,
+      whatsappAccount: account
         ? {
-            id: accounts[0]!.id,
-            label: accounts[0]!.label,
-            maskedNumber: accounts[0]!.masked_phone_number,
-            state: {
-              accountId: accounts[0]!.id,
-              status: accounts[0]!.status,
-              maskedNumber: accounts[0]!.masked_phone_number,
-              detail: null,
-              updatedAt: accounts[0]!.updated_at
-            }
+            id: account.id,
+            label: account.label,
+            maskedNumber: account.masked_phone_number,
+            state: publicState(account)
           }
         : null
-    return {
-      sessionId: ownerId,
-      consentGiven: !!s.consent_at,
-      consentVersion: s.consent_version,
-      consentAt: s.consent_at,
-      language: s.language,
-      speechEnabled: s.speech_enabled === 1,
-      whatsappAccount: account
-    }
+    })
   })
 
   app.post('/api/v1/session/consent', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const body = request.body as { version?: number } | undefined
-    const version = body?.version ?? 1
-    db.recordConsent(ownerId, version, new Date().toISOString())
-    return { ok: true }
+    const body = parseHttp(ConsentRequestSchema, request.body ?? {}, reply)
+    if (!body) return
+    db.recordConsent(ownerId, body.version, new Date().toISOString())
+    return validated(OkResponseSchema, { ok: true })
   })
 
   app.put('/api/v1/session/settings', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const body = (request.body ?? {}) as { language?: string; speechEnabled?: boolean }
-    const s = db.getOwnerSession(ownerId)
-    if (!s) {
-      reply.code(401).send({ error: 'unauthorized' })
-      return
-    }
-    const language = body.language === 'zh-CN' || body.language === 'en'
-      ? body.language
-      : (s.language as 'en' | 'zh-CN')
-    const speechEnabled = typeof body.speechEnabled === 'boolean'
-      ? body.speechEnabled
-      : s.speech_enabled === 1
-    db.updateOwnerSettings(ownerId, language, speechEnabled ? 1 : 0)
-    return { ok: true }
+    const body = parseHttp(SettingsUpdateSchema, request.body ?? {}, reply)
+    if (!body) return
+    const session = db.getOwnerSession(ownerId)
+    if (!session) return sendError(reply, 401, unauthorizedError())
+    db.updateOwnerSettings(
+      ownerId,
+      body.language ?? session.language,
+      (body.speechEnabled ?? session.speech_enabled === 1) ? 1 : 0
+    )
+    return validated(OkResponseSchema, { ok: true })
   })
 
   app.delete('/api/v1/session', async (request, reply) => {
     const ownerId = auth.resolveOwner(request)
-    if (ownerId) {
-      await sessionManager.eraseOwner(ownerId)
-    }
+    if (ownerId) await sessionManager.eraseOwner(ownerId)
     auth.clearSessionCookie(reply)
-    return { ok: true }
+    return validated(OkResponseSchema, { ok: true })
   })
 
-  // --- manual analysis ------------------------------------------------------
+  // --- manual analysis ----------------------------------------------------
   app.post('/api/v1/analyse/text', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const body = (request.body ?? {}) as { text?: string; language?: string }
-    const text = (body.text ?? '').slice(0, 4000)
-    const language = body.language === 'zh-CN' ? 'zh-CN' : 'en'
-    return await artifactPipeline.analyseText(text, language)
+    if (!requireConsent(ownerId, db, reply)) return
+    const body = parseHttp(AnalyseTextRequestSchema, request.body, reply)
+    if (!body) return
+    const outcome = await artifactPipeline.analyseText(body.text, body.language)
+    return validated(AnalyseTextResponseSchema, outcome)
   })
 
   app.post('/api/v1/analyse/image', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const body = (request.body ?? {}) as { imageDataUrl?: string; text?: string; language?: string }
-    const imageDataUrl = (body.imageDataUrl ?? '').slice(0, 12_000_000)
-    const text = (body.text ?? '').slice(0, 2000)
-    const language = body.language === 'zh-CN' ? 'zh-CN' : 'en'
-    if (!imageDataUrl) {
-      reply.code(400).send({ error: 'imageDataUrl required' })
-      return
-    }
-    return await artifactPipeline.analyseImage(imageDataUrl, text, language)
+    if (!requireConsent(ownerId, db, reply)) return
+    const body = parseHttp(AnalyseImageRequestSchema, request.body, reply)
+    if (!body) return
+    const outcome = await artifactPipeline.analyseImage(
+      body.imageDataUrl,
+      body.text,
+      body.language
+    )
+    return validated(AnalyseImageResponseSchema, outcome)
   })
 
-  app.get('/api/v1/demo-fixtures', async () => {
-    return demoFixtures()
-  })
+  app.get('/api/v1/demo-fixtures', async () =>
+    validated(DemoFixtureListSchema, demoFixtures())
+  )
 
-  // --- whatsapp accounts ----------------------------------------------------
+  // --- WhatsApp accounts --------------------------------------------------
   app.post('/api/v1/whatsapp/accounts', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const s = db.getOwnerSession(ownerId)
-    if (!s) return
-    // Consent required before linking or sending anything to the cloud model.
-    if (!s.consent_at) {
-      reply.code(403).send({ error: 'consent_required', message: 'Consent required first' })
-      return
+    if (!requireConsent(ownerId, db, reply)) return
+    if (db.listAccountsByOwner(ownerId).length > 0) {
+      return sendError(reply, 409, {
+        error: 'account_exists',
+        message: 'This session already has a WhatsApp account.'
+      })
     }
-    const existing = db.listAccountsByOwner(ownerId)
-    if (existing.length > 0) {
-      reply.code(409).send({ error: 'account_exists', message: 'One account per owner' })
-      return
-    }
-    const body = (request.body ?? {}) as { label?: string }
+    const body = parseHttp(CreateAccountRequestSchema, request.body ?? {}, reply)
+    if (!body) return
     const id = randomUUID()
     const now = new Date().toISOString()
+    const label = safeUserLabel(body.label, 'My WhatsApp')
     db.insertAccount({
       id,
       owner_session_id: ownerId,
-      label: (body.label ?? 'My WhatsApp').slice(0, 60),
+      label,
       masked_phone_number: null,
       status: 'idle',
       monitoring_enabled: 1,
       created_at: now,
       updated_at: now
     })
-    return { id, label: body.label ?? 'My WhatsApp', status: 'idle' }
+    return validated(AccountSummarySchema, {
+      id,
+      label,
+      maskedNumber: null,
+      status: 'idle',
+      monitoringEnabled: true,
+      createdAt: now
+    })
   })
 
   app.get('/api/v1/whatsapp/accounts', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
-    if (!ownerId) return []
-    return db.listAccountsByOwner(ownerId).map((a) => ({
-      id: a.id,
-      label: a.label,
-      maskedNumber: a.masked_phone_number,
-      status: a.status,
-      monitoringEnabled: a.monitoring_enabled === 1,
-      createdAt: a.created_at
-    }))
+    if (!ownerId) return
+    return validated(
+      AccountSummaryListSchema,
+      db.listAccountsByOwner(ownerId).map(accountToSummary)
+    )
   })
 
   app.post('/api/v1/whatsapp/accounts/:id/connect', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const account = db.getAccount((request.params as { id: string }).id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
-    }
+    if (!requireConsent(ownerId, db, reply)) return
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    const account = ownedAccount(db, ownerId, params.id)
+    if (!account) return sendError(reply, 404, notFoundError())
     await sessionManager.startAccount(ownerId, account.id, account.label)
-    return { ok: true }
+    return validated(OkResponseSchema, { ok: true })
   })
 
   app.post('/api/v1/whatsapp/accounts/:id/pause', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const account = db.getAccount((request.params as { id: string }).id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    if (!ownedAccount(db, ownerId, params.id)) {
+      return sendError(reply, 404, notFoundError())
     }
-    db.updateAccountMonitoring(account.id, false)
-    hub.emit(ownerId, {
-      type: 'whatsapp.state',
-      payload: {
-        accountId: account.id,
-        status: 'paused',
-        maskedNumber: account.masked_phone_number,
-        detail: 'Analysis paused',
-        updatedAt: new Date().toISOString()
-      }
-    })
-    return { ok: true }
+    await sessionManager.pauseAccount(ownerId, params.id)
+    return validated(OkResponseSchema, { ok: true })
   })
 
   app.post('/api/v1/whatsapp/accounts/:id/resume', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const account = db.getAccount((request.params as { id: string }).id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    if (!ownedAccount(db, ownerId, params.id)) {
+      return sendError(reply, 404, notFoundError())
     }
-    db.updateAccountMonitoring(account.id, true)
-    hub.emit(ownerId, {
-      type: 'whatsapp.state',
-      payload: {
-        accountId: account.id,
-        status: 'ready',
-        maskedNumber: account.masked_phone_number,
-        detail: 'Analysis resumed',
-        updatedAt: new Date().toISOString()
-      }
-    })
-    return { ok: true }
+    await sessionManager.resumeAccount(ownerId, params.id)
+    return validated(OkResponseSchema, { ok: true })
   })
 
   app.delete('/api/v1/whatsapp/accounts/:id/link', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const account = db.getAccount((request.params as { id: string }).id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    if (!ownedAccount(db, ownerId, params.id)) {
+      return sendError(reply, 404, notFoundError())
     }
-    await sessionManager.disconnectAccount(account.id)
-    return { ok: true }
+    await sessionManager.disconnectAccount(params.id)
+    return validated(OkResponseSchema, { ok: true })
   })
 
   app.delete('/api/v1/whatsapp/accounts/:id', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const account = db.getAccount((request.params as { id: string }).id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    if (!ownedAccount(db, ownerId, params.id)) {
+      return sendError(reply, 404, notFoundError())
     }
-    await sessionManager.deleteAccount(account.id)
-    return { ok: true }
+    await sessionManager.deleteAccount(params.id)
+    return validated(OkResponseSchema, { ok: true })
   })
 
-  // --- alerts ---------------------------------------------------------------
+  // --- alerts -------------------------------------------------------------
   app.get('/api/v1/alerts', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const accounts = db.listAccountsByOwner(ownerId)
-    if (accounts.length === 0) return { alerts: [], nextCursor: null }
-    const accountId = accounts[0]!.id
-    const q = request.query as { limit?: string; before?: string }
-    const limit = Math.min(Math.max(Number.parseInt(q.limit ?? '20', 10) || 20, 1), 100)
-    const rows = db.listAlerts(accountId, limit + 1, q.before)
-    const hasMore = rows.length > limit
-    const page = hasMore ? rows.slice(0, limit) : rows
-    const nextCursor = hasMore ? page[page.length - 1]!.created_at : null
-    return {
+    const query = parseHttp(AlertListQuerySchema, request.query ?? {}, reply)
+    if (!query) return
+    const account = db.listAccountsByOwner(ownerId)[0]
+    if (!account) return validated(AlertPageSchema, { alerts: [], nextCursor: null })
+    const rows = db.listAlerts(
+      account.id,
+      query.limit + 1,
+      query.before,
+      query.risk,
+      query.status
+    )
+    const hasMore = rows.length > query.limit
+    const page = hasMore ? rows.slice(0, query.limit) : rows
+    return validated(AlertPageSchema, {
       alerts: page.map(rowToAlert),
-      nextCursor
-    }
+      nextCursor: hasMore ? page.at(-1)?.created_at ?? null : null
+    })
   })
 
   app.get('/api/v1/alerts/:id', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const alert = db.getAlert((request.params as { id: string }).id)
-    if (!alert) {
-      reply.code(404).send({ error: 'not_found' })
-      return
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    const alert = db.getAlert(params.id)
+    if (!alert || !ownedAccount(db, ownerId, alert.whatsapp_account_id)) {
+      return sendError(reply, 404, notFoundError())
     }
-    const account = db.getAccount(alert.whatsapp_account_id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
-    }
-    return rowToAlert(alert)
+    return validated(AlertSchema, rowToAlert(alert))
   })
 
   app.post('/api/v1/alerts/:id/dismiss', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const alert = db.getAlert((request.params as { id: string }).id)
-    if (!alert) {
-      reply.code(404).send({ error: 'not_found' })
-      return
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    const body = parseHttp(DismissAlertRequestSchema, request.body ?? {}, reply)
+    if (!body) return
+    const alert = db.getAlert(params.id)
+    if (!alert || !ownedAccount(db, ownerId, alert.whatsapp_account_id)) {
+      return sendError(reply, 404, notFoundError())
     }
-    const account = db.getAccount(alert.whatsapp_account_id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
-    }
-    const body = (request.body ?? {}) as { falsePositive?: boolean }
-    const falsePositive = body.falsePositive === true
-    db.dismissAlert(alert.id, new Date().toISOString(), falsePositive)
-    messagePipeline.recordFalsePositive(alert.whatsapp_account_id, alert.category, falsePositive)
-    return { ok: true }
+    db.dismissAlert(alert.id, new Date().toISOString(), body.falsePositive)
+    messagePipeline.recordFalsePositive(
+      alert.whatsapp_account_id,
+      alert.category,
+      body.falsePositive
+    )
+    return validated(OkResponseSchema, { ok: true })
   })
 
   app.delete('/api/v1/alerts', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const accounts = db.listAccountsByOwner(ownerId)
-    for (const a of accounts) db.purgeAlerts(a.id)
-    return { ok: true }
+    for (const account of db.listAccountsByOwner(ownerId)) db.purgeAlerts(account.id)
+    return validated(OkResponseSchema, { ok: true })
   })
 
-  // --- trusted contacts -----------------------------------------------------
+  // --- trusted contacts ---------------------------------------------------
   app.get('/api/v1/whatsapp/accounts/:id/trusted-contacts', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const account = db.getAccount((request.params as { id: string }).id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
-    }
-    return db.listTrustedContacts(account.id).map((c) => ({
-      id: c.id,
-      whatsappAccountId: c.whatsapp_account_id,
-      normalisedDigits: c.normalised_digits,
-      label: c.label,
-      createdAt: c.created_at
-    }))
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    const account = ownedAccount(db, ownerId, params.id)
+    if (!account) return sendError(reply, 404, notFoundError())
+    return validated(
+      TrustedContactListSchema,
+      db.listTrustedContacts(account.id).map((contact) => ({
+        id: contact.id,
+        whatsappAccountId: contact.whatsapp_account_id,
+        maskedNumber: contact.masked_number,
+        label: contact.label,
+        createdAt: contact.created_at
+      }))
+    )
   })
 
   app.post('/api/v1/whatsapp/accounts/:id/trusted-contacts', async (request, reply) => {
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const account = db.getAccount((request.params as { id: string }).id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
-    }
-    const body = (request.body ?? {}) as { number?: string; label?: string }
-    const digits = normalizeNumber(body.number ?? '')
+    const params = parseHttp(IdParamsSchema, request.params, reply)
+    if (!params) return
+    const body = parseHttp(AddTrustedContactRequestSchema, request.body, reply)
+    if (!body) return
+    const account = ownedAccount(db, ownerId, params.id)
+    if (!account) return sendError(reply, 404, notFoundError())
+    const digits = normalizeTrustedNumber(body.number)
     if (!digits) {
-      reply.code(400).send({ error: 'invalid_number' })
-      return
+      return sendError(reply, 400, {
+        error: 'invalid_number',
+        message: 'Use an international number with country code, such as +65 9123 4567.'
+      })
     }
     const id = randomUUID()
-    db.insertTrustedContact({
+    const createdAt = new Date().toISOString()
+    const label = safeUserLabel(body.label, 'Trusted contact')
+    try {
+      db.insertTrustedContact({
+        id,
+        whatsapp_account_id: account.id,
+        number_hash: db.hashTrustedNumber(digits),
+        masked_number: maskNumber(digits),
+        label,
+        created_at: createdAt
+      })
+    } catch (error) {
+      if (error instanceof Error && /unique|constraint/i.test(error.message)) {
+        return sendError(reply, 409, {
+          error: 'contact_exists',
+          message: 'This trusted number is already saved.'
+        })
+      }
+      throw error
+    }
+    safeListCache.delete(account.id)
+    return validated(TrustedContactSchema, {
       id,
-      whatsapp_account_id: account.id,
-      normalised_digits: digits.slice(0, 20),
-      label: (body.label ?? 'Family').slice(0, 60),
-      created_at: new Date().toISOString()
+      whatsappAccountId: account.id,
+      maskedNumber: maskNumber(digits),
+      label,
+      createdAt
     })
-    safeListCache.delete(account.id)
-    return { id }
   })
 
-  app.delete('/api/v1/whatsapp/accounts/:id/trusted-contacts/:contactId', async (request, reply) => {
-    const ownerId = auth.requireOwner(request, reply)
-    if (!ownerId) return
-    const account = db.getAccount((request.params as { id: string }).id)
-    if (!account || account.owner_session_id !== ownerId) {
-      reply.code(404).send({ error: 'not_found' })
-      return
+  app.delete(
+    '/api/v1/whatsapp/accounts/:id/trusted-contacts/:contactId',
+    async (request, reply) => {
+      const ownerId = auth.requireOwner(request, reply)
+      if (!ownerId) return
+      const params = parseHttp(AccountContactParamsSchema, request.params, reply)
+      if (!params) return
+      const account = ownedAccount(db, ownerId, params.id)
+      const contact = db.getTrustedContact(params.contactId)
+      if (!account || !contact || contact.whatsapp_account_id !== account.id) {
+        return sendError(reply, 404, notFoundError())
+      }
+      db.deleteTrustedContact(contact.id)
+      safeListCache.delete(account.id)
+      return validated(OkResponseSchema, { ok: true })
     }
-    db.deleteTrustedContact((request.params as { contactId: string }).contactId)
-    safeListCache.delete(account.id)
-    return { ok: true }
-  })
+  )
 
-  // --- dev/test injection (fake mode only) ----------------------------------
+  // --- local fake-mode demo controls -------------------------------------
   app.post('/api/v1/dev/inject-message', async (request, reply) => {
-    if (config.whatsappMode !== 'fake') {
-      reply.code(404).send({ error: 'not_found' })
-      return
-    }
+    if (!config.enableDemoControls) return sendError(reply, 404, notFoundError())
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const accounts = db.listAccountsByOwner(ownerId)
-    if (accounts.length === 0) {
-      reply.code(400).send({ error: 'no_account' })
-      return
+    const body = parseHttp(DevInjectMessageRequestSchema, request.body ?? {}, reply)
+    if (!body) return
+    const account = db.listAccountsByOwner(ownerId)[0]
+    if (!account) {
+      return sendError(reply, 400, {
+        error: 'no_account',
+        message: 'Create a WhatsApp Guard account first.'
+      })
     }
-    const accountId = accounts[0]!.id
-    const client = sessionManager.getClient(accountId) as FakeWhatsAppClient | undefined
+    const client = sessionManager.getClient(account.id) as FakeWhatsAppClient | undefined
     if (!client) {
-      reply.code(400).send({ error: 'not_connected', message: 'Connect the account first' })
-      return
+      return sendError(reply, 400, {
+        error: 'not_connected',
+        message: 'Connect the fake WhatsApp account first.'
+      })
     }
-    const body = (request.body ?? {}) as { body?: string; senderName?: string; type?: string }
-    const msg = {
+    const fixture =
+      body.fixture === 'scam_image'
+        ? SCAM_IMAGE_MESSAGE
+        : body.fixture === 'scam_text'
+          ? SCAM_PAYNOW_MESSAGE
+          : SAFE_FAMILY_MESSAGE
+    const incoming = toIncoming({
+      ...fixture,
       id: `dev-${randomUUID()}`,
-      chatId: `${accountId}-chat`,
-      sender: 'dev-sender@s.whatsapp.net',
-      senderPn: '6599999999',
-      senderName: body.senderName ?? 'Dev Sender',
-      body: (body.body ?? '').slice(0, 4000),
-      type: body.type === 'image' ? 'image' : 'chat',
-      timestamp: Math.floor(Date.now() / 1000),
-      hasMedia: body.type === 'image',
-      fromMe: false,
-      mediaMimeType: null,
-      imageDataUrl: null
-    }
-    client.injectMessage(msg)
-    return { ok: true }
+      chatId: `${account.id}-demo-chat`,
+      body: body.body ?? fixture.body,
+      senderName: body.senderName ?? fixture.senderName,
+      type: body.fixture === 'scam_image' || body.type === 'image' ? 'image' : 'chat',
+      hasMedia: body.fixture === 'scam_image' || body.type === 'image',
+      imageDataUrl:
+        body.fixture === 'scam_image' || body.type === 'image'
+          ? SCAM_IMAGE_MESSAGE.imageDataUrl
+          : null,
+      timestamp: Math.floor(Date.now() / 1000)
+    })
+    client.injectMessage(incoming)
+    return validated(OkResponseSchema, { ok: true })
   })
 
   app.post('/api/v1/dev/simulate-scan', async (request, reply) => {
-    if (config.whatsappMode !== 'fake') {
-      reply.code(404).send({ error: 'not_found' })
-      return
-    }
+    if (!config.enableDemoControls) return sendError(reply, 404, notFoundError())
     const ownerId = auth.requireOwner(request, reply)
     if (!ownerId) return
-    const accounts = db.listAccountsByOwner(ownerId)
-    if (accounts.length === 0) {
-      reply.code(400).send({ error: 'no_account' })
-      return
-    }
-    const client = sessionManager.getClient(accounts[0]!.id) as FakeWhatsAppClient | undefined
-    if (!client) {
-      reply.code(400).send({ error: 'not_connected' })
-      return
+    const account = db.listAccountsByOwner(ownerId)[0]
+    const client = account
+      ? (sessionManager.getClient(account.id) as FakeWhatsAppClient | undefined)
+      : undefined
+    if (!account || !client) {
+      return sendError(reply, 400, {
+        error: 'not_connected',
+        message: 'Start a fake WhatsApp connection first.'
+      })
     }
     await client.simulateScan()
-    return { ok: true }
+    return validated(OkResponseSchema, { ok: true })
   })
 
-  // --- realtime websocket ---------------------------------------------------
+  // --- realtime -----------------------------------------------------------
   app.get('/api/v1/realtime', { websocket: true }, (socket, request) => {
     const ownerId = auth.resolveOwner(request as unknown as FastifyRequest)
+    const ws = socket as unknown as WsSocket
     if (!ownerId) {
-      const ws = socket as unknown as WsSocket
       ws.close(4401, 'unauthorized')
       return
     }
-    const ws = socket as unknown as WsSocket
     hub.add(ws, ownerId)
-    logger.debug({ owner: ownerId.slice(0, 8) }, 'realtime connected')
+    logger.debug({ ownerRef: ownerId.slice(0, 8) }, 'realtime connected')
   })
 
-  return { hub, sessionManager, pipelines: { message: messagePipeline, artifact: artifactPipeline }, auth }
+  return {
+    hub,
+    sessionManager,
+    pipelines: { message: messagePipeline, artifact: artifactPipeline },
+    auth,
+    provider
+  }
 }
 
-function rowToAlert(row: {
-  id: string
-  whatsapp_account_id: string
-  message_id_hash: string
-  sender_id_hash: string
-  sender_display_name: string
-  excerpt: string
-  risk: string
-  category: string
-  trigger: string
-  plain_reason: string
-  recommended_action: string
-  evidence_json: string
-  confidence: number
-  message_timestamp: number
-  dismissed_at: string | null
-  false_positive: number | null
-  created_at: string
-}) {
+function accountToSummary(account: WhatsappAccountRow) {
   return {
+    id: account.id,
+    label: account.label,
+    maskedNumber: account.masked_phone_number,
+    status: account.status,
+    monitoringEnabled: account.monitoring_enabled === 1,
+    createdAt: account.created_at
+  }
+}
+
+function publicState(account: WhatsappAccountRow) {
+  return {
+    accountId: account.id,
+    status: account.status,
+    maskedNumber: account.masked_phone_number,
+    detail: null,
+    updatedAt: account.updated_at
+  }
+}
+
+function rowToAlert(row: AlertRow): Alert {
+  return AlertSchema.parse({
     id: row.id,
     whatsappAccountId: row.whatsapp_account_id,
     messageIdHash: row.message_id_hash,
@@ -586,5 +704,77 @@ function rowToAlert(row: {
     dismissedAt: row.dismissed_at,
     falsePositive: row.false_positive === null ? null : row.false_positive === 1,
     createdAt: row.created_at
+  })
+}
+
+function ownedAccount(
+  db: DatabaseService,
+  ownerId: string,
+  accountId: string
+): WhatsappAccountRow | null {
+  const account = db.getAccount(accountId)
+  return account?.owner_session_id === ownerId ? account : null
+}
+
+function requireConsent(
+  ownerId: string,
+  db: DatabaseService,
+  reply: Parameters<typeof sendError>[0]
+): boolean {
+  if (db.getOwnerSession(ownerId)?.consent_at) return true
+  sendError(reply, 403, {
+    error: 'consent_required',
+    message: 'Please agree to cloud data processing before analysis or WhatsApp linking.'
+  })
+  return false
+}
+
+function unauthorizedError() {
+  return { error: 'unauthorized', message: 'A valid owner session is required.' }
+}
+
+function notFoundError() {
+  return { error: 'not_found', message: 'The requested item was not found.' }
+}
+
+function isDataVolumeWritable(dataDir: string): boolean {
+  try {
+    accessSync(dataDir, constants.R_OK | constants.W_OK)
+    return true
+  } catch {
+    return false
   }
+}
+
+function aggregateWhatsAppStatus(statuses: string[]): WhatsAppConnectionStatus {
+  const valid = statuses.filter((status): status is WhatsAppConnectionStatus =>
+    [
+      'idle',
+      'initializing',
+      'qr',
+      'connecting',
+      'ready',
+      'reconnecting',
+      'disconnected',
+      'auth_failure',
+      'paused'
+    ].includes(status)
+  )
+  const priority: WhatsAppConnectionStatus[] = [
+    'auth_failure',
+    'reconnecting',
+    'connecting',
+    'qr',
+    'ready',
+    'paused',
+    'disconnected',
+    'initializing',
+    'idle'
+  ]
+  return priority.find((status) => valid.includes(status)) ?? 'idle'
+}
+
+function safeUserLabel(raw: string, fallback: string): string {
+  const safe = safeSenderDisplayName(raw)
+  return safe === 'Unknown contact' ? fallback : redactBody(safe, 60)
 }

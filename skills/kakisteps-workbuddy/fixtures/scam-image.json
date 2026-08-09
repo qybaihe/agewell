@@ -1,0 +1,13 @@
+{
+  "input": {
+    "type": "image",
+    "language": "en",
+    "path": "scam-otp.svg",
+    "caption": "Please inspect the attached screenshot."
+  },
+  "expected": {
+    "contract": "ScamVerdict",
+    "risk": "high",
+    "category": "otp_account_takeover"
+  }
+}

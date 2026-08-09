@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="home.html">Home</a>
+      <a href="analyze-choose.html">Check something</a>
+      <a href="guard-overview.html">WhatsApp Guard</a>
+      <a href="settings.html" aria-current="page">Settings</a>
+    </nav>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="settings-head">
+    <div class="container container--reading">
+      <p class="eyebrow">Settings</p>
+      <h1>Your choices, in one place</h1>
+      <p class="muted">Everything here belongs to this anonymous session on this device. Clearing data removes all of it.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="settings-language">
+    <div class="container container--reading">
+      <h2>Language</h2>
+      <p class="muted">Applies to the interface and to future AI explanations. Saved automatically.</p>
+      <div class="radio-cards mt-3" role="radiogroup" aria-label="Language" data-od-id="language-group">
+        <label class="radio-card">
+          <input type="radio" name="lang" value="en" checked>
+          <span class="dot-out" aria-hidden="true"></span>
+          <span><span class="radio-card__label">English</span></span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="lang" value="zh">
+          <span class="dot-out" aria-hidden="true"></span>
+          <span><span class="radio-card__label">简体中文</span><span class="radio-card__sub">界面与 AI 解释都会使用简体中文</span></span>
+        </label>
+      </div>
+      <p class="muted mt-2" data-lang-note hidden>Language preference saved.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="settings-voice">
+    <div class="container container--reading">
+      <h2>Read-aloud voice</h2>
+      <p class="muted">When on, every result and alert explanation is read aloud automatically. You can still play or pause manually on each page even when this is off.</p>
+      <div class="card mt-3">
+        <label class="switch" data-od-id="voice-switch">
+          <input type="checkbox" checked>
+          <span class="track" aria-hidden="true"></span>
+          <span class="switch__label">Automatically read explanations aloud</span>
+        </label>
+        <div class="btn-row mt-3">
+          <button class="btn btn--ghost btn--sm" type="button" data-od-id="voice-test">Test the voice (English)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="settings-whatsapp">
+    <div class="container container--reading">
+      <h2>WhatsApp connection</h2>
+      <div class="card mt-3" data-od-id="settings-wa-card">
+        <div class="alert-row__top">
+          <div>
+            <p style="font-weight:700; margin:0">My WhatsApp</p>
+            <p class="muted" style="margin:0">+65 •••• ••4821</p>
+          </div>
+          <span class="status status--live" style="margin-left:auto"><span class="dot"></span>Monitoring</span>
+        </div>
+        <div class="btn-row mt-3">
+          <a class="btn btn--secondary btn--sm" href="guard-dashboard.html" data-od-id="wa-dashboard">Open dashboard</a>
+          <a class="btn btn--ghost btn--sm" href="guard-dashboard-paused.html" data-od-id="wa-pause">Pause monitoring</a>
+          <a class="btn btn--ghost btn--sm" href="guard-dashboard-reconnecting.html" data-od-id="wa-reconnect">Reconnect</a>
+          <a class="btn btn--ghost btn--sm" href="settings-disconnect.html" data-od-id="wa-disconnect">Disconnect…</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="settings-data">
+    <div class="container container--reading">
+      <h2>Listening &amp; data</h2>
+      <div class="card mt-3" data-od-id="settings-data-card">
+        <ul class="infolist">
+          <li><span class="k">Cloud analysis</span><span class="v">Allowed</span></li>
+          <li><span class="k">Consent given</span><span class="v">Today, 9:08 am</span></li>
+          <li><span class="k">Full chat history stored</span><span class="v">Never</span></li>
+          <li><span class="k">Alert excerpts stored</span><span class="v">6</span></li>
+        </ul>
+        <div class="btn-row mt-3">
+          <a class="btn btn--ghost btn--sm" href="guard-how.html" data-od-id="data-review">Read the data-handling explanation</a>
+          <a class="btn btn--ghost btn--sm" href="guard-consent.html" data-od-id="data-reconsent">Review my consents</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="settings-danger">
+    <div class="container container--reading">
+      <h2>Careful actions</h2>
+      <p class="muted">Each of these asks for clear confirmation before anything happens.</p>
+      <div class="stack mt-3">
+        <a class="choice" href="settings-clear-alerts.html" data-od-id="danger-clear">
+          <span class="choice__body">
+            <span class="choice__title">Clear all alerts</span>
+            <span class="choice__desc">Deletes saved alert excerpts. WhatsApp stays connected; Trusted Contacts are kept.</span>
+          </span>
+          <span class="choice__go" aria-hidden="true">→</span>
+        </a>
+        <a class="choice" href="settings-disconnect.html" data-od-id="danger-disconnect">
+          <span class="choice__body">
+            <span class="choice__title">Disconnect WhatsApp</span>
+            <span class="choice__desc">Removes the Linked Device and this product’s authorisation. A new QR scan is needed to use Guard again.</span>
+          </span>
+          <span class="choice__go" aria-hidden="true">→</span>
+        </a>
+        <a class="choice" href="settings-erase.html" data-od-id="danger-erase">
+          <span class="choice__body">
+            <span class="choice__title">Erase all data</span>
+            <span class="choice__desc">Deletes WhatsApp authorisation, alerts, settings, Trusted Contacts and this anonymous session.</span>
+          </span>
+          <span class="choice__go" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">No account, no email, no password — everything lives in this anonymous device session.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

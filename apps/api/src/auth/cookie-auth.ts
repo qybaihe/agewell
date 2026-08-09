@@ -4,7 +4,6 @@ import type { DatabaseService } from '../db/database.js'
 import { OwnerSessionService } from './owner-session-service.js'
 
 export const SESSION_COOKIE = 'kakisteps_session'
-const SESSION_COOKIE_MAX_AGE = 72 * 3600
 
 /**
  * Cookie-based owner resolution for REST + WebSocket.
@@ -88,7 +87,7 @@ export class CookieAuth {
       httpOnly: true,
       secure: this.cookieSecure,
       sameSite: 'strict',
-      maxAge: SESSION_COOKIE_MAX_AGE
+      maxAge: this.sessions.ttlHours * 3600
     })
   }
 

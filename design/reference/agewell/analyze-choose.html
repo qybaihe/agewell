@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a message or photo — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="home.html">Home</a>
+      <a href="analyze-choose.html" aria-current="page">Check something</a>
+      <a href="guard-overview.html">WhatsApp Guard</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="choose-intro">
+    <div class="container container--reading">
+      <a class="backlink" href="home.html" data-od-id="back-home">← Back to Home</a>
+      <p class="eyebrow mt-2">Step 1 of 4 · Manual analysis</p>
+      <h1>What would you like to check?</h1>
+      <p class="muted">Pick one way to share the content. Nothing is analysed until you confirm it.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="choose-options">
+    <div class="container container--reading stack-lg">
+      <a class="choice" href="analyze-camera.html" data-od-id="choose-camera">
+        <span class="choice__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+        <span class="choice__body">
+          <span class="choice__title">Take a photo</span>
+          <span class="choice__desc">Letters, medicine labels, printed notices — anything you can point a camera at.</span>
+        </span>
+        <span class="choice__go" aria-hidden="true">→</span>
+      </a>
+
+      <a class="choice" href="analyze-upload.html" data-od-id="choose-upload">
+        <span class="choice__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v4h16v-4"/></svg></span>
+        <span class="choice__body">
+          <span class="choice__title">Upload an image</span>
+          <span class="choice__desc">A screenshot of an SMS, WhatsApp message, email or web page.</span>
+        </span>
+        <span class="choice__go" aria-hidden="true">→</span>
+      </a>
+
+      <a class="choice" href="analyze-text.html" data-od-id="choose-text">
+        <span class="choice__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M5 10h14M5 15h9"/></svg></span>
+        <span class="choice__body">
+          <span class="choice__title">Type or paste text</span>
+          <span class="choice__desc">Copy the message, notification or letter text and paste it here.</span>
+        </span>
+        <span class="choice__go" aria-hidden="true">→</span>
+      </a>
+
+      <a class="choice" href="analyze-demo.html" data-od-id="choose-demo">
+        <span class="choice__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12l2 2 4-5"/></svg></span>
+        <span class="choice__body">
+          <span class="choice__title">Use a demo sample</span>
+          <span class="choice__desc">No real content needed — five built-in examples show every kind of result.</span>
+        </span>
+        <span class="choice__go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Your content is only sent for analysis after you confirm it on the next screens. You can cancel at any step.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

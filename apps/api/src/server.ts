@@ -1,11 +1,11 @@
 import Fastify from 'fastify'
+import type { FastifyBaseLogger } from 'fastify'
 import cors from '@fastify/cors'
 import cookie from '@fastify/cookie'
 import websocket from '@fastify/websocket'
 import fastifyStatic from '@fastify/static'
 import rateLimit from '@fastify/rate-limit'
 import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { loadConfig } from './config.js'
 import { DatabaseService } from './db/database.js'
 import { buildApp } from './app.js'
@@ -26,7 +26,7 @@ async function main(): Promise<void> {
   const db = new DatabaseService(config)
 
   const app = Fastify({
-    logger,
+    loggerInstance: logger as FastifyBaseLogger,
     trustProxy: true,
     bodyLimit: 14 * 1024 * 1024
   })
@@ -44,7 +44,7 @@ async function main(): Promise<void> {
   }
 
   await app.register(rateLimit, {
-    max: 60,
+    max: config.rateLimitMax,
     timeWindow: '1 minute'
   })
 
@@ -54,12 +54,21 @@ async function main(): Promise<void> {
       root: config.publicDir,
       prefix: '/'
     })
-    app.setNotFoundHandler((request, reply) => {
+    app.setNotFoundHandler(async (request, reply) => {
       if (request.raw.url?.startsWith('/api/') || request.raw.url === '/health') {
-        reply.code(404).send({ error: 'not_found' })
-        return
+        return reply.code(404).send({
+          error: 'not_found',
+          message: 'The requested endpoint was not found.'
+        })
       }
-      void reply.sendFile('index.html')
+      const acceptsHtml = request.headers.accept?.includes('text/html') ?? false
+      if (!['GET', 'HEAD'].includes(request.method) || !acceptsHtml) {
+        return reply.code(404).send({
+          error: 'not_found',
+          message: 'The requested resource was not found.'
+        })
+      }
+      return reply.sendFile('index.html')
     })
   } else if (isProd) {
     logger.warn({ publicDir: config.publicDir }, 'public dir missing in production')
@@ -70,10 +79,21 @@ async function main(): Promise<void> {
 
   // Restore linked sessions with consent + existing auth state.
   await services.sessionManager.restoreAll().catch((err) => {
-    logger.error({ err: err instanceof Error ? err.message : '?' }, 'restore failed')
+    logger.error(
+      { errorCode: err instanceof Error ? err.name : 'unknown' },
+      'restore failed'
+    )
   })
 
+  const expirationTimer = setInterval(() => {
+    void services.sessionManager.expireOwners().catch(() => {
+      logger.error('expired-session cleanup failed')
+    })
+  }, 15 * 60_000)
+  expirationTimer.unref()
+
   const shutdown = async (signal: string): Promise<void> => {
+    clearInterval(expirationTimer)
     logger.info({ signal }, 'shutting down (graceful, sockets end without unlinking)')
     await services.sessionManager.shutdownAll().catch(() => undefined)
     await app.close()

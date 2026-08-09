@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="qr-success">
+    <div class="container container--reading center">
+      <p class="eyebrow">Setup complete</p>
+      <div class="mb-3" data-od-id="success-mark">
+        <svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="4" style="margin:0 auto"><circle cx="36" cy="36" r="32"/><path d="M22 37l10 10 18-22"/></svg>
+      </div>
+      <h1>WhatsApp Guard is on.</h1>
+      <p class="muted">New incoming messages on this account are now checked in the background. Medium and high risks will appear as alerts here — nothing is ever sent or replied to.</p>
+
+      <div class="card mt-4" style="text-align:left" data-od-id="success-account">
+        <ul class="infolist">
+          <li><span class="k">Connection name</span><span class="v">My WhatsApp</span></li>
+          <li><span class="k">Account number</span><span class="v">+65 •••• ••4821</span></li>
+          <li><span class="k">Status</span><span class="v">Monitoring</span></li>
+          <li><span class="k">Protection started</span><span class="v">Just now</span></li>
+        </ul>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center">
+        <a class="btn btn--accent btn--block" href="guard-dashboard.html" data-od-id="success-dashboard">Open the Guard dashboard</a>
+        <a class="btn btn--secondary" href="contacts.html" data-od-id="success-contacts">Add Trusted Contacts</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Your number is always shown partially hidden. Pause or disconnect any time from the dashboard or Settings.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

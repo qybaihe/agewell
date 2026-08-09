@@ -13,7 +13,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "build": "tsup src/server.ts --format esm --target node22 --out-dir dist --clean --sourcemap false",
+    "build": "tsup",
     "test": "vitest run"
   },
   "dependencies": {

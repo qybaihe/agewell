@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo samples — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="demo-intro">
+    <div class="container container--reading">
+      <a class="backlink" href="analyze-choose.html" data-od-id="back-choose">← Change input method</a>
+      <p class="eyebrow mt-2">Demo mode · clearly marked sample content</p>
+      <h1>Pick a sample to try the full flow</h1>
+      <p class="muted">Each sample runs the same screens as a real analysis — confirm, analysing, result. Samples are stored on this device and never come from your messages.</p>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="demo-list">
+    <div class="container container--reading stack-lg">
+
+      <a class="choice" href="analyze-confirm.html" data-od-id="demo-clinic">
+        <span class="choice__body">
+          <span class="choice__title">Clinic appointment SMS</span>
+          <span class="choice__desc">“Your appointment at Hougang Family Clinic is on Tue 12 Aug, 10:40am…” — leads to a <strong>low-risk</strong> result with a calendar reminder.</span>
+        </span>
+        <span class="chip chip--muted">Low risk</span>
+      </a>
+
+      <a class="choice" href="result-medium.html" data-od-id="demo-parcel">
+        <span class="choice__body">
+          <span class="choice__title">Parcel delivery text</span>
+          <span class="choice__desc">“Your parcel is held. Pay $1.20 redelivery fee within 24 hours…” — leads to a <strong>medium-risk</strong> result: pause and verify.</span>
+        </span>
+        <span class="chip chip--accent">Medium risk</span>
+      </a>
+
+      <a class="choice" href="result-high.html" data-od-id="demo-bank">
+        <span class="choice__body">
+          <span class="choice__title">“Bank account locked” SMS</span>
+          <span class="choice__desc">“URGENT: Your account is suspended. Verify now with OTP…” — leads to a <strong>high-risk</strong> result: stop, don’t share anything.</span>
+        </span>
+        <span class="chip chip--solid">High risk</span>
+      </a>
+
+      <a class="choice" href="result-uncertain.html" data-od-id="demo-blurry">
+        <span class="choice__body">
+          <span class="choice__title">Blurry medicine label photo</span>
+          <span class="choice__desc">The text can’t be read reliably — leads to a <strong>“can’t confirm”</strong> result with guidance for a clearer photo.</span>
+        </span>
+        <span class="chip">Can’t confirm</span>
+      </a>
+
+      <a class="choice" href="result-failed.html" data-od-id="demo-fail">
+        <span class="choice__body">
+          <span class="choice__title">Analysis interrupted</span>
+          <span class="choice__desc">Shows what happens when the connection drops mid-analysis — <strong>no verdict</strong>, just a safe retry.</span>
+        </span>
+        <span class="chip chip--muted">Not analysed</span>
+      </a>
+
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Demo samples are pre-set teaching examples. They never reflect your real messages.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

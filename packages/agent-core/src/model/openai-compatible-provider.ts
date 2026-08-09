@@ -7,7 +7,7 @@ import type {
 import { ActionAnalysisResultSchema, ScamVerdictSchema } from '@kakisteps/domain'
 import { z } from 'zod'
 import type { ModelHealth, ModelProvider } from './model-provider.js'
-import { extractFirstJsonObject } from '../output/output-repair.js'
+import { parseWithRepair } from '../output/output-repair.js'
 import { buildActionSystemPrompt, buildActionUserTurn } from '../prompts/action-prompt.js'
 import {
   buildVerdictSystemPrompt,
@@ -26,8 +26,89 @@ export interface OpenAiCompatibleConfig {
 }
 
 interface ChatMessage {
-  role: 'system' | 'user'
+  role: 'system' | 'user' | 'assistant'
   content: string | Array<{ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }>
+}
+
+type JsonSchema = Record<string, unknown>
+
+const VERDICT_JSON_SCHEMA: JsonSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: [
+    'risk',
+    'category',
+    'trigger',
+    'plainReason',
+    'recommendedAction',
+    'evidence',
+    'confidence'
+  ],
+  properties: {
+    risk: { type: 'string', enum: ['low', 'medium', 'high'] },
+    category: {
+      type: 'string',
+      enum: [
+        'none',
+        'urgency_money',
+        'gift_card_crypto_wire',
+        'fake_friend_new_number',
+        'fake_government_or_bank',
+        'otp_account_takeover',
+        'phishing_link',
+        'parcel_delivery',
+        'investment',
+        'romance',
+        'other'
+      ]
+    },
+    trigger: { type: 'string', maxLength: 240 },
+    plainReason: { type: 'string', minLength: 1, maxLength: 600 },
+    recommendedAction: { type: 'string', minLength: 1, maxLength: 400 },
+    evidence: { type: 'array', maxItems: 4, items: { type: 'string', maxLength: 240 } },
+    confidence: { type: 'number', minimum: 0, maximum: 1 }
+  }
+}
+
+const ACTION_JSON_SCHEMA: JsonSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: [
+    'kind',
+    'risk',
+    'title',
+    'simpleSummary',
+    'nextStep',
+    'deadline',
+    'location',
+    'evidence',
+    'actions',
+    'officialUrl',
+    'confidence'
+  ],
+  properties: {
+    kind: {
+      type: 'string',
+      enum: ['appointment', 'notice', 'suspicious_message', 'medication_label', 'unknown']
+    },
+    risk: { type: 'string', enum: ['low', 'medium', 'high'] },
+    title: { type: 'string', minLength: 1, maxLength: 160 },
+    simpleSummary: { type: 'string', minLength: 1, maxLength: 800 },
+    nextStep: { type: 'string', minLength: 1, maxLength: 400 },
+    deadline: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+    location: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+    evidence: { type: 'array', maxItems: 6, items: { type: 'string', maxLength: 240 } },
+    actions: {
+      type: 'array',
+      maxItems: 3,
+      items: {
+        type: 'string',
+        enum: ['create_reminder', 'share_family', 'call_1799', 'open_official_link']
+      }
+    },
+    officialUrl: { anyOf: [{ type: 'string', format: 'uri' }, { type: 'null' }] },
+    confidence: { type: 'number', minimum: 0, maximum: 1 }
+  }
 }
 
 /**
@@ -53,9 +134,7 @@ export class OpenAiCompatibleProvider implements ModelProvider {
         content: this.toContent(buildVerdictUserTurn(input), input.imageDataUrl)
       }
     ]
-    const raw = await this.chatComplete(model, messages)
-    const parsed = this.parseAndValidate(raw, ScamVerdictSchema)
-    return parsed
+    return await this.completeValidated(model, messages, ScamVerdictSchema, VERDICT_JSON_SCHEMA)
   }
 
   async analyseArtifact(input: ArtifactAnalysisInput): Promise<ActionAnalysisResult> {
@@ -68,19 +147,17 @@ export class OpenAiCompatibleProvider implements ModelProvider {
         content: this.toContent(buildActionUserTurn(input.text, input.language), input.imageDataUrl)
       }
     ]
-    const raw = await this.chatComplete(model, messages)
-    return this.parseAndValidate(raw, ActionAnalysisResultSchema)
+    return await this.completeValidated(model, messages, ActionAnalysisResultSchema, ACTION_JSON_SCHEMA)
   }
 
   async healthCheck(): Promise<ModelHealth> {
+    const ctl = new AbortController()
+    const t = setTimeout(() => ctl.abort(), 5000)
     try {
-      const ctl = new AbortController()
-      const t = setTimeout(() => ctl.abort(), 5000)
       const res = await (this.cfg.fetchImpl ?? fetch)(`${this.cfg.baseUrl.replace(/\/$/, '')}/models`, {
         headers: { authorization: `Bearer ${this.cfg.apiKey}` },
         signal: ctl.signal
       })
-      clearTimeout(t)
       if (!res.ok) {
         return { mode: 'live', ok: false, provider: this.providerName, detail: `models ${res.status}` }
       }
@@ -90,8 +167,10 @@ export class OpenAiCompatibleProvider implements ModelProvider {
         mode: 'live',
         ok: false,
         provider: this.providerName,
-        detail: err instanceof Error ? err.message : 'unknown error'
+        detail: err instanceof Error && err.name === 'AbortError' ? 'timeout' : 'provider unavailable'
       }
+    } finally {
+      clearTimeout(t)
     }
   }
 
@@ -106,7 +185,11 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     ]
   }
 
-  private async chatComplete(model: string, messages: ChatMessage[]): Promise<string> {
+  private async chatComplete(
+    model: string,
+    messages: ChatMessage[],
+    jsonSchema: JsonSchema
+  ): Promise<string> {
     const body: Record<string, unknown> = {
       model,
       messages,
@@ -119,7 +202,7 @@ export class OpenAiCompatibleProvider implements ModelProvider {
         json_schema: {
           name: 'kakisteps_result',
           strict: true,
-          schema: { type: 'object', additionalProperties: false, properties: {}, required: [] }
+          schema: jsonSchema
         }
       }
     }
@@ -154,16 +237,37 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     }
   }
 
-  private parseAndValidate<T>(
-    raw: string,
-    schema: z.ZodType<T, z.ZodTypeDef, unknown>
-  ): T {
-    const obj = extractFirstJsonObject(raw)
+  private async completeValidated<T>(
+    model: string,
+    messages: ChatMessage[],
+    schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+    jsonSchema: JsonSchema
+  ): Promise<T> {
+    const raw = await this.chatComplete(model, messages, jsonSchema)
+    const validate = (value: unknown): T => schema.parse(value)
     try {
-      return schema.parse(obj)
-    } catch (err) {
-      const msg = err instanceof z.ZodError ? err.message : String(err)
-      throw new Error(`model output failed schema: ${msg}`)
+      return await parseWithRepair(raw, validate, async (validationError) => {
+        const repairMessages: ChatMessage[] = [
+          ...messages,
+          { role: 'assistant', content: raw.slice(0, 8_000) },
+          {
+            role: 'user',
+            content:
+              'Your previous response was invalid. Return only one corrected JSON object matching the requested keys. ' +
+              `Validation issue: ${validationError.slice(0, 800)}`
+          }
+        ]
+        return await this.chatComplete(model, repairMessages, jsonSchema)
+      })
+    } catch (error) {
+      if (error instanceof Error) {
+        if (error.name === 'AbortError' || /provider http|empty model response/i.test(error.message)) {
+          throw error
+        }
+      }
+      // A stable generic message lets callers classify parse failures without
+      // exposing model text, prompts, images, or credentials to logs.
+      throw new Error('model output parse failure')
     }
   }
 }

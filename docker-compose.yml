@@ -1,0 +1,38 @@
+services:
+  kakisteps:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: demo
+      PORT: "3000"
+      HOST: 0.0.0.0
+      PUBLIC_ORIGIN: http://localhost:3000
+      PUBLIC_DIR: /app/web-dist
+      DATA_DIR: /data
+      MODEL_MODE: mock
+      WHATSAPP_MODE: fake
+      ENABLE_DEMO_CONTROLS: "true"
+      COOKIE_SECURE: "false"
+      COOKIE_SECRET: local-compose-cookie-secret-change-before-public-deploy
+      SESSION_TOKEN_PEPPER: local-compose-session-pepper-change-before-public-deploy
+    volumes:
+      - kakisteps-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  kakisteps-data:

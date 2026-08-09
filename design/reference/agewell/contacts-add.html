@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a Trusted Contact — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="add-main">
+    <div class="container container--reading">
+      <a class="backlink" href="contacts.html" data-od-id="back-contacts">← Trusted Contacts</a>
+      <p class="eyebrow mt-2">Trusted Contacts · Add</p>
+      <h1>Add a Trusted Contact</h1>
+      <p class="muted">Their future WhatsApp messages will skip cloud analysis. The number is normalised automatically and stored partially hidden.</p>
+
+      <form class="mt-4" action="contacts.html" method="get" data-od-id="add-form">
+        <div class="field">
+          <label for="c-label">Label</label>
+          <input class="input" id="c-label" type="text" placeholder="e.g. Mei (daughter)" maxlength="40" autocomplete="off">
+          <p class="hint">A name you recognise. Required.</p>
+        </div>
+        <div class="field" data-od-id="add-phone-field">
+          <label for="c-phone">Phone number with country code</label>
+          <input class="input" id="c-phone" type="tel" placeholder="+65 9123 4567" data-phone-input autocomplete="off">
+          <p class="hint" data-phone-preview aria-live="polite"></p>
+          <p class="error" data-phone-error hidden>Please include the country code and use digits only — for example +6591234567.</p>
+        </div>
+        <div class="btn-row mt-4">
+          <button class="btn btn--accent btn--block" type="submit" data-od-id="add-save">Save contact</button>
+          <a class="btn btn--quiet" href="contacts.html" data-od-id="add-cancel">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="add-validation">
+    <div class="container container--reading">
+      <h3>Every way this form can push back</h3>
+      <p class="muted">Each problem is stated in plain words, next to the field that needs fixing.</p>
+      <div class="stack mt-2">
+        <div class="notice" data-od-id="val-cc"><p class="notice__title">Missing country code</p><p>“9123 4567” → Add the country code, e.g. <strong>+65</strong> for Singapore.</p></div>
+        <div class="notice" data-od-id="val-length"><p class="notice__title">Too short or too long</p><p>Phone numbers have 8 to 15 digits after the country code.</p></div>
+        <div class="notice" data-od-id="val-chars"><p class="notice__title">Unrecognised characters</p><p>Letters and symbols can’t be dialled. Only digits, spaces and a leading “+”.</p></div>
+        <div class="notice" data-od-id="val-dupe"><p class="notice__title">Already in your list</p><p>This number matches “Mei (daughter)”. Trusted Contacts only need to be added once.</p></div>
+        <div class="notice" data-od-id="val-save"><p class="notice__title">Couldn’t save</p><p>The network dropped while saving. Nothing was stored — try again.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">After saving, new messages from this number skip cloud analysis from that moment on.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -8,6 +8,31 @@ import { AlertSchema } from './alert.js'
 // REST request/response contracts (all under /api/v1)
 // ---------------------------------------------------------------------------
 
+/** Consistent error body used by every REST 4xx/5xx response. */
+export const ApiErrorSchema = z.object({
+  error: z.string().min(1).max(80),
+  message: z.string().min(1).max(300),
+  issues: z
+    .array(
+      z.object({
+        path: z.string().max(160),
+        message: z.string().max(240)
+      })
+    )
+    .max(20)
+    .optional()
+})
+export type ApiError = z.infer<typeof ApiErrorSchema>
+
+export const OkResponseSchema = z.object({ ok: z.literal(true) })
+export type OkResponse = z.infer<typeof OkResponseSchema>
+
+export const IdParamsSchema = z.object({ id: z.string().uuid() })
+export const AccountContactParamsSchema = z.object({
+  id: z.string().uuid(),
+  contactId: z.string().uuid()
+})
+
 /** Create/restore the anonymous owner session. */
 export const SessionCreateResponseSchema = z.object({
   sessionId: z.string().uuid(),
@@ -78,6 +103,7 @@ export const DemoFixtureSchema = z.object({
   imageDataUrl: z.string().nullable().default(null)
 })
 export type DemoFixture = z.infer<typeof DemoFixtureSchema>
+export const DemoFixtureListSchema = z.array(DemoFixtureSchema)
 
 /** WhatsApp account operations. */
 export const CreateAccountRequestSchema = z.object({
@@ -94,10 +120,21 @@ export const AccountSummarySchema = z.object({
   createdAt: z.string().datetime()
 })
 export type AccountSummary = z.infer<typeof AccountSummarySchema>
+export const AccountSummaryListSchema = z.array(AccountSummarySchema)
 
 /** Trusted contacts. */
 export const AddTrustedContactRequestSchema = z.object({
-  number: z.string().min(3).max(40),
+  number: z
+    .string()
+    .min(8)
+    .max(40)
+    .regex(/^\+?[0-9 ()-]+$/, 'Use an international phone number with country code')
+    .refine((value) => {
+      const trimmed = value.trim()
+      const digits = trimmed.replace(/\D/g, '')
+      if (digits.length < 8 || digits.length > 15 || digits.startsWith('0')) return false
+      return trimmed.startsWith('+') || (digits.startsWith('65') && digits.length === 10)
+    }, 'Use an international phone number with country code'),
   label: z.string().min(1).max(60)
 })
 export type AddTrustedContactRequest = z.infer<typeof AddTrustedContactRequestSchema>
@@ -105,11 +142,12 @@ export type AddTrustedContactRequest = z.infer<typeof AddTrustedContactRequestSc
 export const TrustedContactSchema = z.object({
   id: z.string().uuid(),
   whatsappAccountId: z.string().uuid(),
-  normalisedDigits: z.string().max(20),
+  maskedNumber: z.string().max(24),
   label: z.string().max(60),
   createdAt: z.string().datetime()
 })
 export type TrustedContact = z.infer<typeof TrustedContactSchema>
+export const TrustedContactListSchema = z.array(TrustedContactSchema)
 
 /** Alert operations. */
 export const DismissAlertRequestSchema = z.object({
@@ -122,6 +160,23 @@ export const AlertPageSchema = z.object({
   nextCursor: z.string().nullable().default(null)
 })
 export type AlertPage = z.infer<typeof AlertPageSchema>
+
+export const AlertListQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  before: z.string().datetime().optional(),
+  risk: z.enum(['medium', 'high']).optional(),
+  status: z.enum(['all', 'open', 'dismissed']).default('all')
+})
+export type AlertListQuery = z.infer<typeof AlertListQuerySchema>
+
+/** Fake-mode controls used by the local demo and automated E2E suite only. */
+export const DevInjectMessageRequestSchema = z.object({
+  fixture: z.enum(['safe', 'scam_text', 'scam_image']).optional(),
+  body: z.string().max(4000).optional(),
+  senderName: z.string().min(1).max(200).optional(),
+  type: z.enum(['chat', 'image']).default('chat')
+})
+export type DevInjectMessageRequest = z.infer<typeof DevInjectMessageRequestSchema>
 
 /** Model health surfaced on /health. */
 export const ModelHealthSchema = z.object({
@@ -138,6 +193,7 @@ export const HealthResponseSchema = z.object({
   database: z.boolean(),
   dataVolume: z.boolean(),
   model: ModelHealthSchema,
-  whatsapp: WhatsAppStateSchema.shape.status
+  whatsapp: WhatsAppStateSchema.shape.status,
+  demoControls: z.boolean()
 })
 export type HealthResponse = z.infer<typeof HealthResponseSchema>

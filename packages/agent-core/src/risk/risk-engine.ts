@@ -40,6 +40,7 @@ export class RiskEngine {
   }
 
   markSeen(messageId: string): void {
+    this.trimSeen()
     this.seen.add(messageId)
   }
 
@@ -53,6 +54,7 @@ export class RiskEngine {
    */
   shouldSurface(messageId: string, risk: RiskLevel, category: ScamCategory): boolean {
     if (this.seen.has(messageId)) return false
+    this.trimSeen()
     this.seen.add(messageId)
     if (category === 'none') return false
     return meetsThreshold(risk, this.effectiveThreshold(category))
@@ -75,5 +77,11 @@ export class RiskEngine {
 
   getFalsePositiveCount(category: ScamCategory): number {
     return this.falsePositives.get(category) ?? 0
+  }
+
+  private trimSeen(): void {
+    if (this.seen.size < 5_000) return
+    const oldest = this.seen.values().next().value as string | undefined
+    if (oldest) this.seen.delete(oldest)
   }
 }

@@ -25,12 +25,37 @@ export function redactNumber(raw: string | null | undefined): string {
   return `+${headMasked}${tail}`
 }
 
-/** Truncate a message body for logs (never the full text). */
+/**
+ * Produce a short privacy-preserving excerpt. Besides truncation this removes
+ * identifiers that commonly occur in incoming messages, so an alert cannot
+ * accidentally persist a full phone/JID, e-mail address, URL path, or token.
+ */
 export function redactBody(raw: string | null | undefined, max = 60): string {
   if (!raw) return ''
-  const t = raw.replace(/\s+/g, ' ').trim()
+  const t = raw
+    .replace(/\b(?:https?:\/\/|www\.)[^\s<>{}]+/gi, (value) => {
+      try {
+        const url = new URL(value.startsWith('www.') ? `https://${value}` : value)
+        return `[link:${url.hostname.toLowerCase()}]`
+      } catch {
+        return '[link]'
+      }
+    })
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
+    .replace(/\b[0-9A-Za-z_-]{28,}\b/g, '[token]')
+    .replace(/(?:\+?\d[\d ()-]{5,}\d)(?!\w)/g, (value) => redactNumber(value))
+    .replace(/\s+/g, ' ')
+    .trim()
   if (t.length <= max) return t
-  return `${t.slice(0, max)}…`
+  return max <= 1 ? '…'.slice(0, max) : `${t.slice(0, max - 1)}…`
+}
+
+/** Keep a human name, but never persist a full JID or phone-number-like name. */
+export function safeSenderDisplayName(raw: string | null | undefined): string {
+  const value = (raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)
+  if (!value) return 'Unknown contact'
+  if (value.includes('@') || /\d{7,}/.test(value)) return 'Unknown contact'
+  return value
 }
 
 /** Mark a value as a redacted string for Pino. */

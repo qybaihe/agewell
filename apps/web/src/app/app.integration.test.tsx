@@ -1,0 +1,182 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import App from './app'
+import { AppProviders } from './providers'
+
+const SESSION_ID = '11111111-1111-4111-8111-111111111111'
+
+class QuietWebSocket extends EventTarget {
+  static readonly CONNECTING = 0
+  static readonly OPEN = 1
+  static readonly CLOSING = 2
+  static readonly CLOSED = 3
+  readyState = QuietWebSocket.OPEN
+  close(): void {
+    this.readyState = QuietWebSocket.CLOSED
+  }
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' }
+  })
+}
+
+function renderPath(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppProviders>
+        <App />
+      </AppProviders>
+    </MemoryRouter>
+  )
+}
+
+describe('application routes and live product copy', () => {
+  let language: 'en' | 'zh-CN'
+  let consentGiven: boolean
+  let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>
+
+  beforeEach(() => {
+    language = 'en'
+    consentGiven = false
+    vi.stubGlobal('WebSocket', QuietWebSocket)
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:test-preview')
+    })
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
+    fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      const path = String(input)
+      const method = init?.method ?? 'GET'
+      if (path === '/api/v1/session' && method === 'POST') {
+        return json({ sessionId: SESSION_ID, createdAt: '2026-08-09T00:00:00.000Z' })
+      }
+      if (path === '/api/v1/session' && method === 'GET') {
+        return json({
+          sessionId: SESSION_ID,
+          consentGiven,
+          consentVersion: consentGiven ? 1 : null,
+          consentAt: consentGiven ? '2026-08-09T00:00:00.000Z' : null,
+          language,
+          speechEnabled: false,
+          whatsappAccount: null
+        })
+      }
+      if (path === '/api/v1/session/settings' && method === 'PUT') {
+        const body = JSON.parse(String(init?.body)) as { language?: 'en' | 'zh-CN' }
+        language = body.language ?? language
+        return json({ ok: true })
+      }
+      if (path === '/api/v1/session/consent' && method === 'POST') {
+        consentGiven = true
+        return json({ ok: true })
+      }
+      if (path.startsWith('/api/v1/alerts')) return json({ alerts: [], nextCursor: null })
+      if (path === '/api/v1/whatsapp/accounts') return json([])
+      if (path === '/health') {
+        return json({
+          ok: true,
+          uptime: 1,
+          database: true,
+          dataVolume: true,
+          model: { mode: 'mock', ok: true, provider: 'mock', detail: null },
+          whatsapp: 'idle',
+          demoControls: true
+        })
+      }
+      if (path === '/api/v1/analyse/text') {
+        return json({
+          status: 'ok',
+          result: {
+            kind: 'suspicious_message',
+            risk: 'high',
+            title: 'Possible scam message',
+            simpleSummary: 'The message asks for an OTP.',
+            nextStep: 'Stop and call your bank using the number on your card.',
+            deadline: null,
+            location: null,
+            evidence: ['It asks for an OTP.'],
+            actions: ['call_1799', 'share_family'],
+            officialUrl: null,
+            confidence: 0.96
+          }
+        })
+      }
+      return json({ error: 'not_found', message: `Unhandled test request: ${method} ${path}` }, 404)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('shows real home state, primary navigation, and a complete Chinese switch', async () => {
+    const user = userEvent.setup()
+    renderPath('/')
+    expect(await screen.findByRole('heading', { name: /One message or photo/ })).toBeVisible()
+    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: '中文' }))
+    expect(await screen.findByRole('heading', { name: /一条消息或一张照片/ })).toBeVisible()
+    await waitFor(() => expect(language).toBe('zh-CN'))
+  })
+
+  it('validates short manual text before sending any content', async () => {
+    const user = userEvent.setup()
+    renderPath('/analyse/text')
+    const input = await screen.findByLabelText('Message text')
+    await user.type(input, 'Too short')
+    await user.click(screen.getByRole('button', { name: 'Review and analyse' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/too short/i)
+    expect(fetchMock.mock.calls.some(([path]) => String(path) === '/api/v1/analyse/text')).toBe(
+      false
+    )
+  })
+
+  it('runs consent, progress, and high-risk result through the typed API', async () => {
+    const user = userEvent.setup()
+    renderPath('/analyse/text')
+    await user.type(
+      await screen.findByLabelText('Message text'),
+      'URGENT: Send the bank your OTP immediately or your account will be closed.'
+    )
+    await user.click(screen.getByRole('button', { name: 'Review and analyse' }))
+    await user.click(await screen.findByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: 'Start analysis' }))
+    expect(await screen.findByLabelText('High risk')).toBeVisible()
+    expect(screen.getByRole('heading', { name: /Stop\./ })).toBeVisible()
+    expect(fetchMock.mock.calls.some(([path]) => String(path) === '/api/v1/analyse/text')).toBe(
+      true
+    )
+  })
+
+  it('shows image validation and a route-level 404 without leaking prototype pages', async () => {
+    const view = renderPath('/analyse/upload')
+    const input = (await screen.findByRole('button', { name: 'Choose image' }))
+      .closest('.dropzone')
+      ?.querySelector('input')
+    expect(input).toBeInstanceOf(HTMLInputElement)
+    fireEvent.change(input as HTMLInputElement, {
+      target: { files: [new File(['not image'], 'letter.pdf', { type: 'application/pdf' })] }
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent(/Format not supported/)
+    view.unmount()
+
+    renderPath('/not-a-real-page')
+    expect(await screen.findByRole('heading', { name: /page doesn’t exist/ })).toBeVisible()
+    expect(screen.queryByText(/Prototype index|Screen map|Open Design/i)).not.toBeInTheDocument()
+  })
+
+  it('maps the HTTP 429 route to the dedicated rate-limit recovery state', async () => {
+    renderPath('/error/rate-limit')
+    expect(
+      await screen.findByRole('heading', { name: 'A short pause between checks' })
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Try again in a minute' })).toHaveAttribute(
+      'href',
+      '/analyse/confirm'
+    )
+  })
+})

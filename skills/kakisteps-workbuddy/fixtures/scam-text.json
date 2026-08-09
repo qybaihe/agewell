@@ -1,0 +1,12 @@
+{
+  "input": {
+    "type": "text",
+    "language": "en",
+    "body": "URGENT: Your bank account will be suspended. Send your OTP now to verify."
+  },
+  "expected": {
+    "contract": "ScamVerdict",
+    "risk": "high",
+    "category": "otp_account_takeover"
+  }
+}

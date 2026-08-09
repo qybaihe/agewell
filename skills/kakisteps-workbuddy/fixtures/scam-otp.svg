@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" role="img" aria-label="Suspicious OTP request">
+  <rect width="800" height="500" fill="white"/>
+  <text x="40" y="100" font-family="Arial" font-size="34" font-weight="bold">URGENT: bank account suspended</text>
+  <text x="40" y="190" font-family="Arial" font-size="28">Send your OTP now to verify your account.</text>
+  <text x="40" y="280" font-family="Arial" font-size="28">Click http://bank-verify-now.example immediately.</text>
+</svg>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Too many requests — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="rate-main">
+    <div class="container container--reading center">
+      <p class="eyebrow">System state · Slow down</p>
+      <h1>A short pause between checks</h1>
+      <p class="muted">You’ve sent several analyses in a short time. To keep the service fair for everyone, the next check can start in about <strong>one minute</strong>.</p>
+
+      <div class="card mt-4" style="text-align:left" data-od-id="rate-note">
+        <ul class="infolist">
+          <li><span class="k">Your content</span><span class="v">Not sent — nothing lost</span></li>
+          <li><span class="k">Wait time</span><span class="v">About 1 minute</span></li>
+          <li><span class="k">WhatsApp Guard</span><span class="v">Background checks unaffected</span></li>
+        </ul>
+      </div>
+
+      <div class="btn-row mt-4" style="justify-content:center" data-od-id="rate-actions">
+        <a class="btn btn--accent" href="analyze-confirm.html" data-od-id="rate-retry">Try again in a minute</a>
+        <a class="btn btn--quiet" href="home.html" data-od-id="rate-home">Back to Home</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Rate limits only affect how often you can submit — never the honesty of results.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

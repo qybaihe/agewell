@@ -39,6 +39,9 @@ export function filterMessage(
   if (msg.fromMe) {
     return { pass: false, reason: 'from_me' }
   }
+  if (msg.chatId === 'status@broadcast' || msg.sender === 'status@broadcast') {
+    return { pass: false, reason: 'system_notification' }
+  }
   if (isSafeListedSender(msg.sender, msg.senderPn, safeList)) {
     return { pass: false, reason: 'safe_listed_sender' }
   }

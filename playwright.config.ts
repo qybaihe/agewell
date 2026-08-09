@@ -9,9 +9,10 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:3100',
+    baseURL: 'http://127.0.0.1:5210',
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure'
+    screenshot: 'only-on-failure',
+    reducedMotion: 'reduce'
   },
   projects: [
     {
@@ -23,10 +24,20 @@ export default defineConfig({
       use: { viewport: { width: 1280, height: 800 } }
     }
   ],
-  webServer: {
-    command: 'MODEL_MODE=mock PORT=3100 DATA_DIR=./data/e2e pnpm --filter @kakisteps/api start',
-    url: 'http://127.0.0.1:3100/health',
-    reuseExistingServer: false,
-    timeout: 120_000
-  }
+  webServer: [
+    {
+      command:
+        'node -e "require(\'node:fs\').rmSync(\'data/e2e\',{recursive:true,force:true})" && MODEL_MODE=mock WHATSAPP_MODE=fake ENABLE_DEMO_CONTROLS=true RATE_LIMIT_MAX=1000 COOKIE_SECURE=false PORT=3210 HOST=127.0.0.1 DATA_DIR="$PWD/data/e2e" pnpm --filter @kakisteps/api start',
+      url: 'http://127.0.0.1:3210/health',
+      reuseExistingServer: false,
+      timeout: 120_000
+    },
+    {
+      command:
+        'VITE_ENABLE_DESIGN_STATES=true VITE_API_TARGET=http://127.0.0.1:3210 pnpm --filter @kakisteps/web exec vite --host 127.0.0.1 --port 5210 --strictPort',
+      url: 'http://127.0.0.1:5210',
+      reuseExistingServer: false,
+      timeout: 120_000
+    }
+  ]
 })

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts — None yet — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="alerts-empty">
+    <div class="container container--reading">
+      <a class="backlink" href="guard-dashboard.html" data-od-id="back-dash">← Guard dashboard</a>
+      <div class="empty mt-4" data-od-id="empty-state">
+        <div class="empty__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 20a2 2 0 004 0"/></svg>
+        </div>
+        <h1>No alerts</h1>
+        <p>Nothing medium or high risk has been detected in new WhatsApp messages. When something is flagged, it appears here — newest first — with a plain explanation and one safe next step.</p>
+        <div class="btn-row mt-4" style="justify-content:center">
+          <a class="btn btn--secondary" href="guard-dashboard.html" data-od-id="empty-dash">Open the Guard dashboard</a>
+          <a class="btn btn--ghost" href="analyze-demo.html" data-od-id="empty-demo">See a demo alert</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Only medium and high-risk detections become alerts. Ordinary messages stay in WhatsApp, untouched.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

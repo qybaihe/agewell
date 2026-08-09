@@ -1,102 +1,181 @@
 import { randomUUID } from 'node:crypto'
-import type { RealtimeEvent } from '@kakisteps/domain'
+import type { IncomingMessage, RealtimeEvent, WhatsAppConnectionStatus } from '@kakisteps/domain'
 import { WhatsAppConnectionStatusSchema } from '@kakisteps/domain'
+import { maskNumber } from '@kakisteps/whatsapp-core'
+import type { AppConfig } from '../config.js'
 import type { DatabaseService } from '../db/database.js'
+import { logger } from '../logger.js'
 import type { RealtimeHub } from '../realtime/realtime-hub.js'
-import type { WhatsAppClient } from './whatsapp-client.js'
 import type { AuthStateStore } from './auth-state-store.js'
 import { BaileysWhatsAppClient } from './baileys-whatsapp-client.js'
 import { FakeWhatsAppClient } from './fake-whatsapp-client.js'
-import type { IncomingMessage } from '@kakisteps/domain'
-import { maskNumber } from '@kakisteps/whatsapp-core'
-import { logger } from '../logger.js'
-import type { AppConfig } from '../config.js'
+import type { WhatsAppClient } from './whatsapp-client.js'
 
 export interface AccountRuntime {
   accountId: string
   ownerId: string
   client: WhatsAppClient
   authStore: AuthStateStore
-  /** Bounded analysis queue state is owned by the pipeline. */
+}
+
+interface StartOptions {
+  restore?: boolean
+  authStore?: AuthStateStore
 }
 
 /**
- * Owns one WhatsApp client per account, restores sessions on restart, and
- * routes bridge events to the realtime hub. Per-account lifecycle is guarded
- * so a duplicate socket can never be spawned for one account.
+ * Owns exactly one passive WhatsApp client per account and routes its events to
+ * the owner-only realtime channel. Lifecycle creation is serialised per
+ * account, and service shutdown never logs out a linked device.
  */
 export class WhatsAppSessionManager {
   private readonly runtimes = new Map<string, AccountRuntime>()
   private readonly accountLocks = new Map<string, Promise<AccountRuntime>>()
+  private readonly stateUpdates = new Map<string, Promise<void>>()
 
   constructor(
     private readonly config: AppConfig,
     private readonly db: DatabaseService,
     private readonly hub: RealtimeHub,
-    private readonly onIncoming: (ownerId: string, accountId: string, msg: IncomingMessage) => void,
-    private readonly createAuthStore: (accountId: string) => AuthStateStore
+    private readonly onIncoming: (
+      ownerId: string,
+      accountId: string,
+      msg: IncomingMessage
+    ) => void,
+    private readonly createAuthStore: (accountId: string) => AuthStateStore,
+    private readonly onClearAccount: (accountId: string) => void = () => undefined
   ) {}
 
-  /** Restore all accounts with consent + existing auth state at boot. */
+  /** Restore only accounts that have consent and demonstrably usable auth state. */
   async restoreAll(): Promise<void> {
-    const owners = this.db.raw.prepare('SELECT id, consent_at FROM owner_sessions').all() as Array<{
+    const owners = this.db.raw
+      .prepare('SELECT id, consent_at, expires_at FROM owner_sessions')
+      .all() as Array<{
       id: string
       consent_at: string | null
+      expires_at: string
     }>
     for (const owner of owners) {
+      if (new Date(owner.expires_at).getTime() <= Date.now()) {
+        await this.eraseOwner(owner.id)
+        continue
+      }
       if (!owner.consent_at) continue
-      const accounts = this.db.listAccountsByOwner(owner.id)
-      for (const acct of accounts) {
-        await this.startAccount(owner.id, acct.id, acct.label, { restore: true })
+      for (const account of this.db.listAccountsByOwner(owner.id)) {
+        const authStore = this.createAuthStore(account.id)
+        if (await authStore.hasState()) {
+          await this.startAccount(owner.id, account.id, account.label, {
+            restore: true,
+            authStore
+          })
+        } else {
+          const status = account.masked_phone_number ? 'auth_failure' : 'idle'
+          this.db.updateAccountStatus(account.id, status, account.masked_phone_number)
+        }
       }
     }
   }
 
-  /** Create a client for an account and start connecting. */
+  /** Create a client for an account and start connecting, without duplicates. */
   async startAccount(
     ownerId: string,
     accountId: string,
-    label: string,
-    opts: { restore?: boolean } = {}
+    _label: string,
+    options: StartOptions = {}
   ): Promise<AccountRuntime> {
-    const existing = this.runtimes.get(accountId)
-    if (existing) {
-      // A browser may have reconnected mid-QR: re-emit the code.
-      const fake = existing.client as FakeWhatsAppClient | undefined
-      fake?.reemitQr?.()
-      return existing
-    }
+    const pending = this.accountLocks.get(accountId)
+    if (pending) return await pending
 
-    // Per-account mutex: never spawn duplicate sockets.
-    const prev = this.accountLocks.get(accountId) ?? Promise.resolve()
-    const next = prev.then(async () => {
-      const authStore = this.createAuthStore(accountId)
-      const events = {
-        onState: (s: { status: string; detail?: string | null }) =>
-          this.broadcastState(ownerId, accountId, s.status, s.detail ?? null),
-        onQr: (dataUrl: string) => this.broadcastQr(ownerId, accountId, dataUrl),
-        onMessage: (msg: IncomingMessage) => this.onIncoming(ownerId, accountId, msg)
+    const promise = (async () => {
+      const existing = this.runtimes.get(accountId)
+      if (existing) {
+        const state = existing.client.getState().status
+        if (state === 'qr') {
+          const reemit = (existing.client as FakeWhatsAppClient).reemitQr
+          if (typeof reemit === 'function') {
+            reemit.call(existing.client)
+            return existing
+          }
+          // QR material is intentionally never retained by the manager. For a
+          // real adapter, replace the unlinked socket so Baileys issues a fresh
+          // short-lived code on an explicit refresh request.
+          await this.flushState(accountId)
+          await existing.client.shutdown().catch(() => undefined)
+          this.runtimes.delete(accountId)
+          options = { ...options, authStore: options.authStore ?? existing.authStore }
+        }
+        else if (
+          state === 'initializing' ||
+          state === 'connecting' ||
+          state === 'ready' ||
+          state === 'reconnecting'
+        ) {
+          return existing
+        }
+
+        // A terminal client instance cannot be restarted safely: replace it.
+        // Auth failure means the local credentials are unusable and a fresh QR
+        // is required. A plain disconnect may still have valid persisted state.
+        if (state !== 'qr') {
+          await this.flushState(accountId)
+          await existing.client.shutdown().catch(() => undefined)
+          this.runtimes.delete(accountId)
+          if (state === 'auth_failure') {
+            await existing.authStore.wipe().catch(() => undefined)
+            this.db.updateAccountStatus(accountId, 'initializing', null)
+          }
+          options = {
+            ...options,
+            authStore: options.authStore ?? existing.authStore,
+            restore:
+              options.restore ??
+              (state !== 'auth_failure' && (await existing.authStore.hasState()))
+          }
+        }
       }
-      const client =
+
+      const authStore = options.authStore ?? this.createAuthStore(accountId)
+      const events = {
+        onState: (state: { status: string; detail?: string | null }) => {
+          this.enqueueState(ownerId, accountId, state.status, state.detail ?? null)
+        },
+        onQr: (dataUrl: string) => this.broadcastQr(ownerId, accountId, dataUrl),
+        onMessage: (message: IncomingMessage) => this.onIncoming(ownerId, accountId, message)
+      }
+      const client: WhatsAppClient =
         this.config.whatsappMode === 'fake'
-          ? new FakeWhatsAppClient(events, accountId.slice(0, 8))
-          : new BaileysWhatsAppClient(authStore, events, accountId.slice(0, 8))
+          ? new FakeWhatsAppClient(events, accountId.slice(0, 8), options.restore === true)
+          : new BaileysWhatsAppClient(
+              authStore,
+              events,
+              accountId.slice(0, 8),
+              this.config.maxImageBytes
+            )
       const runtime: AccountRuntime = { accountId, ownerId, client, authStore }
       this.runtimes.set(accountId, runtime)
-      this.db.updateAccountStatus(accountId, 'initializing', null)
+      this.db.updateAccountStatus(accountId, 'initializing')
       try {
         await client.start()
-      } catch (err) {
+      } catch (error) {
         logger.error(
-          { accountId: accountId.slice(0, 8), err: err instanceof Error ? err.message : '?' },
+          {
+            accountRef: accountId.slice(0, 8),
+            errorCode: error instanceof Error ? error.name : 'unknown'
+          },
           'account start failed'
         )
-        this.db.updateAccountStatus(accountId, 'disconnected', null)
+        this.runtimes.delete(accountId)
+        this.db.updateAccountStatus(accountId, 'disconnected')
       }
       return runtime
-    })
-    this.accountLocks.set(accountId, next)
-    return next
+    })()
+
+    this.accountLocks.set(accountId, promise)
+    try {
+      return await promise
+    } finally {
+      if (this.accountLocks.get(accountId) === promise) this.accountLocks.delete(accountId)
+    }
   }
 
   getRuntime(accountId: string): AccountRuntime | undefined {
@@ -107,64 +186,148 @@ export class WhatsAppSessionManager {
     return this.runtimes.get(accountId)?.client
   }
 
-  /** Graceful service shutdown: end sockets without unlinking devices. */
-  async shutdownAll(): Promise<void> {
-    await Promise.all(
-      [...this.runtimes.values()].map((r) => r.client.shutdown().catch(() => undefined))
+  async pauseAccount(ownerId: string, accountId: string): Promise<void> {
+    await this.flushState(accountId)
+    const account = this.db.getAccount(accountId)
+    if (!account) return
+    this.db.updateAccountMonitoring(accountId, false)
+    this.db.updateAccountStatus(accountId, 'paused')
+    this.emitState(ownerId, accountId, 'paused', account.masked_phone_number, 'Analysis paused')
+  }
+
+  async resumeAccount(ownerId: string, accountId: string): Promise<void> {
+    await this.flushState(accountId)
+    const account = this.db.getAccount(accountId)
+    if (!account) return
+    this.db.updateAccountMonitoring(accountId, true)
+    const runtimeStatus = this.runtimes.get(accountId)?.client.getState().status
+    const status: WhatsAppConnectionStatus = runtimeStatus ??
+      (account.masked_phone_number ? 'disconnected' : 'idle')
+    this.db.updateAccountStatus(accountId, status)
+    this.emitState(
+      ownerId,
+      accountId,
+      status,
+      account.masked_phone_number,
+      status === 'ready' ? 'Analysis resumed' : 'Monitoring will resume when WhatsApp reconnects'
     )
   }
 
-  /** Explicit user disconnect: logout() + wipe auth state + remove runtime. */
-  async disconnectAccount(accountId: string): Promise<void> {
-    const runtime = this.runtimes.get(accountId)
-    if (runtime) {
-      await runtime.client.disconnect().catch(() => undefined)
-      await runtime.authStore.wipe().catch(() => undefined)
-      this.runtimes.delete(accountId)
-    }
-    this.db.updateAccountStatus(accountId, 'idle', null)
-    this.db.purgeAlerts(accountId)
+  /** Graceful service shutdown: end sockets without unlinking or changing DB state. */
+  async shutdownAll(): Promise<void> {
+    await Promise.all([...this.stateUpdates.keys()].map((accountId) => this.flushState(accountId)))
+    await Promise.all(
+      [...this.runtimes.values()].map((runtime) =>
+        runtime.client.shutdown().catch(() => undefined)
+      )
+    )
+    this.runtimes.clear()
   }
 
-  /** Remove the account record and all owned data (used by delete/erase). */
+  /** Explicit unlink: logout, wipe auth, clear transient state and masked number. */
+  async disconnectAccount(accountId: string, purgeAlerts = false): Promise<void> {
+    const runtime = this.runtimes.get(accountId)
+    const authStore = runtime?.authStore ?? this.createAuthStore(accountId)
+    if (runtime) await runtime.client.disconnect().catch(() => undefined)
+    await this.flushState(accountId)
+    await authStore.wipe().catch(() => undefined)
+    this.runtimes.delete(accountId)
+    this.onClearAccount(accountId)
+    this.db.updateAccountStatus(accountId, 'idle', null)
+    if (purgeAlerts) this.db.purgeAlerts(accountId)
+  }
+
   async deleteAccount(accountId: string): Promise<void> {
     await this.disconnectAccount(accountId)
     this.db.deleteAccount(accountId)
   }
 
-  /** Remove everything belonging to an owner. */
   async eraseOwner(ownerId: string): Promise<void> {
-    const accounts = this.db.listAccountsByOwner(ownerId)
-    for (const a of accounts) {
-      await this.disconnectAccount(a.id).catch(() => undefined)
+    for (const account of this.db.listAccountsByOwner(ownerId)) {
+      await this.disconnectAccount(account.id).catch(() => undefined)
     }
     this.db.deleteOwnerSession(ownerId)
   }
 
-  private broadcastState(
+  /** Wipe expired owner records, sockets, and linked-device credentials. */
+  async expireOwners(now = new Date()): Promise<number> {
+    const rows = this.db.raw
+      .prepare('SELECT id FROM owner_sessions WHERE expires_at <= ?')
+      .all(now.toISOString()) as Array<{ id: string }>
+    for (const row of rows) await this.eraseOwner(row.id)
+    return rows.length
+  }
+
+  private async broadcastState(
+    ownerId: string,
+    accountId: string,
+    rawStatus: string,
+    detail: string | null
+  ): Promise<void> {
+    const parsed = WhatsAppConnectionStatusSchema.safeParse(rawStatus)
+    if (!parsed.success || parsed.data === 'paused') return
+    const account = this.db.getAccount(accountId)
+    if (!account) return
+
+    let masked = account.masked_phone_number
+    let status: WhatsAppConnectionStatus = parsed.data
+    if (status === 'ready') {
+      const number = this.runtimes.get(accountId)?.client.getNumber() ?? null
+      masked = number ? maskNumber(number) : masked
+      if (this.config.whatsappMode === 'fake') {
+        await this.runtimes.get(accountId)?.authStore.markLinked?.()
+      }
+    }
+
+    // While analysis is paused, a healthy transport stays represented as
+    // paused. Terminal connection failures still surface immediately.
+    if (
+      account.monitoring_enabled === 0 &&
+      status !== 'auth_failure' &&
+      status !== 'disconnected'
+    ) {
+      status = 'paused'
+    }
+
+    this.db.updateAccountStatus(accountId, status, masked)
+    this.emitState(ownerId, accountId, status, masked, detail)
+  }
+
+  /** Preserve adapter event order even when a transition performs async I/O. */
+  private enqueueState(
     ownerId: string,
     accountId: string,
     status: string,
     detail: string | null
   ): void {
-    const parsed = WhatsAppConnectionStatusSchema.safeParse(status)
-    if (!parsed.success) return
-    const account = this.db.getAccount(accountId)
-    let masked = account?.masked_phone_number ?? null
-    // On ready, capture the linked number from the client and record the mask.
-    if (parsed.data === 'ready') {
-      const num = this.runtimes.get(accountId)?.client.getNumber() ?? null
-      masked = num ? maskNumber(num) : masked
-      this.db.updateAccountStatus(accountId, 'ready', num)
-    } else {
-      this.db.updateAccountStatus(accountId, status, null)
-    }
+    const previous = this.stateUpdates.get(accountId) ?? Promise.resolve()
+    const next = previous
+      .catch(() => undefined)
+      .then(() => this.broadcastState(ownerId, accountId, status, detail))
+      .catch(() => undefined)
+    this.stateUpdates.set(accountId, next)
+    void next.finally(() => {
+      if (this.stateUpdates.get(accountId) === next) this.stateUpdates.delete(accountId)
+    })
+  }
+
+  private async flushState(accountId: string): Promise<void> {
+    await this.stateUpdates.get(accountId)?.catch(() => undefined)
+  }
+
+  private emitState(
+    ownerId: string,
+    accountId: string,
+    status: WhatsAppConnectionStatus,
+    maskedNumber: string | null,
+    detail: string | null
+  ): void {
     const event: RealtimeEvent = {
       type: 'whatsapp.state',
       payload: {
         accountId,
-        status: parsed.data,
-        maskedNumber: masked,
+        status,
+        maskedNumber,
         detail,
         updatedAt: new Date().toISOString()
       }
@@ -173,7 +336,6 @@ export class WhatsAppSessionManager {
   }
 
   private broadcastQr(ownerId: string, accountId: string, dataUrl: string): void {
-    // QR is short-lived and owner-only; never logged, never persisted.
     const event: RealtimeEvent = {
       type: 'whatsapp.qr',
       payload: {

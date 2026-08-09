@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your agreement — KakiSteps SG</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" data-od-id="topbar">
+  <div class="topbar__in">
+    <a class="topbar__brand" href="home.html" data-od-id="brand"><span class="topbar__mark">KS</span> KakiSteps SG</a>
+    <div class="topbar__actions">
+      <div class="lang-toggle" data-lang-toggle role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="section" data-od-id="consent-main">
+    <div class="container container--reading">
+      <a class="backlink" href="guard-how.html" data-od-id="back-how">← Back</a>
+      <p class="eyebrow mt-2">Setup · Step 2 of 4</p>
+      <h1>Two things to agree to</h1>
+      <p class="muted">Both are required before WhatsApp Guard can start. Continue stays off until both boxes are ticked.</p>
+
+      <form class="mt-4" data-od-id="consent-form" action="guard-name.html" method="get">
+        <label class="consent" data-od-id="consent-monitor">
+          <input type="checkbox" required>
+          <span class="box" aria-hidden="true"></span>
+          <span>
+            <span class="consent__label">I agree to KakiSteps SG continuously monitoring new incoming WhatsApp messages on the connected account.</span>
+            <span class="consent__sub">Required. Monitoring can be paused or stopped at any time.</span>
+          </span>
+        </label>
+
+        <label class="consent" data-od-id="consent-cloud">
+          <input type="checkbox" required>
+          <span class="box" aria-hidden="true"></span>
+          <span>
+            <span class="consent__label">I agree to the necessary message content being sent to a secure cloud model for analysis.</span>
+            <span class="consent__sub">Required. Only new incoming text and images are sent; full history is never stored.</span>
+          </span>
+        </label>
+
+        <p class="mt-3" style="font-size:var(--fs-ui)"><a href="guard-how.html" data-od-id="consent-review">Read the data-handling explanation again</a></p>
+
+        <div class="btn-row mt-4">
+          <button class="btn btn--accent btn--block" type="submit" data-od-id="consent-continue">Continue setup</button>
+          <a class="btn btn--quiet" href="guard-overview.html" data-od-id="consent-cancel">Cancel setup</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot" data-od-id="footer">
+  <div class="container container--reading">
+    <p class="fine">Your agreement and its time are shown in Settings → Listening &amp; data, where you can withdraw it.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

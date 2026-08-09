@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+**/node_modules
+**/dist
+data
+**/data
+test-results
+output
+playwright-report
+coverage
+.playwright-cli
+design
+dist/skills
+*.sqlite*

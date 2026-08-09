@@ -7,7 +7,12 @@ import type {
   ScamVerdict
 } from '@kakisteps/domain'
 import { ScamVerdictSchema } from '@kakisteps/domain'
-import { RiskEngine, EXCERPT_LEN } from '@kakisteps/agent-core'
+import {
+  RiskEngine,
+  EXCERPT_LEN,
+  redactBody,
+  safeSenderDisplayName
+} from '@kakisteps/agent-core'
 import {
   ChatHistory,
   filterMessage,
@@ -24,12 +29,12 @@ import type { AppConfig } from '../config.js'
 import type { FakeWhatsAppClient } from '../whatsapp/fake-whatsapp-client.js'
 
 export interface MessagePipelineOptions {
-  queue: AnalysisQueue
+  getQueue: (accountId: string) => AnalysisQueue
   provider: ModelProvider
   hub: RealtimeHub
   db: DatabaseService
   config: AppConfig
-  getSafeList: (accountId: string) => string[]
+  isTrustedSender: (accountId: string, sender: string, senderPn: string | null) => boolean
   getLanguage: (ownerId: string) => Language
   /** Optional fake client for test-driven sim scanning. */
   fakeClient?: (accountId: string) => FakeWhatsAppClient | undefined
@@ -43,42 +48,46 @@ export interface MessagePipelineOptions {
  * Failure is recorded as not_analyzed; never a fabricated safe result.
  */
 export class MessagePipeline {
-  private readonly history = new ChatHistory()
-  private readonly riskEngine = new RiskEngine({
-    notifyAtOrAbove: 'medium',
-    falsePositiveSuppressAt: 3
-  })
+  private readonly histories = new Map<string, ChatHistory>()
+  private readonly riskEngines = new Map<string, RiskEngine>()
+  private readonly seenMessages = new Map<string, Set<string>>()
 
-  constructor(private readonly opts: MessagePipelineOptions) {
-    // Seed false-positive counters from the DB at startup so tuning survives
-    // restarts.
-    const rows = this.opts.db.raw
-      .prepare('SELECT whatsapp_account_id, category, count FROM false_positive_counters')
-      .all() as Array<{ whatsapp_account_id: string; category: ScamVerdict['category']; count: number }>
-    const accountIds = [...new Set(rows.map((r) => r.whatsapp_account_id))]
-    for (const accountId of accountIds) {
-      this.riskEngine.seedFalsePositives(
-        rows.filter((r) => r.whatsapp_account_id === accountId)
-      )
-    }
-  }
+  constructor(private readonly opts: MessagePipelineOptions) {}
 
   /** Called by the bridge for each new incoming message. */
   handleIncoming(ownerId: string, accountId: string, msg: IncomingMessage): void {
     const account = this.opts.db.getAccount(accountId)
     if (!account) return
     if (account.monitoring_enabled === 0) return // paused
+    const owner = this.opts.db.getOwnerSession(ownerId)
+    if (!owner?.consent_at || new Date(owner.expires_at).getTime() <= Date.now()) return
+
+    const history = this.history(accountId)
+    const riskEngine = this.riskEngine(accountId)
 
     // 1. Record rolling context (memory only, before filters so "you said ok"
     //    earlier stays visible to the model).
-    this.history.record(msg)
+    history.record(msg)
 
-    // 2. Dedupe (RiskEngine tracks seen ids).
-    if (this.riskEngine.isSeen(msg.id)) return
+    // 2. Account-scoped de-duplication happens before filtering and enqueueing.
+    const seen = this.seenMessages.get(accountId) ?? new Set<string>()
+    this.seenMessages.set(accountId, seen)
+    if (seen.has(msg.id) || riskEngine.isSeen(msg.id)) return
+    if (seen.size >= 5_000) {
+      const oldest = seen.values().next().value as string | undefined
+      if (oldest) seen.delete(oldest)
+    }
+    seen.add(msg.id)
 
     // 3. Pre-filter (safe list, system types, length) — before any model call.
-    const safeList = this.opts.getSafeList(accountId)
-    const filter = filterMessage(msg, safeList, { minTextLength: this.opts.config.minTextLength })
+    if (this.opts.isTrustedSender(accountId, msg.sender, msg.senderPn)) {
+      logger.info(
+        { accountRef: accountId.slice(0, 8), reason: 'safe_listed_sender', type: msg.type },
+        'message filtered before analysis'
+      )
+      return
+    }
+    const filter = filterMessage(msg, [], { minTextLength: this.opts.config.minTextLength })
     if (!filter.pass) {
       logger.info(
         { accountRef: accountId.slice(0, 8), reason: filter.reason, type: msg.type },
@@ -89,13 +98,13 @@ export class MessagePipeline {
     if (!isSupportedIncomingType(msg.type)) return
 
     // 4. Emit started + enqueue the bounded analysis.
-    const messageRef = msg.id.slice(-12)
+    const messageRef = randomUUID().replaceAll('-', '').slice(0, 12)
     this.emit(ownerId, {
       type: 'analysis.started',
       payload: { accountId, messageRef }
     })
 
-    const enqueued = this.opts.queue.enqueue({
+    const enqueued = this.opts.getQueue(accountId).enqueue({
       id: msg.id,
       run: () => this.analyse(ownerId, accountId, msg, messageRef)
     })
@@ -124,10 +133,24 @@ export class MessagePipeline {
         imageDataUrl = norm?.dataUrl ?? null
       }
 
-      const context = this.history.context(msg.chatId, msg.id).slice(0, 5)
-      const contextLines = context.map(
-        (c) => `${c.fromMe ? 'You' : c.senderName || 'Them'}: ${c.body.slice(0, 200)}`
-      )
+      const owner = this.opts.db.getOwnerSession(ownerId)
+      if (!owner?.consent_at || new Date(owner.expires_at).getTime() <= Date.now()) {
+        this.emit(ownerId, {
+          type: 'analysis.failed',
+          payload: { accountId, messageRef, retryable: false }
+        })
+        return
+      }
+
+      if (msg.type === 'image' && !imageDataUrl && !msg.body.trim()) {
+        this.emit(ownerId, {
+          type: 'analysis.failed',
+          payload: { accountId, messageRef, retryable: true }
+        })
+        return
+      }
+
+      const context = this.history(accountId).context(msg.chatId, msg.id).slice(-5)
       const language = this.opts.getLanguage(ownerId)
 
       const input = {
@@ -151,7 +174,7 @@ export class MessagePipeline {
         logger.warn(
           {
             accountRef: accountId.slice(0, 8),
-            err: err instanceof Error ? err.message.slice(0, 120) : '?'
+            errorCode: classifyProviderError(err)
           },
           'model analysis failed'
         )
@@ -163,7 +186,11 @@ export class MessagePipeline {
       }
 
       // Risk engine: threshold + dedupe + false-positive tuning.
-      const surfaced = this.riskEngine.shouldSurface(msg.id, verdict.risk, verdict.category)
+      const surfaced = this.riskEngine(accountId).shouldSurface(
+        msg.id,
+        verdict.risk,
+        verdict.category
+      )
       this.emit(ownerId, {
         type: 'analysis.completed',
         payload: { accountId, messageRef, surfaced }
@@ -181,14 +208,16 @@ export class MessagePipeline {
         whatsappAccountId: accountId,
         messageIdHash: messageHash,
         senderIdHash: senderHash,
-        senderDisplayName: msg.senderName.slice(0, 200),
-        excerpt: msg.body.slice(0, EXCERPT_LEN),
+        senderDisplayName: safeSenderDisplayName(msg.senderName),
+        excerpt: redactBody(msg.body, EXCERPT_LEN),
         risk: verdict.risk,
         category: verdict.category,
-        trigger: verdict.trigger,
-        plainReason: verdict.plainReason,
-        recommendedAction: verdict.recommendedAction,
-        evidenceJson: JSON.stringify(verdict.evidence),
+        trigger: redactBody(verdict.trigger, 160),
+        plainReason: redactBody(verdict.plainReason, 400),
+        recommendedAction: redactBody(verdict.recommendedAction, 300),
+        evidenceJson: JSON.stringify(
+          verdict.evidence.slice(0, 4).map((item) => redactBody(item, 160))
+        ),
         confidence: verdict.confidence,
         messageTimestamp: msg.timestamp,
         dismissedAt: null,
@@ -209,7 +238,7 @@ export class MessagePipeline {
       )
     } catch (err) {
       logger.error(
-        { accountRef: accountId.slice(0, 8), err: err instanceof Error ? err.message : '?' },
+        { accountRef: accountId.slice(0, 8), errorCode: classifyProviderError(err) },
         'pipeline error'
       )
       this.emit(ownerId, {
@@ -222,7 +251,7 @@ export class MessagePipeline {
   /** Record a false-positive dismissal and update the category counter. */
   recordFalsePositive(accountId: string, category: string, wasFalsePositive: boolean): void {
     if (!wasFalsePositive) return
-    const count = this.riskEngine.recordDismissal(
+    const count = this.riskEngine(accountId).recordDismissal(
       category as ScamVerdict['category'],
       true
     )
@@ -233,11 +262,48 @@ export class MessagePipeline {
     )
   }
 
-  clearHistory(): void {
-    this.history.clear()
+  clearHistory(accountId?: string): void {
+    if (accountId) {
+      this.histories.delete(accountId)
+      this.riskEngines.delete(accountId)
+      this.seenMessages.delete(accountId)
+      return
+    }
+    this.histories.clear()
+    this.riskEngines.clear()
+    this.seenMessages.clear()
+  }
+
+  private history(accountId: string): ChatHistory {
+    const existing = this.histories.get(accountId)
+    if (existing) return existing
+    const created = new ChatHistory()
+    this.histories.set(accountId, created)
+    return created
+  }
+
+  private riskEngine(accountId: string): RiskEngine {
+    const existing = this.riskEngines.get(accountId)
+    if (existing) return existing
+    const created = new RiskEngine({
+      notifyAtOrAbove: 'medium',
+      falsePositiveSuppressAt: 3
+    })
+    created.seedFalsePositives(this.opts.db.listFalsePositiveCounters(accountId))
+    this.riskEngines.set(accountId, created)
+    return created
   }
 
   private emit(ownerId: string, event: RealtimeEvent): void {
     this.opts.hub.emit(ownerId, event)
   }
+}
+
+function classifyProviderError(error: unknown): string {
+  if (!(error instanceof Error)) return 'unknown'
+  if (error.name === 'AbortError' || /timeout|abort/i.test(error.message)) return 'timeout'
+  if (/parse|json|schema/i.test(error.message)) return 'parse_failure'
+  if (/empty/i.test(error.message)) return 'empty_response'
+  if (/http/i.test(error.message)) return 'provider_http_error'
+  return 'provider_error'
 }
