@@ -1,0 +1,39 @@
+{
+  "name": "kakisteps-sg",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KakiSteps SG — One message or photo. One clear and safe next step.",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @kakisteps/api --filter @kakisteps/web dev",
+    "dev:api": "pnpm --filter @kakisteps/api dev",
+    "dev:web": "pnpm --filter @kakisteps/web dev",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "build": "pnpm -r build",
+    "docker:up": "docker compose up --build"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.62.1",
+    "@types/node": "22.18.4",
+    "@typescript-eslint/eslint-plugin": "8.66.0",
+    "@typescript-eslint/parser": "8.66.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "eslint-plugin-react-refresh": "0.4.23",
+    "globals": "16.5.0",
+    "prettier": "3.7.4",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.66.0",
+    "vitest": "3.2.7"
+  }
+}
