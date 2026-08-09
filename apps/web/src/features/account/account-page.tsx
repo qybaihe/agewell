@@ -77,9 +77,7 @@ export function AccountPage() {
     <AppShell>
       <PageSection id="account-head">
         <Container reading>
-          <p className="eyebrow">{t('account.eyebrow')}</p>
           <h1>{account ? t('account.titleSignedIn') : t('account.title')}</h1>
-          <p className="muted">{account ? t('account.signedInLead') : t('account.lead')}</p>
         </Container>
       </PageSection>
 
@@ -87,9 +85,7 @@ export function AccountPage() {
         <PageSection id="account-start">
           <Container reading>
             <Card surface className="account-memory-card">
-              <p className="eyebrow">{t('account.memoryEyebrow')}</p>
               <h2>{t('account.memoryTitle')}</h2>
-              <p>{t('account.memoryBody')}</p>
               <div className="stack mt-3">
                 <ButtonLink block to="/account/register">
                   {t('account.registerButton')}
@@ -99,9 +95,6 @@ export function AccountPage() {
                 </ButtonLink>
               </div>
             </Card>
-            <Notice className="mt-3" title={t('account.currentSessionTitle')}>
-              {t('account.currentSessionBody')}
-            </Notice>
           </Container>
         </PageSection>
       ) : (
@@ -123,7 +116,6 @@ export function AccountPage() {
 
           <PageSection id="account-child-email">
             <Container reading>
-              <p className="eyebrow">{t('account.familyEyebrow')}</p>
               <h2>{t('account.childEmailTitle')}</h2>
               <p className="muted">{t('account.childEmailBody')}</p>
               <Card className="mt-3">

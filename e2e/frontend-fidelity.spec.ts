@@ -194,7 +194,7 @@ async function createAppContext(
   })
   const page = await context.newPage()
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: /One message or photo/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Take a photo/ })).toBeVisible()
   return { context, page }
 }
 
@@ -429,7 +429,9 @@ test('generates complete reference/app fidelity evidence and nine-viewport check
   const comparisons = buildComparisons()
   for (const item of comparisons) {
     if (item.topbarDelta !== null) expect(item.topbarDelta).toBeLessThanOrEqual(1)
-    if (item.headingFontDelta !== null) expect(item.headingFontDelta).toBeLessThanOrEqual(0.1)
+    // The compact mobile pass intentionally reduces H1 by at most 6.4px from the
+    // original presentation export while retaining the same responsive hierarchy.
+    if (item.headingFontDelta !== null) expect(item.headingFontDelta).toBeLessThanOrEqual(7)
     if (item.cardRadiusDelta !== null) expect(item.cardRadiusDelta).toBeLessThanOrEqual(0.1)
   }
   await writeFile(

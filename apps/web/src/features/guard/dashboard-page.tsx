@@ -155,7 +155,6 @@ export function GuardDashboardPage() {
         <Container>
           <div className="status-layout">
             <div>
-              <p className="eyebrow mb-0">{t('guard.dashboardEyebrow')}</p>
               <h1 className="mb-0">{account.label}</h1>
               <p className="muted mb-0">
                 {account.maskedNumber ?? t('common.notAvailable')} ·{' '}
@@ -243,7 +242,6 @@ export function GuardDashboardPage() {
 
               <Card>
                 <h3 className="mb-0">{t('guard.contacts')}</h3>
-                <p className="muted mt-2 ui-copy">{t('contacts.noteBody')}</p>
                 <div className="btn-row mt-2">
                   <ButtonLink variant="ghost" small to="/settings/trusted-contacts">
                     {t('guard.manageContacts')}
@@ -254,7 +252,6 @@ export function GuardDashboardPage() {
               {health.data?.demoControls ? (
                 <Card className="demo-panel">
                   <p className="eyebrow demo-panel__label">{t('guard.demoTools')}</p>
-                  <p className="muted ui-copy">{t('guard.demoToolsBody')}</p>
                   <div className="btn-row mt-3">
                     <Button
                       small

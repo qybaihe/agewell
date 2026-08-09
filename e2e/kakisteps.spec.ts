@@ -7,12 +7,7 @@ const TINY_PNG = Buffer.from(
 
 async function openHome(page: Page): Promise<void> {
   await page.goto('/')
-  await expect(
-    page.getByRole('heading', {
-      level: 1,
-      name: /One message or photo\. One clear and safe next step\./
-    })
-  ).toBeVisible()
+  await expect(page.getByRole('link', { name: /Take a photo/ })).toBeVisible()
 }
 
 async function jsonRequest<T>(
@@ -60,12 +55,11 @@ async function injectAndOpenAlert(page: Page, kind: 'scam_text' | 'scam_image'):
 
 test('first visit → session → manual text → high-risk result', async ({ page }) => {
   await openHome(page)
-  await expect(page.getByRole('link', { name: /Open camera/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Take a photo/ })).toHaveAttribute(
     'href',
     '/analyse/camera'
   )
-  await page.getByRole('link', { name: /Upload or paste text instead/ }).click()
-  await page.getByRole('link', { name: /Type or paste text/ }).click()
+  await page.getByRole('link', { name: 'Paste text', exact: true }).click()
   await page
     .getByLabel('Message text')
     .fill('URGENT: Your bank account will be suspended. Send your OTP immediately.')
@@ -339,12 +333,11 @@ test('mobile account memory, child email, result delivery, logout, and login wor
   await page.getByLabel('Confirm password').fill('long-e2e-password-42')
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { name: 'Your safety home' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /One message or photo/ })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Take a photo/ })).toHaveAttribute(
     'href',
     '/analyse/camera'
   )
+  await expect(page.getByText(accountEmail)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveCount(0)
 
   await page.goto('/account')
@@ -368,10 +361,10 @@ test('mobile account memory, child email, result delivery, logout, and login wor
   await page.getByLabel('Email address').fill(accountEmail)
   await page.getByLabel('Password', { exact: true }).fill('long-e2e-password-42')
   await page.getByRole('button', { name: 'Log in' }).click()
-  await expect(page.getByRole('heading', { name: 'Your safety home' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Take a photo/ })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Your safety home' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: /One message or photo/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Take a photo/ })).toBeVisible()
+  await expect(page.getByText(accountEmail)).toBeVisible()
 
   await page.goto('/account')
   await expect(page.getByRole('heading', { name: 'Your KakiSteps account' })).toBeVisible()
@@ -434,11 +427,7 @@ test('purge, unlink, and double-confirmed erase complete destructive flows', asy
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: 'Erase everything' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Yes — erase all data' }).click()
-  await expect(
-    page.getByRole('heading', {
-      name: /One message or photo\. One clear and safe next step\./
-    })
-  ).toBeVisible()
+  await expect(page.getByRole('link', { name: /Take a photo/ })).toBeVisible()
   const accounts = await jsonRequest<unknown[]>(page, 'GET', '/api/v1/whatsapp/accounts')
   expect(accounts).toHaveLength(0)
 })

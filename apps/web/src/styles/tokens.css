@@ -22,12 +22,12 @@
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Type scale — mobile-first, senior-friendly (large by default) */
-  --fs-hero: clamp(2rem, 5.4vw, 3.25rem);
-  --fs-display: clamp(1.6rem, 4.2vw, 2.25rem);
-  --fs-title: clamp(1.3rem, 3.2vw, 1.6rem);
-  --fs-lead: 1.25rem; /* 20px — body on small screens */
-  --fs-body: 1.125rem; /* 18px */
+  /* Type scale — readable without crowding a phone screen */
+  --fs-hero: clamp(1.75rem, 4.8vw, 2.85rem);
+  --fs-display: clamp(1.45rem, 3.8vw, 2rem);
+  --fs-title: clamp(1.2rem, 3vw, 1.45rem);
+  --fs-lead: 1.125rem; /* 18px */
+  --fs-body: 1.0625rem; /* 17px */
   --fs-ui: 1rem; /* 16px */
   --fs-caption: 0.875rem; /* 14px */
 

@@ -80,13 +80,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <PageSection id={`account-${mode}`}>
         <Container reading>
           <BackLink to="/account">{t('account.back')}</BackLink>
-          <p className="eyebrow mt-2">
-            {mode === 'login' ? t('account.loginEyebrow') : t('account.registerEyebrow')}
-          </p>
-          <h1>{mode === 'login' ? t('account.loginTitle') : t('account.registerTitle')}</h1>
-          <p className="muted">
-            {mode === 'login' ? t('account.loginLead') : t('account.registerLead')}
-          </p>
+          <h1 className="mt-2">
+            {mode === 'login' ? t('account.loginTitle') : t('account.registerTitle')}
+          </h1>
 
           <Card className="mt-4 auth-card">
             <form onSubmit={submit} noValidate>
@@ -149,7 +145,6 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               {mode === 'login' ? t('account.createInstead') : t('account.loginInstead')}
             </ButtonLink>
           </div>
-          <p className="muted caption-copy mt-3">{t('account.securityNote')}</p>
         </Container>
       </PageSection>
     </AppShell>

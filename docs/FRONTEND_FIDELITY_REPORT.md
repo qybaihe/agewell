@@ -10,13 +10,13 @@
 
 设计包除 `index.html`（原型目录）和 `ia.html`（信息架构文档）外的 **46 个生产页面/状态**，均已映射到同一个 React 19 应用；其上新增账号、登录、注册和家庭邮箱扩展页。应用没有 iframe、整页 HTML 注入、平行前端、前端假成功 mutation 或第二套 domain schema。REST server state 由 TanStack Query 管理，WebSocket 只传递经过共享 Zod schema 验证的增量事件。
 
-视觉实现直接采用设计包的七色 palette、type scale、8px grid、reading/container 宽度、720/1024 断点、边框、圆角、pill 按钮和状态几何。Playwright 对 24 个关键状态在 390×844 与 1440×900 生成了 reference/app 成对截图，并对 Home、Analyse、Result、Guard 完成全部九个要求视口的截图与 overflow 检查。
+视觉实现直接采用设计包的七色 palette、8px grid、reading/container 宽度、720/1024 断点、边框、圆角、pill 按钮和状态几何；当前移动精简轮次将正文收敛到 17px，并把 H1 相对展示稿缩小最多 6.4px，避免叙述和字号挤占首屏。Playwright 对 24 个关键状态在 390×844 与 1440×900 生成了 reference/app 成对截图，并对 Home、Analyse、Result、Guard 完成全部九个要求视口的截图与 overflow 检查。
 
 ## 2. 46 个生产状态覆盖
 
 | 区域             |   数量 | React route / state            | 覆盖状态                                                                                          |
 | ---------------- | -----: | ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Home             |      1 | `/`                            | 原匿名 Landing；登录后 personal home 为新增状态，session、Guard、alerts、家庭邮箱来自真实 query   |
+| Home             |      1 | `/`                            | 统一拍照优先主页；session、Guard、alerts、账号与家庭邮箱状态来自真实 query                        |
 | Manual Analysis  |     12 | `/analyse/*`                   | choose、camera、upload、text、demo、confirm、progress、low、medium、high、uncertain、not analysed |
 | Guard setup / QR |     10 | `/guard/setup/*`               | overview、how、consent、name、preparing、ready、expired、connecting、success、failed              |
 | Guard dashboard  |      5 | `/guard`                       | ready、paused、reconnecting、disconnected、auth failure                                           |
@@ -37,7 +37,7 @@
 - 8px baseline；8px card radius；1px 常规边框；3px 强边框；pill actions。
 - `--maxw: 1120px`、`--maxw-reading: 680px`；mobile-first，720px/1024px 扩展。
 - High/medium/low/uncertain/failed 均使用图形、边框、字重和文字，不只依赖颜色。
-- 主要生产按钮最低触控高度为 48px；右上角语言入口改为单一目标语言文字，视觉上不再是双按钮胶囊，同时保留 44px 触控高度。
+- 正文为 17px，标题使用收敛后的 responsive type scale；主要生产按钮最低触控高度为 48px；语言入口只在 Settings 中显示。
 
 ### Components
 
@@ -84,8 +84,8 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 
 - 所有静态生产 copy 及已知 Demo fixture label/description 位于 typed dictionary，产品值为 `en` / `zh-CN`；模型、用户输入和服务端动态内容保持 contract 原值。
 - 语言只在 Settings 的 English/简体中文分段控件中切换；REST persistence、刷新恢复及 `<html lang>` 同步均经 Playwright 验证。
-- 手机顶部只保留品牌，主导航统一放入 Home/Camera/Guard/Settings 四入口 bottom dock；Camera 以突出圆形图标直达 `/analyse/camera`，Account 作为 Settings 子层；个人主页在 320/390px 下无横向 overflow。
-- 登录后主页使用大型紫色拍照操作作为唯一视觉主入口，上传和粘贴缩为两个次级按钮。
+- 手机顶部只保留品牌，主导航统一放入 Home/Camera/Guard/Settings 四入口 bottom dock；Camera 以突出圆形图标直达 `/analyse/camera`，Account 作为 Settings 子层；统一主页在 320/390px 下无横向 overflow。
+- 匿名与登录状态共用大型拍照操作作为唯一视觉主入口，上传和粘贴缩为两个次级按钮；主页不显示介绍性 Landing。
 - 360×800 额外保存中文 Home 全页截图并检查无横向溢出。
 - 标题不使用固定高度；中文按钮、状态和卡片可自然换行。
 
@@ -111,9 +111,9 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 - 133/133 页面记录无横向 overflow。
 - 48/48 reference/app pair 的 topbar height delta 为 0。
 - 48/48 pair 的首个 container width delta 为 0。
-- 48/48 pair 的 H1 computed font-size delta 为 0。
+- 48/48 pair 的 H1 computed font-size delta 不超过 6.4px，为本轮明确的紧凑排版调整。
 - 有 card 的 34/34 pair radius delta 为 0。
-- 按钮差异主要来自生产端把设计稿 40/44px 小控件提升为最小 48px，以及真实条件控件与原型样本不同；未缩小老人字号掩盖布局问题。
+- 按钮差异主要来自生产端把设计稿 40/44px 小控件提升为最小 48px，以及真实条件控件与原型样本不同；字号只做有界收敛，触控尺寸与语义层级不变。
 
 视觉截图中的 QR 是仅在 `VITE_ENABLE_DESIGN_STATES=true` 的 Playwright server 下使用的非秘密合成码；它避免把真实 Linked Devices 凭据写入证据。常规 build 默认关闭 design states，真实运行仍只渲染 owner WebSocket 事件中的短时 QR。
 
@@ -138,7 +138,7 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 ## 8. Accessibility
 
 - Skip link 可键盘聚焦并把焦点送到 `#content`。
-- 生产控件最小 48px touch target；正文保持 18–20px。
+- 生产控件最小 48px touch target；正文保持 17px。
 - 所有 input 有可见 label、hint/error relationship 和 `aria-invalid`。
 - 风险、连接、loading、empty、error、success、new alert 均有文字与适当 live/status 语义。
 - `ConfirmSheet` 在手机为 bottom sheet、桌面为 dialog；具备 `role=dialog`、`aria-modal`、title association、safe initial focus、focus trap、Esc close 和 focus restore。

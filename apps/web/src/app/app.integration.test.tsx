@@ -133,7 +133,10 @@ describe('application routes and live product copy', () => {
   it('keeps language choice inside Settings instead of the global app chrome', async () => {
     const user = userEvent.setup()
     renderPath('/')
-    expect(await screen.findByRole('heading', { name: /One message or photo/ })).toBeVisible()
+    expect(await screen.findByRole('link', { name: /Take a photo/ })).toHaveAttribute(
+      'href',
+      '/analyse/camera'
+    )
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible()
     expect(screen.queryByRole('button', { name: '中文' })).not.toBeInTheDocument()
     await user.click(screen.getAllByRole('link', { name: 'Settings' })[0]!)
@@ -202,19 +205,19 @@ describe('application routes and live product copy', () => {
 
   it('keeps the current screen visible while an offline banner reports connectivity', async () => {
     renderPath('/')
-    expect(await screen.findByRole('heading', { name: /One message or photo/ })).toBeVisible()
+    expect(await screen.findByRole('link', { name: /Take a photo/ })).toBeVisible()
 
     fireEvent(window, new Event('offline'))
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'You are offline. Checks and live alerts will resume when the connection returns.'
     )
-    expect(screen.getByRole('heading', { name: /One message or photo/ })).toBeVisible()
+    expect(screen.getByRole('link', { name: /Take a photo/ })).toBeVisible()
 
     fireEvent(window, new Event('online'))
     await waitFor(() => expect(screen.queryByText(/You are offline/)).not.toBeInTheDocument())
   })
 
-  it('registers into the personal home, skips the landing, and saves a child email', async () => {
+  it('registers into the compact home and saves a child email', async () => {
     const user = userEvent.setup()
     renderPath('/account/register')
     await user.type(await screen.findByLabelText('Email address'), 'Parent@Example.com')
@@ -222,12 +225,11 @@ describe('application routes and live product copy', () => {
     await user.type(screen.getByLabelText('Confirm password'), 'long-password-42')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
 
-    expect(await screen.findByRole('heading', { name: 'Your safety home' })).toBeVisible()
-    expect(screen.queryByRole('heading', { name: /One message or photo/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Take a photo/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /Take a photo/ })).toHaveAttribute(
       'href',
       '/analyse/camera'
     )
+    expect(screen.getByText('parent@example.com')).toBeVisible()
     await user.click(screen.getByRole('link', { name: /Add a family email/ }))
     expect(await screen.findByRole('heading', { name: 'Your KakiSteps account' })).toBeVisible()
     expect(screen.getByText('parent@example.com')).toBeVisible()

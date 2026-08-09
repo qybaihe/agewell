@@ -83,8 +83,7 @@ export function ContactAddPage() {
       <PageSection id="add-main">
         <Container reading>
           <BackLink to="/settings/trusted-contacts">{t('contacts.back')}</BackLink>
-          <p className="eyebrow mt-2">{t('contacts.addEyebrow')}</p>
-          <h1>{t('contacts.addTitle')}</h1>
+          <h1 className="mt-2">{t('contacts.addTitle')}</h1>
           <p className="muted">{t('contacts.addLead')}</p>
           {serverError ? (
             <Notice className="mt-3" variant="accent" title={t('common.errorTitle')} role="alert">

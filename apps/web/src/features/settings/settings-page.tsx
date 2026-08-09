@@ -91,18 +91,13 @@ export function SettingsPage() {
     <AppShell>
       <PageSection id="settings-head" className="settings-page-head">
         <Container reading>
-          <p className="eyebrow">{t('settings.eyebrow')}</p>
           <h1>{t('settings.title')}</h1>
-          <p className="muted">{t('settings.lead')}</p>
         </Container>
       </PageSection>
 
       <PageSection id="settings-account" className="settings-section">
         <Container reading>
           <h2>{t('account.profileTitle')}</h2>
-          <p className="muted">
-            {session.data?.userAccount ? t('account.signedInLead') : t('account.lead')}
-          </p>
           <Card className="mt-3 settings-card">
             {session.data?.userAccount ? (
               <InfoList
@@ -114,9 +109,7 @@ export function SettingsPage() {
                   }
                 ]}
               />
-            ) : (
-              <p>{t('account.memoryBody')}</p>
-            )}
+            ) : null}
             <div className="btn-row mt-3">
               <ButtonLink variant="secondary" small to="/account">
                 {session.data?.userAccount
@@ -136,7 +129,6 @@ export function SettingsPage() {
       <PageSection id="settings-language" className="settings-section">
         <Container reading>
           <h2>{t('settings.language')}</h2>
-          <p className="muted">{t('settings.languageBody')}</p>
           <div
             className="settings-language-picker mt-3"
             role="radiogroup"
@@ -168,7 +160,6 @@ export function SettingsPage() {
       <PageSection id="settings-voice" className="settings-section">
         <Container reading>
           <h2>{t('settings.voice')}</h2>
-          <p className="muted">{t('settings.voiceBody')}</p>
           <Card className="mt-3">
             <SwitchControl
               checked={session.data?.speechEnabled ?? false}
@@ -291,7 +282,6 @@ export function SettingsPage() {
       <PageSection id="settings-danger" className="settings-section">
         <Container reading>
           <h2>{t('settings.careful')}</h2>
-          <p className="muted">{t('settings.carefulBody')}</p>
           <div className="stack mt-3">
             <Link className="choice" to="/settings/clear-alerts">
               <span className="choice__body">

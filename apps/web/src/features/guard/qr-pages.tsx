@@ -112,8 +112,6 @@ export function GuardQrPage() {
     <AppShell showNav={false}>
       <PageSection id="qr-state">
         <Container reading className={showReady || showExpired ? '' : 'center'}>
-          <p className="eyebrow center">{t('guard.qrStep')}</p>
-
           {showReady && qr ? (
             <>
               <h1 className="center">{t('guard.readyTitle')}</h1>
@@ -237,7 +235,6 @@ export function GuardSuccessPage() {
     <AppShell showNav={false}>
       <PageSection id="qr-success">
         <Container reading className="center">
-          <p className="eyebrow">{t('guard.successEyebrow')}</p>
           <div className="system-icon" aria-hidden="true">
             ✓
           </div>

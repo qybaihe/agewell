@@ -72,16 +72,7 @@ export function CameraPage() {
       <PageSection id="camera-main">
         <Container reading>
           <BackLink to="/analyse">← {t('analyse.chooseTitle')}</BackLink>
-          <p className="eyebrow mt-2">{t('analyse.cameraStep')}</p>
-          <h1>{t('analyse.cameraTitle')}</h1>
-          <p className="muted">{t('analyse.cameraLead')}</p>
-          <div
-            className="ph-img ph-img--tall mt-3"
-            role="img"
-            aria-label={t('analyse.cameraTitle')}
-          >
-            {t('analyse.cameraGuide')}
-          </div>
+          <h1 className="mt-2">{t('analyse.cameraTitle')}</h1>
           <input
             ref={inputRef}
             className="camera-input"
@@ -101,9 +92,6 @@ export function CameraPage() {
             </Button>
             <ButtonLink block variant="secondary" to="/analyse/upload">
               {t('analyse.cameraFallback')}
-            </ButtonLink>
-            <ButtonLink variant="quiet" to="/analyse">
-              {t('common.cancel')}
             </ButtonLink>
           </div>
           <div className="center mt-2">
@@ -157,9 +145,7 @@ export function UploadPage() {
       <PageSection id="upload-main">
         <Container reading>
           <BackLink to="/analyse">← {t('analyse.chooseTitle')}</BackLink>
-          <p className="eyebrow mt-2">{t('analyse.uploadStep')}</p>
-          <h1>{t('analyse.uploadTitle')}</h1>
-          <p className="muted">{t('analyse.uploadLead')}</p>
+          <h1 className="mt-2">{t('analyse.uploadTitle')}</h1>
           <div
             className={`dropzone mt-3${dragging ? ' is-dragging' : ''}`}
             onDragOver={(event) => {
@@ -182,9 +168,6 @@ export function UploadPage() {
             />
             <div className="btn-row mt-3" style={{ justifyContent: 'center' }}>
               <Button onClick={() => inputRef.current?.click()}>{t('analyse.uploadChoose')}</Button>
-              <ButtonLink variant="ghost" to="/analyse">
-                {t('common.cancel')}
-              </ButtonLink>
             </div>
           </div>
           {picker.error ? (
@@ -226,9 +209,7 @@ export function TextPage() {
       <PageSection id="text-main">
         <Container reading>
           <BackLink to="/analyse">← {t('analyse.chooseTitle')}</BackLink>
-          <p className="eyebrow mt-2">{t('analyse.textStep')}</p>
-          <h1>{t('analyse.textTitle')}</h1>
-          <p className="muted">{t('analyse.textLead')}</p>
+          <h1 className="mt-2">{t('analyse.textTitle')}</h1>
           <div className="field mt-3">
             <label htmlFor="message-text">{t('analyse.textLabel')}</label>
             <textarea
@@ -263,9 +244,6 @@ export function TextPage() {
             >
               {t('analyse.clear')}
             </Button>
-            <ButtonLink variant="quiet" to="/analyse">
-              {t('common.cancel')}
-            </ButtonLink>
           </div>
         </Container>
       </PageSection>
@@ -287,15 +265,9 @@ export function DemoPage() {
   return (
     <AppShell showNav={false}>
       <PageSection id="demo-intro">
-        <Container reading>
-          <BackLink to="/analyse">← {t('analyse.chooseTitle')}</BackLink>
-          <p className="eyebrow mt-2">{t('analyse.demoEyebrow')}</p>
-          <h1>{t('analyse.demoTitle')}</h1>
-          <p className="muted">{t('analyse.demoLead')}</p>
-        </Container>
-      </PageSection>
-      <PageSection id="demo-list">
         <Container reading className="stack-lg">
+          <BackLink to="/analyse">← {t('analyse.chooseTitle')}</BackLink>
+          <h1>{t('analyse.demoTitle')}</h1>
           {fixtures.isPending ? (
             <div className="spinner" role="status" aria-label={t('common.loading')} />
           ) : null}

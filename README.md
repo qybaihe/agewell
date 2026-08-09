@@ -11,7 +11,7 @@ KakiSteps SG 把拍照、文字解释、WhatsApp 被动风险提醒、账号恢�
 | 交付面         | 状态   | 说明                                                                                               |
 | -------------- | ------ | -------------------------------------------------------------------------------------------------- |
 | React Web      | 已完成 | Manual Analysis、WhatsApp Guard、提醒、可信联系人、账号、家庭邮箱、设置、中英文和所有恢复/错误状态 |
-| 移动端         | 已完成 | 登录后直接进入拍照优先个人主页；首页/拍照/防护/设置四入口底栏；320px 起无横向溢出                  |
+| 移动端         | 已完成 | 打开即是拍照优先统一首页；首页/拍照/防护/设置四入口底栏；320px 起无横向溢出                        |
 | PWA            | 已完成 | standalone manifest、Apple/any/maskable icons、拍照/Guard shortcuts、静态外壳 service worker       |
 | Fastify API    | 已完成 | 匿名会话、注册登录、SQLite、WebSocket、Zod 边界、同源 SPA、健康检查和错误边界                      |
 | 模型链路       | 已完成 | mock/live provider、文字/视觉输入、JSON 提取、Zod 验证、最多一次 repair、失败返回 `not_analyzed`   |
@@ -45,6 +45,7 @@ sha256:0593546ba8752ee91ffd4772fdae906cb650ff64d620d3269b956b95d5975d8a
 - [主要 API](#主要-api)
 - [自动化验证](#自动化验证)
 - [WorkBuddy Skill 与演示材料](#workbuddy-skill-与演示材料)
+- [PPT 截图资产](#ppt-截图资产)
 - [文档索引](#文档索引)
 
 ## 产品能力
@@ -112,13 +113,15 @@ sha256:0593546ba8752ee91ffd4772fdae906cb650ff64d620d3269b956b95d5975d8a
 - `/account`：查看账号、管理子女/照护者邮箱、退出当前设备。
 - 30 天登录 cookie；账号数据一直保留到用户执行“清除全部数据”。
 
-登录后访问 `/` 会直接进入个人安全主页，不再重复显示首次 Landing。主页优先级为：
+匿名和登录用户访问 `/` 都会直接进入同一个精简首页，不再显示产品 Landing 或重复介绍；登录状态只负责恢复账号与服务端数据。首页优先级为：
 
 1. 大型拍照分析入口。
 2. 上传图片与粘贴文字两个次级入口。
 3. Guard 状态。
 4. 最近提醒。
-5. 家庭邮箱状态。
+5. 账号与家庭邮箱状态。
+
+首页只保留可操作信息：拍照、上传、粘贴、Guard、提醒、账号和低调的 Demo 入口。分析、登录、设置、Guard setup、提醒与可信联系人页面也移除了重复的步骤标签和说明段落；consent、数据处理边界、风险证据、错误原因及破坏性操作确认仍完整保留。全局正文由 20px 收敛到 17px，标题、区块间距与手机卡片同步缩小，但主要触控区继续保持至少 48px。
 
 家庭邮箱只能由当前账号在设置中保存。浏览器发件请求没有任意 `to` 能力，服务器始终解密当前账号保存的固定收件人。
 
@@ -130,7 +133,7 @@ sha256:0593546ba8752ee91ffd4772fdae906cb650ff64d620d3269b956b95d5975d8a
 
 | 入口 | 路由              | 行为                                   |
 | ---- | ----------------- | -------------------------------------- |
-| 首页 | `/`               | 匿名 Landing 或已登录个人主页          |
+| 首页 | `/`               | 统一拍照优先主页及实时状态             |
 | 拍照 | `/analyse/camera` | 突出的圆形相机图标，直接打开拍照流程   |
 | 防护 | `/guard`          | Guard setup、状态和提醒                |
 | 设置 | `/settings`       | 账号、语言、朗读、WhatsApp、数据和清理 |
@@ -628,6 +631,7 @@ Playwright 覆盖：
 
 - `output/playwright/frontend-fidelity/`：reference/app 对照和九视口矩阵（本地生成，默认忽略）。
 - `output/playwright/app-shell/`：最终 mobile/PWA/Docker 截图（本地生成，默认忽略）。
+- `docs/ppt-assets/kakisteps-ui/`：124 张可直接进入 PPT 的手机/桌面 PNG、manifest 和本地画廊（进入 Git）。
 - 详细统计见 [`docs/FRONTEND_FIDELITY_REPORT.md`](docs/FRONTEND_FIDELITY_REPORT.md)。
 
 ## WorkBuddy Skill 与演示材料
@@ -655,6 +659,16 @@ pitch-deck/kakisteps-sg/
   rejected/                       被拒绝版本及原因
 ```
 
+## PPT 截图资产
+
+最终界面另有一套可重复生成的演示资产：
+
+```bash
+pnpm assets:ppt
+```
+
+命令会用独立的 mock/fake 数据目录启动应用，分别在 390×844 和 1440×900 视口抓取 62 个页面/状态，共 124 张 PNG。资产位于 `docs/ppt-assets/kakisteps-ui/`；`manifest.json` 提供中文标题、路由和文件映射，`index.html` 可快速浏览选图。PPT 任务的可复制交接提示词见 [`docs/PPT_SCREENSHOT_HANDOFF_PROMPT.md`](docs/PPT_SCREENSHOT_HANDOFF_PROMPT.md)。
+
 ## 外部人工验证
 
 以下三项依赖部署者的外部凭证或真人账号，不阻塞本地产品完成状态：
@@ -678,6 +692,7 @@ pitch-deck/kakisteps-sg/
 - [WhatsGuard / Baileys 分析](docs/WHATSGUARD_BAILEYS_ANALYSIS.md)
 - [前端 API 可选扩展](docs/FRONTEND_API_GAPS.md)
 - [Pitch deck 交接说明](docs/IMAGEGEN_PITCH_DECK_HANDOFF_PROMPT.md)
+- [PPT 截图资产交接提示词](docs/PPT_SCREENSHOT_HANDOFF_PROMPT.md)
 - [第三方声明](THIRD_PARTY_NOTICES.md)
 
 改写自 WhatsGuard 的文件保留源 commit 与 Apache-2.0 attribution；完整说明及其他依赖许可证见 `THIRD_PARTY_NOTICES.md` 和 `docs/licenses/APACHE-2.0.txt`。

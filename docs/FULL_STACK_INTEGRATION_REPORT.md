@@ -13,7 +13,7 @@
 - QR、WhatsApp 状态、分析状态和新告警只通过 `RealtimeEventSchema` 验证后的 WebSocket 事件进入前端。
 - Manual、Guard、alerts、contacts、settings 和 destructive flows 刷新后均从 SQLite/运行状态恢复。
 - 匿名 owner 可原地升级为注册账号；账号、家庭邮箱、Guard 与 alerts 在新设备登录后从同一 SQLite owner 恢复。
-- 匿名访问 `/` 显示产品 Landing；注册或登录后同一路由改为个人安全主页，刷新继续根据 `session.userAccount` 跳过 Landing。
+- 匿名、注册和登录状态访问 `/` 都显示同一个精简的拍照优先主页；`session.userAccount` 只改变账号/家庭邮箱状态，不切换另一套首页。
 - 生产构建同源提供 standalone PWA manifest、Apple/maskable icons 和静态外壳 service worker；service worker 明确不缓存 API、health 或用户内容。
 - `VITE_ENABLE_DESIGN_STATES` 只在 Playwright server 显式开启；普通 build 和 Docker production bundle 不接受 query synthetic state。
 - 功能和数据边界以现有后端为准；设计稿中超出现有 contract 的能力没有在前端伪造成功。
@@ -31,7 +31,7 @@
 | 分页计数         | 5/100 条上限可能被显示成精确总数                    | 有 `nextCursor` 时显示 `5+` / `100+`，不虚构后端未返回的 total                                                          |
 | 移动端记忆       | 匿名 cookie 过期后无法跨设备恢复                    | 新增 register/login/logout；注册不改变 owner id，新设备登录恢复同一 SQLite owner                                        |
 | 家庭邮箱         | 只有 Web Share/clipboard                            | 账号保存固定加密邮箱；Manual result/owned alert 可主动通过 mock/Resend 发送安全摘要                                     |
-| 登录后首页       | 每次返回 `/` 都重复显示完整 Landing                 | `userAccount` 存在时显示拍照优先个人主页；上传/粘贴为次级操作，下方是 Guard/提醒/家庭邮箱状态                           |
+| 首页层级         | 介绍文案挤占手机首屏                                | 所有用户直接进入统一拍照优先主页；上传/粘贴为次级操作，下方是 Guard、提醒、账号/家庭邮箱状态                            |
 | 移动导航         | 手机依赖顶部汉堡菜单                                | 使用 safe-area 固定 Home/Camera/Guard/Settings dock，Camera 突出，Account 归入 Settings；桌面保留 top navigation        |
 | 语言入口         | 顶栏长期占用一个切换按钮                            | 顶栏只保留品牌/导航；English/简体中文收入 Settings 的紧凑分段控件，仍服务端持久化                                       |
 | 手机安装         | 网站没有可安装应用元数据                            | 增加 standalone manifest、4 组 app/maskable icons、Apple 元数据、camera/Guard shortcuts 和隐私边界明确的 service worker |
@@ -41,7 +41,7 @@
 | 产品能力           | React route / component                         | 权威 API                                                          |
 | ------------------ | ----------------------------------------------- | ----------------------------------------------------------------- |
 | 匿名会话与恢复     | 全局 `SessionBoundary` / `useOwnerSession`      | `POST/GET /api/v1/session`                                        |
-| Landing / 个人主页 | `/` 根据 `session.userAccount` 切换             | session summary、alerts                                           |
+| 统一拍照主页       | `/`                                             | session summary、alerts                                           |
 | 注册账号与登录     | `/account/register`、`login`、`/account`        | register/login/logout；session summary `userAccount`              |
 | 家庭邮箱与发件     | Account、Manual result、alert detail            | child-email update、analysis email、owned-alert email routes      |
 | Consent / settings | Analyse confirm、Guard consent、Settings        | `POST /api/v1/session/consent`；`PUT /api/v1/session/settings`    |
@@ -100,7 +100,7 @@ spa_root=200 deep_route=200 unknown_api=404
 
 ### Docker production browser smoke
 
-- 匿名 `/` 打开 Landing；注册或登录后 `/` 打开个人安全主页，刷新仍不回到 Landing。
+- 匿名、注册或登录后的 `/` 都打开同一个精简拍照主页；刷新恢复账号、Guard 和提醒状态。
 - 设置页切换中文后 `<html lang="zh-CN">`，刷新仍保持。
 - `/manifest.webmanifest`、`/sw.js`、any/maskable icons 均为 200；manifest 为 standalone 且首个 shortcut 直达 `/analyse/camera`。
 - `/analyse/result?designState=high` 在 production build 中不会生成 synthetic high result，而是正常显示“还没有可分析的内容”。

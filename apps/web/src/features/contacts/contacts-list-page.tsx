@@ -44,7 +44,6 @@ export function ContactsListPage() {
           <div className="status-layout mt-2">
             <div>
               <h1 className="mb-0">{t('contacts.title')}</h1>
-              <p className="muted mb-0">{t('contacts.subtitle')}</p>
             </div>
             <ButtonLink variant="accent" small to="/settings/trusted-contacts/add">
               {t('contacts.add')}

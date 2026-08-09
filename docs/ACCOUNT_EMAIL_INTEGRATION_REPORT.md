@@ -8,7 +8,7 @@
 本轮在不替换既有匿名产品链路、Fastify 架构、SQLite owner 隔离和被动 WhatsApp 边界的前提下，完成了：
 
 - 移动端固定四入口导航（首页、拍照、防护、设置）；拍照图标突出并直达相机，账号作为设置子层，桌面继续使用 top navigation。
-- 注册或登录后 `/` 自动显示个人安全主页，不再重复 Landing；首页以大型拍照操作为唯一视觉主入口，上传/粘贴文字为次级操作，再提供 Guard/提醒/家庭邮箱概览。
+- 匿名、注册和登录状态共用 `/` 的精简安全主页，不显示 Landing；首页以大型拍照操作为唯一视觉主入口，上传/粘贴文字为次级操作，再提供 Guard、提醒、账号/家庭邮箱概览。
 - 语言从全局顶栏移入 Settings；生产构建提供 standalone PWA manifest、app/maskable icons 和不缓存 API/用户内容的 service worker。
 - `/account/register`、`/account/login`、`/account` 三类双语移动优先页面。
 - 匿名 owner 原地升级为注册账号，既有 consent、语言、Guard、提醒和可信联系人不迁移、不丢失。
@@ -92,7 +92,7 @@ EMAIL_TIMEOUT_MS=10000
 ## 5. 移动端交互
 
 - 390×844 下显示固定底部四入口，按钮满足 48px 触控下限并包含 safe-area inset。
-- 登录后的个人主页为单列 action-first 布局；核心内容仅比 844px 首屏高约 97px，且无横向 overflow。
+- 统一主页为单列 action-first 布局；390×844 首屏可见拍照、次级输入及主要状态，且无横向 overflow。
 - 登录/注册页面不显示固定底栏，避免软键盘遮挡；输入框使用 `email` input mode 与正确 autocomplete。
 - 账号页可查看登录邮箱、创建日期、登录记忆和家庭邮箱。
 - 结果页未登录时引导注册；已登录但未设置邮箱时引导设置；设置完成后自动返回原 result/alert route。

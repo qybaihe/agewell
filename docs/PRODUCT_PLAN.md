@@ -53,7 +53,7 @@ type AnalysisResult = {
 
 ### Mobile layout
 
-1. **Home** — anonymous users see the product introduction once; signed-in users get a camera-first personal home. The large camera action is primary, upload/text are secondary, and Guard, alerts, and family-email status follow below.
+1. **Home** — every user opens directly into one compact, camera-first home with no introductory landing. The large camera action is primary, upload/text are secondary, and Guard, alerts, and account/family-email status follow below.
 2. **App navigation** — mobile uses a persistent Home/Camera/Guard/Settings dock. Account is inside Settings, and language is changed only in Settings so global chrome stays quiet.
 3. **Review** — preview the input and press one clear Analyse button.
 4. **Thinking** — short progress copy; no technical agent logs.
@@ -70,7 +70,7 @@ type AnalysisResult = {
 - No required login for the demo.
 - No prompt-writing required.
 - English and Simplified Chinese first.
-- Large type, high contrast, generous tap areas, and no more than three primary choices per screen.
+- Readable 17px body type, high contrast, generous tap areas, and no more than three primary choices per screen.
 - Read result aloud through browser speech synthesis, with an obvious replay button.
 - Every uncertain or high-risk result has a human handoff.
 

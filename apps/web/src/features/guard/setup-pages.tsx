@@ -29,19 +29,13 @@ export function GuardOverviewPage() {
       <PageSection id="guard-hero">
         <Container reading>
           <BackLink to="/">{t('common.backHome')}</BackLink>
-          <p className="eyebrow mt-2">{t('guard.overviewEyebrow')}</p>
-          <h1>{t('guard.overviewTitle')}</h1>
-          <p>{t('guard.overviewLead')}</p>
+          <h1 className="mt-2">{t('guard.overviewTitle')}</h1>
           <div className="btn-row mt-3">
             <ButtonLink variant="accent" block to="/guard/setup/how">
               {t('guard.start')}
             </ButtonLink>
           </div>
-        </Container>
-      </PageSection>
-      <PageSection id="guard-does">
-        <Container>
-          <div className="grid-2">
+          <div className="grid-2 mt-4">
             <Card>
               <h3>{t('guard.does')}</h3>
               <Checklist items={[t('guard.does1'), t('guard.does2'), t('guard.does3')]} />
@@ -56,19 +50,6 @@ export function GuardOverviewPage() {
           </div>
         </Container>
       </PageSection>
-      <PageSection>
-        <Container reading>
-          <Card surface>
-            <h3>{t('guard.start')}</h3>
-            <ol className="steps mt-2">
-              <li className="is-active">{t('guard.howTitle')}</li>
-              <li>{t('guard.consentTitle')}</li>
-              <li>{t('guard.nameTitle')}</li>
-              <li>{t('guard.readyTitle')}</li>
-            </ol>
-          </Card>
-        </Container>
-      </PageSection>
     </AppShell>
   )
 }
@@ -80,10 +61,8 @@ export function GuardHowPage() {
       <PageSection id="how-main">
         <Container reading>
           <BackLink to="/guard/setup">{t('common.back')}</BackLink>
-          <p className="eyebrow mt-2">{t('guard.howStep')}</p>
-          <h1>{t('guard.howTitle')}</h1>
-          <p className="muted">{t('guard.howLead')}</p>
-          <div className="stack-lg mt-4">
+          <h1 className="mt-2">{t('guard.howTitle')}</h1>
+          <div className="stack-lg mt-3">
             <div className="answer-block">
               <h3>{t('guard.sentTitle')}</h3>
               <p>{t('guard.sentBody')}</p>
@@ -143,10 +122,8 @@ export function GuardConsentPage() {
       <PageSection id="consent-main">
         <Container reading>
           <BackLink to="/guard/setup/how">{t('common.back')}</BackLink>
-          <p className="eyebrow mt-2">{t('guard.consentStep')}</p>
-          <h1>{t('guard.consentTitle')}</h1>
-          <p className="muted">{t('guard.consentLead')}</p>
-          <form className="mt-4" onSubmit={submit}>
+          <h1 className="mt-2">{t('guard.consentTitle')}</h1>
+          <form className="mt-3" onSubmit={submit}>
             <ConsentCard
               checked={monitoring}
               invalid={submitted && !monitoring}
@@ -228,14 +205,12 @@ export function GuardNamePage() {
       <PageSection id="name-main">
         <Container reading>
           <BackLink to="/guard/setup/consent">{t('common.back')}</BackLink>
-          <p className="eyebrow mt-2">{t('guard.nameStep')}</p>
-          <h1>
+          <h1 className="mt-2">
             {existing
               ? t('guard.relinkNameTitle', { label: existing.label })
               : t('guard.nameTitle')}
           </h1>
-          <p className="muted">{existing ? t('guard.relinkNameLead') : t('guard.nameLead')}</p>
-          <form className="mt-4" onSubmit={submit}>
+          <form className="mt-3" onSubmit={submit}>
             <div className="field">
               <label htmlFor="connection-name">{t('guard.nameLabel')}</label>
               <input

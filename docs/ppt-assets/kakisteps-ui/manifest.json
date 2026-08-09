@@ -1,0 +1,994 @@
+[
+  {
+    "index": 1,
+    "slug": "home",
+    "title": "拍照优先首页",
+    "route": "/",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/01-home.png"
+  },
+  {
+    "index": 2,
+    "slug": "analyse-choose",
+    "title": "选择检查方式",
+    "route": "/analyse",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/02-analyse-choose.png"
+  },
+  {
+    "index": 3,
+    "slug": "analyse-camera",
+    "title": "拍照",
+    "route": "/analyse/camera",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/03-analyse-camera.png"
+  },
+  {
+    "index": 4,
+    "slug": "analyse-upload",
+    "title": "上传图片",
+    "route": "/analyse/upload",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/04-analyse-upload.png"
+  },
+  {
+    "index": 5,
+    "slug": "analyse-text",
+    "title": "粘贴文字",
+    "route": "/analyse/text",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/05-analyse-text.png"
+  },
+  {
+    "index": 6,
+    "slug": "analyse-demo",
+    "title": "Demo 样本",
+    "route": "/analyse/demo",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/06-analyse-demo.png"
+  },
+  {
+    "index": 7,
+    "slug": "analyse-confirm",
+    "title": "确认分析内容",
+    "route": "/analyse/confirm",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/07-analyse-confirm.png"
+  },
+  {
+    "index": 8,
+    "slug": "analyse-progress",
+    "title": "分析进度",
+    "route": "/analyse/progress",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/08-analyse-progress.png"
+  },
+  {
+    "index": 9,
+    "slug": "result-low",
+    "title": "低风险结果",
+    "route": "/analyse/result?designState=low",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/09-result-low.png"
+  },
+  {
+    "index": 10,
+    "slug": "result-medium",
+    "title": "中风险结果",
+    "route": "/analyse/result?designState=medium",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/10-result-medium.png"
+  },
+  {
+    "index": 11,
+    "slug": "result-high",
+    "title": "高风险结果",
+    "route": "/analyse/result?designState=high",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/11-result-high.png"
+  },
+  {
+    "index": 12,
+    "slug": "result-high-actions",
+    "title": "高风险结果操作区",
+    "route": "/analyse/result?designState=high#actions",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/12-result-high-actions.png"
+  },
+  {
+    "index": 13,
+    "slug": "result-uncertain",
+    "title": "低置信度结果",
+    "route": "/analyse/result?designState=uncertain",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/13-result-uncertain.png"
+  },
+  {
+    "index": 14,
+    "slug": "result-failed",
+    "title": "未完成分析结果",
+    "route": "/analyse/result?designState=failed",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/14-result-failed.png"
+  },
+  {
+    "index": 15,
+    "slug": "guard-overview",
+    "title": "WhatsApp 防护介绍",
+    "route": "/guard/setup",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/15-guard-overview.png"
+  },
+  {
+    "index": 16,
+    "slug": "guard-how",
+    "title": "数据处理说明",
+    "route": "/guard/setup/how",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/16-guard-how.png"
+  },
+  {
+    "index": 17,
+    "slug": "guard-consent",
+    "title": "WhatsApp 防护同意",
+    "route": "/guard/setup/consent",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/17-guard-consent.png"
+  },
+  {
+    "index": 18,
+    "slug": "guard-name",
+    "title": "连接命名",
+    "route": "/guard/setup/name",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/18-guard-name.png"
+  },
+  {
+    "index": 19,
+    "slug": "guard-qr-ready",
+    "title": "扫码连接",
+    "route": "/guard/setup/qr",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/19-guard-qr-ready.png"
+  },
+  {
+    "index": 20,
+    "slug": "guard-qr-expired",
+    "title": "二维码过期",
+    "route": "/guard/setup/qr?designState=expired",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/20-guard-qr-expired.png"
+  },
+  {
+    "index": 21,
+    "slug": "guard-qr-preparing",
+    "title": "准备二维码",
+    "route": "/guard/setup/qr",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/21-guard-qr-preparing.png"
+  },
+  {
+    "index": 22,
+    "slug": "guard-connecting",
+    "title": "正在连接 WhatsApp",
+    "route": "/guard/setup/qr",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/22-guard-connecting.png"
+  },
+  {
+    "index": 23,
+    "slug": "guard-connect-failed",
+    "title": "连接失败",
+    "route": "/guard/setup/qr",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/23-guard-connect-failed.png"
+  },
+  {
+    "index": 24,
+    "slug": "guard-success",
+    "title": "WhatsApp 防护开启成功",
+    "route": "/guard/setup/success",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/24-guard-success.png"
+  },
+  {
+    "index": 25,
+    "slug": "guard-dashboard",
+    "title": "防护主页",
+    "route": "/guard",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/25-guard-dashboard.png"
+  },
+  {
+    "index": 26,
+    "slug": "guard-dashboard-paused",
+    "title": "防护暂停",
+    "route": "/guard",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/26-guard-dashboard-paused.png"
+  },
+  {
+    "index": 27,
+    "slug": "guard-dashboard-reconnecting",
+    "title": "防护重连中",
+    "route": "/guard?designState=reconnecting",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/27-guard-dashboard-reconnecting.png"
+  },
+  {
+    "index": 28,
+    "slug": "guard-dashboard-disconnected",
+    "title": "防护连接中断",
+    "route": "/guard?designState=disconnected",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/28-guard-dashboard-disconnected.png"
+  },
+  {
+    "index": 29,
+    "slug": "guard-dashboard-reauth",
+    "title": "防护需要重新扫码",
+    "route": "/guard?designState=reauth",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/29-guard-dashboard-reauth.png"
+  },
+  {
+    "index": 30,
+    "slug": "alerts-empty",
+    "title": "暂无提醒",
+    "route": "/guard/alerts",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/30-alerts-empty.png"
+  },
+  {
+    "index": 31,
+    "slug": "contacts-empty",
+    "title": "暂无可信联系人",
+    "route": "/settings/trusted-contacts",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/31-contacts-empty.png"
+  },
+  {
+    "index": 32,
+    "slug": "contacts-add",
+    "title": "添加可信联系人",
+    "route": "/settings/trusted-contacts/add",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/32-contacts-add.png"
+  },
+  {
+    "index": 33,
+    "slug": "contacts-list",
+    "title": "可信联系人列表",
+    "route": "/settings/trusted-contacts",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/33-contacts-list.png"
+  },
+  {
+    "index": 34,
+    "slug": "contacts-delete",
+    "title": "删除可信联系人",
+    "route": "/settings/trusted-contacts/delete/:contactId",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/34-contacts-delete.png"
+  },
+  {
+    "index": 35,
+    "slug": "alerts-list",
+    "title": "风险提醒列表",
+    "route": "/guard/alerts",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/35-alerts-list.png"
+  },
+  {
+    "index": 36,
+    "slug": "alert-detail",
+    "title": "风险提醒详情",
+    "route": "/guard/alerts/:alertId",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/36-alert-detail.png"
+  },
+  {
+    "index": 37,
+    "slug": "alert-detail-actions",
+    "title": "风险提醒操作区",
+    "route": "/guard/alerts/:alertId#actions",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/37-alert-detail-actions.png"
+  },
+  {
+    "index": 38,
+    "slug": "settings",
+    "title": "设置",
+    "route": "/settings",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/38-settings.png"
+  },
+  {
+    "index": 39,
+    "slug": "settings-whatsapp",
+    "title": "WhatsApp 设置",
+    "route": "/settings#whatsapp",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/39-settings-whatsapp.png"
+  },
+  {
+    "index": 40,
+    "slug": "settings-data",
+    "title": "隐私与数据设置",
+    "route": "/settings#data",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/40-settings-data.png"
+  },
+  {
+    "index": 41,
+    "slug": "settings-careful-actions",
+    "title": "谨慎操作设置",
+    "route": "/settings#careful-actions",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/41-settings-careful-actions.png"
+  },
+  {
+    "index": 42,
+    "slug": "settings-clear-alerts",
+    "title": "清空提醒确认",
+    "route": "/settings/clear-alerts",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/42-settings-clear-alerts.png"
+  },
+  {
+    "index": 43,
+    "slug": "settings-disconnect",
+    "title": "断开 WhatsApp",
+    "route": "/settings/disconnect",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/43-settings-disconnect.png"
+  },
+  {
+    "index": 44,
+    "slug": "settings-erase",
+    "title": "清除全部数据",
+    "route": "/settings/erase",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/44-settings-erase.png"
+  },
+  {
+    "index": 45,
+    "slug": "account-anonymous",
+    "title": "账号入口",
+    "route": "/account",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/45-account-anonymous.png"
+  },
+  {
+    "index": 46,
+    "slug": "account-login",
+    "title": "登录",
+    "route": "/account/login",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/46-account-login.png"
+  },
+  {
+    "index": 47,
+    "slug": "account-register",
+    "title": "注册",
+    "route": "/account/register",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/47-account-register.png"
+  },
+  {
+    "index": 48,
+    "slug": "error-image",
+    "title": "图片错误",
+    "route": "/error/image?reason=size",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/48-error-image.png"
+  },
+  {
+    "index": 49,
+    "slug": "error-model",
+    "title": "模型暂不可用",
+    "route": "/error/model",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/49-error-model.png"
+  },
+  {
+    "index": 50,
+    "slug": "error-offline",
+    "title": "离线状态",
+    "route": "/error/offline",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/50-error-offline.png"
+  },
+  {
+    "index": 51,
+    "slug": "error-rate-limit",
+    "title": "频率限制",
+    "route": "/error/rate-limit",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/51-error-rate-limit.png"
+  },
+  {
+    "index": 52,
+    "slug": "error-reconnecting",
+    "title": "系统重连中",
+    "route": "/error/reconnecting",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/52-error-reconnecting.png"
+  },
+  {
+    "index": 53,
+    "slug": "error-session",
+    "title": "会话恢复",
+    "route": "/error/session",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/53-error-session.png"
+  },
+  {
+    "index": 54,
+    "slug": "error-not-found",
+    "title": "页面不存在",
+    "route": "/not-a-real-page",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/54-error-not-found.png"
+  },
+  {
+    "index": 55,
+    "slug": "home-signed-in",
+    "title": "登录后的首页",
+    "route": "/",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/55-home-signed-in.png"
+  },
+  {
+    "index": 56,
+    "slug": "account-signed-in",
+    "title": "账号与家庭邮箱",
+    "route": "/account",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/56-account-signed-in.png"
+  },
+  {
+    "index": 57,
+    "slug": "account-family-email",
+    "title": "家庭邮箱设置",
+    "route": "/account#family-email",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/57-account-family-email.png"
+  },
+  {
+    "index": 58,
+    "slug": "settings-signed-in",
+    "title": "登录后的设置",
+    "route": "/settings",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/58-settings-signed-in.png"
+  },
+  {
+    "index": 59,
+    "slug": "result-high-family-email",
+    "title": "可发给家人的高风险结果",
+    "route": "/analyse/result?designState=high",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/59-result-high-family-email.png"
+  },
+  {
+    "index": 60,
+    "slug": "result-high-family-email-actions",
+    "title": "家庭邮箱结果操作区",
+    "route": "/analyse/result?designState=high#actions",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/60-result-high-family-email-actions.png"
+  },
+  {
+    "index": 61,
+    "slug": "alert-detail-family-email",
+    "title": "可发给家人的风险提醒",
+    "route": "/guard/alerts/:alertId",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/61-alert-detail-family-email.png"
+  },
+  {
+    "index": 62,
+    "slug": "alert-detail-family-email-actions",
+    "title": "家庭邮箱提醒操作区",
+    "route": "/guard/alerts/:alertId#actions",
+    "viewport": "mobile-390x844",
+    "file": "mobile-390x844/62-alert-detail-family-email-actions.png"
+  },
+  {
+    "index": 1,
+    "slug": "home",
+    "title": "拍照优先首页",
+    "route": "/",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/01-home.png"
+  },
+  {
+    "index": 2,
+    "slug": "analyse-choose",
+    "title": "选择检查方式",
+    "route": "/analyse",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/02-analyse-choose.png"
+  },
+  {
+    "index": 3,
+    "slug": "analyse-camera",
+    "title": "拍照",
+    "route": "/analyse/camera",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/03-analyse-camera.png"
+  },
+  {
+    "index": 4,
+    "slug": "analyse-upload",
+    "title": "上传图片",
+    "route": "/analyse/upload",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/04-analyse-upload.png"
+  },
+  {
+    "index": 5,
+    "slug": "analyse-text",
+    "title": "粘贴文字",
+    "route": "/analyse/text",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/05-analyse-text.png"
+  },
+  {
+    "index": 6,
+    "slug": "analyse-demo",
+    "title": "Demo 样本",
+    "route": "/analyse/demo",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/06-analyse-demo.png"
+  },
+  {
+    "index": 7,
+    "slug": "analyse-confirm",
+    "title": "确认分析内容",
+    "route": "/analyse/confirm",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/07-analyse-confirm.png"
+  },
+  {
+    "index": 8,
+    "slug": "analyse-progress",
+    "title": "分析进度",
+    "route": "/analyse/progress",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/08-analyse-progress.png"
+  },
+  {
+    "index": 9,
+    "slug": "result-low",
+    "title": "低风险结果",
+    "route": "/analyse/result?designState=low",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/09-result-low.png"
+  },
+  {
+    "index": 10,
+    "slug": "result-medium",
+    "title": "中风险结果",
+    "route": "/analyse/result?designState=medium",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/10-result-medium.png"
+  },
+  {
+    "index": 11,
+    "slug": "result-high",
+    "title": "高风险结果",
+    "route": "/analyse/result?designState=high",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/11-result-high.png"
+  },
+  {
+    "index": 12,
+    "slug": "result-high-actions",
+    "title": "高风险结果操作区",
+    "route": "/analyse/result?designState=high#actions",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/12-result-high-actions.png"
+  },
+  {
+    "index": 13,
+    "slug": "result-uncertain",
+    "title": "低置信度结果",
+    "route": "/analyse/result?designState=uncertain",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/13-result-uncertain.png"
+  },
+  {
+    "index": 14,
+    "slug": "result-failed",
+    "title": "未完成分析结果",
+    "route": "/analyse/result?designState=failed",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/14-result-failed.png"
+  },
+  {
+    "index": 15,
+    "slug": "guard-overview",
+    "title": "WhatsApp 防护介绍",
+    "route": "/guard/setup",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/15-guard-overview.png"
+  },
+  {
+    "index": 16,
+    "slug": "guard-how",
+    "title": "数据处理说明",
+    "route": "/guard/setup/how",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/16-guard-how.png"
+  },
+  {
+    "index": 17,
+    "slug": "guard-consent",
+    "title": "WhatsApp 防护同意",
+    "route": "/guard/setup/consent",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/17-guard-consent.png"
+  },
+  {
+    "index": 18,
+    "slug": "guard-name",
+    "title": "连接命名",
+    "route": "/guard/setup/name",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/18-guard-name.png"
+  },
+  {
+    "index": 19,
+    "slug": "guard-qr-ready",
+    "title": "扫码连接",
+    "route": "/guard/setup/qr",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/19-guard-qr-ready.png"
+  },
+  {
+    "index": 20,
+    "slug": "guard-qr-expired",
+    "title": "二维码过期",
+    "route": "/guard/setup/qr?designState=expired",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/20-guard-qr-expired.png"
+  },
+  {
+    "index": 21,
+    "slug": "guard-qr-preparing",
+    "title": "准备二维码",
+    "route": "/guard/setup/qr",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/21-guard-qr-preparing.png"
+  },
+  {
+    "index": 22,
+    "slug": "guard-connecting",
+    "title": "正在连接 WhatsApp",
+    "route": "/guard/setup/qr",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/22-guard-connecting.png"
+  },
+  {
+    "index": 23,
+    "slug": "guard-connect-failed",
+    "title": "连接失败",
+    "route": "/guard/setup/qr",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/23-guard-connect-failed.png"
+  },
+  {
+    "index": 24,
+    "slug": "guard-success",
+    "title": "WhatsApp 防护开启成功",
+    "route": "/guard/setup/success",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/24-guard-success.png"
+  },
+  {
+    "index": 25,
+    "slug": "guard-dashboard",
+    "title": "防护主页",
+    "route": "/guard",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/25-guard-dashboard.png"
+  },
+  {
+    "index": 26,
+    "slug": "guard-dashboard-paused",
+    "title": "防护暂停",
+    "route": "/guard",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/26-guard-dashboard-paused.png"
+  },
+  {
+    "index": 27,
+    "slug": "guard-dashboard-reconnecting",
+    "title": "防护重连中",
+    "route": "/guard?designState=reconnecting",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/27-guard-dashboard-reconnecting.png"
+  },
+  {
+    "index": 28,
+    "slug": "guard-dashboard-disconnected",
+    "title": "防护连接中断",
+    "route": "/guard?designState=disconnected",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/28-guard-dashboard-disconnected.png"
+  },
+  {
+    "index": 29,
+    "slug": "guard-dashboard-reauth",
+    "title": "防护需要重新扫码",
+    "route": "/guard?designState=reauth",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/29-guard-dashboard-reauth.png"
+  },
+  {
+    "index": 30,
+    "slug": "alerts-empty",
+    "title": "暂无提醒",
+    "route": "/guard/alerts",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/30-alerts-empty.png"
+  },
+  {
+    "index": 31,
+    "slug": "contacts-empty",
+    "title": "暂无可信联系人",
+    "route": "/settings/trusted-contacts",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/31-contacts-empty.png"
+  },
+  {
+    "index": 32,
+    "slug": "contacts-add",
+    "title": "添加可信联系人",
+    "route": "/settings/trusted-contacts/add",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/32-contacts-add.png"
+  },
+  {
+    "index": 33,
+    "slug": "contacts-list",
+    "title": "可信联系人列表",
+    "route": "/settings/trusted-contacts",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/33-contacts-list.png"
+  },
+  {
+    "index": 34,
+    "slug": "contacts-delete",
+    "title": "删除可信联系人",
+    "route": "/settings/trusted-contacts/delete/:contactId",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/34-contacts-delete.png"
+  },
+  {
+    "index": 35,
+    "slug": "alerts-list",
+    "title": "风险提醒列表",
+    "route": "/guard/alerts",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/35-alerts-list.png"
+  },
+  {
+    "index": 36,
+    "slug": "alert-detail",
+    "title": "风险提醒详情",
+    "route": "/guard/alerts/:alertId",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/36-alert-detail.png"
+  },
+  {
+    "index": 37,
+    "slug": "alert-detail-actions",
+    "title": "风险提醒操作区",
+    "route": "/guard/alerts/:alertId#actions",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/37-alert-detail-actions.png"
+  },
+  {
+    "index": 38,
+    "slug": "settings",
+    "title": "设置",
+    "route": "/settings",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/38-settings.png"
+  },
+  {
+    "index": 39,
+    "slug": "settings-whatsapp",
+    "title": "WhatsApp 设置",
+    "route": "/settings#whatsapp",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/39-settings-whatsapp.png"
+  },
+  {
+    "index": 40,
+    "slug": "settings-data",
+    "title": "隐私与数据设置",
+    "route": "/settings#data",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/40-settings-data.png"
+  },
+  {
+    "index": 41,
+    "slug": "settings-careful-actions",
+    "title": "谨慎操作设置",
+    "route": "/settings#careful-actions",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/41-settings-careful-actions.png"
+  },
+  {
+    "index": 42,
+    "slug": "settings-clear-alerts",
+    "title": "清空提醒确认",
+    "route": "/settings/clear-alerts",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/42-settings-clear-alerts.png"
+  },
+  {
+    "index": 43,
+    "slug": "settings-disconnect",
+    "title": "断开 WhatsApp",
+    "route": "/settings/disconnect",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/43-settings-disconnect.png"
+  },
+  {
+    "index": 44,
+    "slug": "settings-erase",
+    "title": "清除全部数据",
+    "route": "/settings/erase",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/44-settings-erase.png"
+  },
+  {
+    "index": 45,
+    "slug": "account-anonymous",
+    "title": "账号入口",
+    "route": "/account",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/45-account-anonymous.png"
+  },
+  {
+    "index": 46,
+    "slug": "account-login",
+    "title": "登录",
+    "route": "/account/login",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/46-account-login.png"
+  },
+  {
+    "index": 47,
+    "slug": "account-register",
+    "title": "注册",
+    "route": "/account/register",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/47-account-register.png"
+  },
+  {
+    "index": 48,
+    "slug": "error-image",
+    "title": "图片错误",
+    "route": "/error/image?reason=size",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/48-error-image.png"
+  },
+  {
+    "index": 49,
+    "slug": "error-model",
+    "title": "模型暂不可用",
+    "route": "/error/model",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/49-error-model.png"
+  },
+  {
+    "index": 50,
+    "slug": "error-offline",
+    "title": "离线状态",
+    "route": "/error/offline",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/50-error-offline.png"
+  },
+  {
+    "index": 51,
+    "slug": "error-rate-limit",
+    "title": "频率限制",
+    "route": "/error/rate-limit",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/51-error-rate-limit.png"
+  },
+  {
+    "index": 52,
+    "slug": "error-reconnecting",
+    "title": "系统重连中",
+    "route": "/error/reconnecting",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/52-error-reconnecting.png"
+  },
+  {
+    "index": 53,
+    "slug": "error-session",
+    "title": "会话恢复",
+    "route": "/error/session",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/53-error-session.png"
+  },
+  {
+    "index": 54,
+    "slug": "error-not-found",
+    "title": "页面不存在",
+    "route": "/not-a-real-page",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/54-error-not-found.png"
+  },
+  {
+    "index": 55,
+    "slug": "home-signed-in",
+    "title": "登录后的首页",
+    "route": "/",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/55-home-signed-in.png"
+  },
+  {
+    "index": 56,
+    "slug": "account-signed-in",
+    "title": "账号与家庭邮箱",
+    "route": "/account",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/56-account-signed-in.png"
+  },
+  {
+    "index": 57,
+    "slug": "account-family-email",
+    "title": "家庭邮箱设置",
+    "route": "/account#family-email",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/57-account-family-email.png"
+  },
+  {
+    "index": 58,
+    "slug": "settings-signed-in",
+    "title": "登录后的设置",
+    "route": "/settings",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/58-settings-signed-in.png"
+  },
+  {
+    "index": 59,
+    "slug": "result-high-family-email",
+    "title": "可发给家人的高风险结果",
+    "route": "/analyse/result?designState=high",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/59-result-high-family-email.png"
+  },
+  {
+    "index": 60,
+    "slug": "result-high-family-email-actions",
+    "title": "家庭邮箱结果操作区",
+    "route": "/analyse/result?designState=high#actions",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/60-result-high-family-email-actions.png"
+  },
+  {
+    "index": 61,
+    "slug": "alert-detail-family-email",
+    "title": "可发给家人的风险提醒",
+    "route": "/guard/alerts/:alertId",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/61-alert-detail-family-email.png"
+  },
+  {
+    "index": 62,
+    "slug": "alert-detail-family-email-actions",
+    "title": "家庭邮箱提醒操作区",
+    "route": "/guard/alerts/:alertId#actions",
+    "viewport": "desktop-1440x900",
+    "file": "desktop-1440x900/62-alert-detail-family-email-actions.png"
+  }
+]

@@ -70,7 +70,6 @@ export function AlertsListPage() {
           <div className="status-layout mt-2">
             <div>
               <h1 className="mb-0">{t('alerts.title')}</h1>
-              <p className="muted mb-0">{t('alerts.newest', { count: uniqueAlerts.length })}</p>
             </div>
             <ButtonLink variant="ghost" small to="/settings/clear-alerts">
               {t('alerts.clear')}

@@ -13,15 +13,9 @@ export function AnalyseChoosePage() {
   return (
     <AppShell>
       <PageSection id="choose-intro">
-        <Container reading>
-          <BackLink to="/">{t('common.backHome')}</BackLink>
-          <p className="eyebrow mt-2">{t('analyse.chooseStep')}</p>
-          <h1>{t('analyse.chooseTitle')}</h1>
-          <p className="muted">{t('analyse.chooseLead')}</p>
-        </Container>
-      </PageSection>
-      <PageSection id="choose-options">
         <Container reading className="stack-lg">
+          <BackLink to="/">{t('common.backHome')}</BackLink>
+          <h1>{t('analyse.chooseTitle')}</h1>
           <ChoiceLink
             to="/analyse/camera"
             icon={<CameraIcon />}

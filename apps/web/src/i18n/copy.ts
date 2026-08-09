@@ -28,7 +28,7 @@ export const en = {
   'common.done': 'Done',
   'common.yes': 'Yes',
   'common.no': 'No',
-  'footer.privacy': 'Your data stays with your private session or signed-in account.',
+  'footer.privacy': 'Private by default.',
 
   'home.eyebrow': 'AI safety companion · Singapore',
   'home.title': 'One message or photo. One clear and safe next step.',
@@ -78,6 +78,7 @@ export const en = {
   'home.cameraPrimaryTitle': 'Take a photo',
   'home.cameraPrimaryBody':
     'Point your camera at a letter, label or suspicious message. We will turn it into one clear next step.',
+  'home.cameraKinds': 'Message · letter · label',
   'home.quickUpload': 'Upload',
   'home.quickText': 'Paste text',
   'home.dashboardOverview': 'Your safety overview',
@@ -87,6 +88,8 @@ export const en = {
   'home.dashboardLatestFrom': 'Latest from {sender}',
   'home.dashboardFamilyReady': 'Family email ready',
   'home.dashboardFamilyMissing': 'Add a family email',
+  'home.accountTitle': 'Account',
+  'home.accountSignIn': 'Sign in or create account',
 
   'analyse.chooseStep': 'Step 1 of 4 · Manual analysis',
   'analyse.chooseTitle': 'What would you like to check?',
@@ -696,7 +699,7 @@ export const zh: Record<CopyKey, string> = {
   'common.done': '完成',
   'common.yes': '是',
   'common.no': '否',
-  'footer.privacy': '您的数据只属于当前私人会话或已登录账号。',
+  'footer.privacy': '默认保护隐私。',
 
   'home.eyebrow': '新加坡 AI 安全助手',
   'home.title': '一条消息或一张照片。一个清楚、安全的下一步。',
@@ -738,6 +741,7 @@ export const zh: Record<CopyKey, string> = {
   'home.cameraPrimaryEyebrow': '最快的检查方式',
   'home.cameraPrimaryTitle': '拍照检查',
   'home.cameraPrimaryBody': '对准信件、标签或可疑消息拍照，我们会把内容变成一个清楚的下一步。',
+  'home.cameraKinds': '消息 · 信件 · 标签',
   'home.quickUpload': '上传',
   'home.quickText': '粘贴文字',
   'home.dashboardOverview': '您的安全概览',
@@ -747,6 +751,8 @@ export const zh: Record<CopyKey, string> = {
   'home.dashboardLatestFrom': '最近来自 {sender}',
   'home.dashboardFamilyReady': '家庭邮箱已就绪',
   'home.dashboardFamilyMissing': '添加家庭邮箱',
+  'home.accountTitle': '账号',
+  'home.accountSignIn': '登录或创建账号',
 
   'analyse.chooseStep': '第 1 步，共 4 步 · 手动分析',
   'analyse.chooseTitle': '您想检查什么？',

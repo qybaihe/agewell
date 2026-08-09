@@ -82,8 +82,7 @@ export function ConfirmPage() {
           >
             {t('analyse.startOver')}
           </Button>
-          <p className="eyebrow mt-2">{t('analyse.confirmStep')}</p>
-          <h1>{t('analyse.confirmTitle')}</h1>
+          <h1 className="mt-2">{t('analyse.confirmTitle')}</h1>
 
           <Card className="mt-3">
             <div className="alert-row__top">

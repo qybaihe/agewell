@@ -19,6 +19,7 @@
     "test:web": "pnpm --filter @kakisteps/web test",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "assets:ppt": "playwright test --config=playwright.ppt.config.ts",
     "build": "pnpm -r build",
     "docker:up": "docker compose up --build",
     "skill:validate": "node skills/kakisteps-workbuddy/scripts/validate-fixtures.mjs"

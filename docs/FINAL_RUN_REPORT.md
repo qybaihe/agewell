@@ -8,7 +8,7 @@
 
 项目现为可运行、可演示、可部署的全 TypeScript 产品：
 
-- `apps/web`：React/Vite 老人端 Web，完整承接原 46 个设计页面/状态并新增账号/登录/注册/家庭邮箱和登录后个人主页，包含精简移动导航、Manual Analysis、Guard、alerts、settings、可信联系人及所有系统状态。
+- `apps/web`：React/Vite 老人端 Web，完整承接原 46 个设计页面/状态并新增账号/登录/注册、家庭邮箱和统一拍照优先主页，包含精简移动导航、Manual Analysis、Guard、alerts、settings、可信联系人及所有系统状态。
 - `apps/api`：Fastify、SQLite、匿名/注册 owner、scrypt 登录、多设备 session、加密家庭邮箱、mock/Resend 发件、consent、WebSocket、静态 SPA、fake/real Baileys lifecycle。
 - `packages/domain`：跨 REST、WebSocket、模型边界共享的 Zod contracts。
 - `packages/agent-core`：双语 Prompt、OpenAI-compatible text/vision、JSON repair、风险、allowlist、脱敏。
@@ -48,7 +48,7 @@ consent → account → owner-only 内存 QR → Linked Devices → `messages.up
 
 ## 3. Web 功能与页面
 
-- `/`：匿名用户看到首次 Landing；注册/登录用户直接看到拍照优先的个人安全主页，上传/粘贴为次级入口，下方是 Guard/alerts/家庭邮箱概览。
+- `/`：所有用户直接看到统一的拍照优先主页，不经过 Landing；上传/粘贴为次级入口，下方是 Guard、alerts、账号/家庭邮箱概览。
 - `/analyse/*`：输入方式、camera capture、upload、text、demo、confirm、progress、low/medium/high/uncertain/not-analyzed。
 - `/guard/setup/*`：说明、双 consent、名称、QR loading/scan/expired、connecting、success/failure。
 - `/guard`：idle/listening/paused/reconnecting/disconnected/auth failure、demo injection、分页 alerts。
@@ -59,7 +59,7 @@ consent → account → owner-only 内存 QR → Linked Devices → `messages.up
 
 英文和简体中文均来自集中 copy mapping；语言持久化到 session。结果支持 speech synthesis、停止朗读、RFC 5545 风格 `.ics`、Web Share/clipboard/用户发起的 `wa.me` fallback、ScamShield 1799 及服务端 official allowlist。
 
-390×844 与 1280×800 使用相同 routes/components；手机显示 safe-area 固定首页/拍照/防护/设置四入口，拍照为突出的中心操作，账号纳入设置层级，语言切换只出现在设置页。登录表单使用移动邮箱键盘和正确 autocomplete。注册/登录默认返回个人主页，刷新后继续跳过 Landing。Manifest、maskable/app icons、Apple 元数据和只缓存静态外壳的 service worker 使部署站点可从手机主屏幕 standalone 打开。Playwright 验证核心路由无横向溢出、skip link 和键盘焦点。风险及连接状态均有非颜色文字表达；QR、loading、empty、error、success、confirmation 有语义文本/live region。
+390×844 与 1280×800 使用相同 routes/components；手机显示 safe-area 固定首页/拍照/防护/设置四入口，拍照为突出的中心操作，账号纳入设置层级，语言切换只出现在设置页。匿名、注册和登录状态共用精简首页，正文为 17px，重复步骤标签与介绍段落已移除，触控区仍至少 48px。登录表单使用移动邮箱键盘和正确 autocomplete。Manifest、maskable/app icons、Apple 元数据和只缓存静态外壳的 service worker 使部署站点可从手机主屏幕 standalone 打开。Playwright 验证核心路由无横向溢出、skip link 和键盘焦点。风险及连接状态均有非颜色文字表达；QR、loading、empty、error、success、confirmation 有语义文本/live region。
 
 联合前端以现有 Fastify/domain contract 为权威：unlink 后 `status=idle` 会回到 setup；重新链接复用后端保存的 account label 与 Trusted Contacts；刷新丢失的内存 QR 会通过既有 connect contract 获取新码；consent review 会恢复已同意状态并返回 Settings；session language 同步到 `<html lang>`。详细 route/API/event 矩阵见 `docs/FULL_STACK_INTEGRATION_REPORT.md`。
 

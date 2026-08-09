@@ -137,10 +137,8 @@ export function ProgressPage() {
     <AppShell showNav={false}>
       <PageSection id="progress-main">
         <Container reading className="center">
-          <p className="eyebrow">{t('analyse.progressStep')}</p>
           <h1>{t('analyse.progressTitle')}</h1>
-          <p className="muted">{t('analyse.progressLead')}</p>
-          <div className="mt-4 mb-4">
+          <div className="mt-3 mb-4">
             <Spinner label={t('analyse.progressTitle')} />
           </div>
           <Card className="text-left">
