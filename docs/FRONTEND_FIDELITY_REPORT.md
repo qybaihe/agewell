@@ -150,7 +150,7 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 
 最终前端验证包括：
 
-- **Vitest：** 11 files / 52 tests；覆盖 API recovery/schema、账号注册/家庭邮箱、invalid payload、realtime reconnect、offline/online、i18n、ICS/share、risk/status variants、forms/QR/progress、safe-focus dialog、Manual input、camera error semantics、五类结果、rate-limit route 和 route integration。
+- **Vitest：** 11 files / 53 tests；覆盖 API recovery/schema、账号注册/家庭邮箱、invalid payload、realtime reconnect、offline/online、i18n、ICS/share、risk/status variants、forms/QR/progress、safe-focus dialog、Manual input、camera error semantics、五类结果、rate-limit route 和 route integration。
 - **Playwright functional：** 20 个场景，mobile 与 desktop 双项目；覆盖 camera-first home/dock、Settings 语言持久化、standalone manifest/icons/service worker 静态缓存边界、manual text/image、五类 result、QR expiry/replacement/refresh、unlink 后 re-link、fake scan、safe/scam realtime、五种 dashboard state、filters/dismiss/false alarm、contacts、consent review、destructive operations、keyboard/dialog 和九视口。
 - **Playwright visual：** 1 个 serial evidence workflow，在 desktop project 生成 133 张截图与 geometry comparison；mobile project 有意 skip 避免重复产物。
 - **Build：** TypeScript strict check + Vite production build；Inter 本地 assets、route chunks 和无 source map production bundle。
@@ -159,7 +159,7 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 | ---------------- | ---: | ------------------------------------------------------------------------------------------------ |
 | `pnpm lint`      |    0 | 全仓 ESLint 通过                                                                                 |
 | `pnpm typecheck` |    0 | 6 个运行 workspace strict TypeScript 通过                                                        |
-| `pnpm test`      |    0 | core 20 files / 115 tests；Web 11 files / 52 tests                                               |
+| `pnpm test`      |    0 | core 20 files / 115 tests；Web 11 files / 53 tests                                               |
 | `pnpm build`     |    0 | 全 workspace build 通过；Web route chunks 与本地 Inter assets 生成成功                           |
 | `pnpm test:e2e`  |    0 | 40 passed / 2 intentional skips；mobile/desktop 功能流、desktop visual evidence 和九视口矩阵通过 |
 

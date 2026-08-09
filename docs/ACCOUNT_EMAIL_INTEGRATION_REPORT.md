@@ -102,7 +102,7 @@ EMAIL_TIMEOUT_MS=10000
 ## 6. 自动验证
 
 - Core：20 files / 115 tests。
-- Web：11 files / 52 tests。
+- Web：11 files / 53 tests。
 - Playwright：40 passed / 2 intentional skips，mobile 390×844 与 desktop 1280×800 均覆盖账号注册、家庭邮箱、mock 发件、刷新、logout/login 恢复、PWA 元数据与新的移动导航/语言层级。
 - 九视口 overflow matrix 继续通过。
 - `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:e2e`、`pnpm build` 均通过。

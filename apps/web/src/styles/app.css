@@ -1888,6 +1888,11 @@ button {
   font-size: var(--fs-caption);
   font-weight: 700;
 }
+.live-banner--offline {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
 
 .image-preview {
   border: var(--bw) solid var(--border);

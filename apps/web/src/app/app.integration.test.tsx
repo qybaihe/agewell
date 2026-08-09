@@ -200,6 +200,20 @@ describe('application routes and live product copy', () => {
     )
   })
 
+  it('keeps the current screen visible while an offline banner reports connectivity', async () => {
+    renderPath('/')
+    expect(await screen.findByRole('heading', { name: /One message or photo/ })).toBeVisible()
+
+    fireEvent(window, new Event('offline'))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'You are offline. Checks and live alerts will resume when the connection returns.'
+    )
+    expect(screen.getByRole('heading', { name: /One message or photo/ })).toBeVisible()
+
+    fireEvent(window, new Event('online'))
+    await waitFor(() => expect(screen.queryByText(/You are offline/)).not.toBeInTheDocument())
+  })
+
   it('registers into the personal home, skips the landing, and saves a child email', async () => {
     const user = userEvent.setup()
     renderPath('/account/register')

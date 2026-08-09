@@ -86,7 +86,7 @@ consent → account → owner-only 内存 QR → Linked Devices → `messages.up
 | `pnpm install --frozen-lockfile`                | 2026-08-09 |    0 | lockfile 无漂移                                                                 |
 | `pnpm lint`                                     | 2026-08-09 |    0 | ESLint 全仓通过                                                                 |
 | `pnpm typecheck`                                | 2026-08-09 |    0 | 6 个运行 workspace strict TS 通过                                               |
-| `pnpm test`                                     | 2026-08-09 |    0 | core 20 files / 115 tests；Web 11 files / 52 tests                              |
+| `pnpm test`                                     | 2026-08-09 |    0 | core 20 files / 115 tests；Web 11 files / 53 tests                              |
 | `pnpm test:e2e`                                 | 2026-08-09 |    0 | 40 passed / 2 intentional skips；mobile + desktop + visual evidence + 九视口    |
 | `pnpm build`                                    | 2026-08-09 |    0 | Web Vite build + 157.74 KB bundled API entry                                    |
 | `pnpm dev` + HTTP smoke                         | 2026-08-09 |    0 | API `:3000`、Web `:5173`、Vite `/health`/`/api` proxy 可用                      |
@@ -100,7 +100,7 @@ Docker 首次 clean build 暴露 `better-sqlite3` 在 arm64 Node 22 缺少编译
 ### 测试统计与覆盖
 
 - **Core unit/integration：115**：domain schema、REST boundaries、consent、注册/login/logout、多设备 owner 恢复、scrypt/邮箱密文、固定收件人、mock email、provider/repair、redaction、risk、history、filter、ownership、privacy migration、lifecycle、passive interface、WebSocket isolation、image failures。
-- **Web unit/component/integration：52**：session recovery、账号注册/家庭邮箱、API contracts、text/image validation、low/medium/high/uncertain/failure、i18n、ICS、share、WebSocket reconnect/invalid drop/offline-online、risk/status semantics、QR/progress/forms、camera semantics、rate-limit route、safe-focus confirmations、完整 route integration。
+- **Web unit/component/integration：53**：session recovery、账号注册/家庭邮箱、API contracts、text/image validation、low/medium/high/uncertain/failure、i18n、ICS、share、WebSocket reconnect/invalid drop/offline-online、risk/status semantics、QR/progress/forms、camera semantics、rate-limit route、safe-focus confirmations、完整 route integration。
 - **Playwright：40 passed / 2 intentional skips**：20 条功能/响应式场景分别覆盖 mobile 与 desktop，另有 desktop-only visual evidence workflow；新增拍照优先主页、四级 dock、设置内语言持久化、standalone manifest/maskable icon/service worker 静态缓存边界，并继续覆盖账号注册、家庭邮箱、结果发件、刷新、logout/login、manual text/image、五类 result、consent/QR/link/refresh/relink、safe/scam realtime、全部 Guard 状态、alerts/contacts/destructive flows、键盘/dialog 和九视口 overflow。
 
 CI/E2E 不依赖 live key、真实 WhatsApp 或人工扫码。

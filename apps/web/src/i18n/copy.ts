@@ -618,6 +618,8 @@ export const en = {
   'system.offlineTitle': 'No internet connection',
   'system.offlineBody':
     'Analysis, WhatsApp Guard updates and new alerts pause until the connection returns.',
+  'system.offlineBanner':
+    'You are offline. Checks and live alerts will resume when the connection returns.',
   'system.reconnectingEyebrow': 'System state · Service',
   'system.reconnectingTitle': 'Reconnecting to the service…',
   'system.reconnectingBody':
@@ -1229,6 +1231,7 @@ export const zh: Record<CopyKey, string> = {
   'system.offlineEyebrow': '系统状态 · 网络',
   'system.offlineTitle': '没有网络连接',
   'system.offlineBody': '分析、WhatsApp 防护更新和新提醒会暂停，直到网络恢复。',
+  'system.offlineBanner': '当前处于离线状态。网络恢复后，检查和实时提醒会自动继续。',
   'system.reconnectingEyebrow': '系统状态 · 服务',
   'system.reconnectingTitle': '正在重新连接服务…',
   'system.reconnectingBody': '实时连接暂时中断，通常会在数秒内自行恢复；已保存数据不受影响。',

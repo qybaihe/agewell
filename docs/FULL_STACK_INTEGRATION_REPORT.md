@@ -78,7 +78,7 @@ API client 暴露的每个路径在 `apps/api/src/app.ts` 都有对应 route；�
 | `pnpm install --frozen-lockfile`     | Exit 0；lockfile 无漂移                                                                       |
 | `pnpm lint`                          | Exit 0                                                                                        |
 | `pnpm typecheck`                     | Exit 0；6 个运行 workspace                                                                    |
-| `pnpm test`                          | Exit 0；Core 20 files / 115 tests；Web 11 files / 52 tests                                    |
+| `pnpm test`                          | Exit 0；Core 20 files / 115 tests；Web 11 files / 53 tests                                    |
 | `pnpm build`                         | Exit 0；Web production chunks + API 157.74 KB entry                                           |
 | `pnpm test:e2e`                      | Exit 0；40 passed / 2 intentional skips，mobile + desktop                                     |
 | `pnpm skill:validate`                | Exit 0；4 fixtures、无 bundled secrets                                                        |

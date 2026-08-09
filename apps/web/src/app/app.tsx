@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { SessionBoundary } from '../components/layout/session-boundary'
 import { LoadingPage } from '../components/ui/primitives'
 import { useI18n } from '../i18n/i18n-provider'
@@ -15,22 +15,6 @@ const AccountFeature = lazy(() => import('../features/account/account-feature'))
 const SystemStatePage = lazy(() => import('../features/system/system-state-page'))
 const NotFoundPage = lazy(() => import('../features/system/not-found-page'))
 
-function NetworkRouteSync() {
-  const location = useLocation()
-  const navigate = useNavigate()
-  useEffect(() => {
-    const onOffline = () => {
-      if (!location.pathname.startsWith('/error/')) {
-        navigate('/error/offline', { state: { from: location.pathname }, replace: false })
-      }
-    }
-    window.addEventListener('offline', onOffline)
-    if (!navigator.onLine) onOffline()
-    return () => window.removeEventListener('offline', onOffline)
-  }, [location.pathname, navigate])
-  return null
-}
-
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -44,7 +28,6 @@ export default function App() {
   return (
     <SessionBoundary>
       <AnalyseProvider>
-        <NetworkRouteSync />
         <ScrollToTop />
         <Suspense fallback={<LoadingPage label={t('common.loading')} />}>
           <Routes>

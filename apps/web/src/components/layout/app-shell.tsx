@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useI18n } from '../../i18n/i18n-provider'
 import { useRealtime } from '../../app/realtime-provider'
@@ -150,6 +150,36 @@ export function PageFooter({ children }: { children?: ReactNode }) {
   )
 }
 
+function ConnectivityBanner({ reconnecting }: { reconnecting: boolean }) {
+  const { t } = useI18n()
+  const [online, setOnline] = useState(() => navigator.onLine)
+
+  useEffect(() => {
+    const onOnline = () => setOnline(true)
+    const onOffline = () => setOnline(false)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
+  }, [])
+
+  if (!online)
+    return (
+      <div className="live-banner live-banner--offline" role="alert">
+        {t('system.offlineBanner')}
+      </div>
+    )
+  if (reconnecting)
+    return (
+      <div className="live-banner" role="status">
+        {t('system.reconnectingTitle')}
+      </div>
+    )
+  return null
+}
+
 export function AppShell({
   children,
   showNav = true,
@@ -168,11 +198,7 @@ export function AppShell({
         {t('a11y.skip')}
       </a>
       <TopBar showNav={showNav} />
-      {showRealtimeBanner ? (
-        <div className="live-banner" role="status">
-          {t('system.reconnectingTitle')}
-        </div>
-      ) : null}
+      <ConnectivityBanner reconnecting={showRealtimeBanner} />
       <main
         id="content"
         className={`app-main${showNav ? ' app-main--with-dock' : ''}`}

@@ -19,7 +19,7 @@ KakiSteps SG 把拍照、文字解释、WhatsApp 被动风险提醒、账号恢�
 | 家庭邮箱       | 已完成 | 固定加密收件人、Manual result / owned alert 主动发件、mock/Resend adapter 和幂等审计               |
 | 隐私与隔离     | 已完成 | owner/account 隔离、号码 HMAC、邮箱字段加密、严格被动接口和敏感内容不落日志/SQLite                 |
 | Docker / CI    | 已完成 | 同源 production image、持久 `/data`、healthcheck、SPA fallback、GitHub Actions                     |
-| 自动验证       | 已通过 | Core 115、Web 52、Playwright 40 passed / 2 intentional skips、9 视口矩阵                           |
+| 自动验证       | 已通过 | Core 115、Web 53、Playwright 40 passed / 2 intentional skips、9 视口矩阵                           |
 | 外部人工项     | 待凭证 | 真实模型 API、真人 WhatsApp 扫码、真实 Resend 收件箱投递                                           |
 
 本地 Docker 实例默认运行在 [http://localhost:3000](http://localhost:3000)，当前镜像为：
@@ -166,6 +166,7 @@ Service worker 的缓存边界是刻意收窄的：
 - 同一套 route/component 覆盖手机和桌面，不维护第二套前端。
 - 320、360、390、430、600、820、1024、1366、1440、1920 宽度均已验证。
 - 主要触控区至少 48px。
+- 浏览器断网时保留当前页面并显示双语顶部离线提示；恢复连接后自动收起，正在提交的分析仍进入专用恢复状态。
 - Skip link、可见 label、错误关联、live region、dialog focus trap 和安全初始焦点。
 - 风险和连接状态均有文字、形状和语义，不依赖颜色表达。
 - `prefers-reduced-motion` 下停止 spinner、pulse 和朗读波形动画。
@@ -603,7 +604,7 @@ docker compose up -d
 | ESLint              | 全仓通过                                                |
 | TypeScript          | 6 个运行 workspace strict check 通过                    |
 | Core Vitest         | 20 files / 115 tests                                    |
-| Web Vitest          | 11 files / 52 tests                                     |
+| Web Vitest          | 11 files / 53 tests                                     |
 | Playwright          | 40 passed / 2 intentional skips                         |
 | Playwright projects | mobile 390×844 + desktop 1280×800                       |
 | Viewport matrix     | 360×800 至 1920×1080，全部无横向 overflow               |
