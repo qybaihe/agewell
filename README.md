@@ -392,11 +392,11 @@ pnpm dev:web
 ```text
 MODEL_MODE=live
 WHATSAPP_MODE=real
-EMAIL_MODE=resend
+EMAIL_MODE=disabled 或 resend
 ENABLE_DEMO_CONTROLS=false
 ```
 
-本地开发若要调用完整外部链路，需要填写真实模型与 Resend 凭证，并通过手机扫描真实 Linked Devices QR。自动化测试自己注入隔离的 test profile，不读取 `.env` 中的生产凭证。
+`EMAIL_MODE=disabled` 会明确返回邮件服务不可用，不会回退到 Mock；拿到真实 Resend 凭据后再切换为 `resend`。本地开发若要调用完整外部链路，需要填写真实模型与 Resend 凭证，并通过手机扫描真实 Linked Devices QR。自动化测试自己注入隔离的 test profile，不读取 `.env` 中的生产凭证。
 
 ## Docker 与生产部署
 
@@ -404,7 +404,8 @@ ENABLE_DEMO_CONTROLS=false
 
 ```bash
 cp .env.example .env
-# 填写 HTTPS 域名、三个独立随机 secret、真实模型与 Resend 凭证
+# 填写 HTTPS 域名、三个独立随机 secret 和真实模型凭证
+# 如果需要家庭邮件，再填写 Resend 凭据并设置 EMAIL_MODE=resend
 docker compose build
 docker compose up -d
 docker compose ps
@@ -445,8 +446,8 @@ docker compose down
    - `SESSION_TOKEN_PEPPER`
    - `ACCOUNT_DATA_ENCRYPTION_KEY`
 4. 挂载持久、私有、加密备份的 `/data` volume。
-5. 保持 `MODEL_MODE=live`、`WHATSAPP_MODE=real`、`EMAIL_MODE=resend` 和 `ENABLE_DEMO_CONTROLS=false`；生产代码会强制检查。
-6. 在 `/health` 确认 model 为 `live`、email 为 `resend`、demo controls 为 `false`。
+5. 保持 `MODEL_MODE=live`、`WHATSAPP_MODE=real`、`ENABLE_DEMO_CONTROLS=false`；邮件只能为明确禁用的 `disabled` 或真实 `resend`，生产代码拒绝 mock/fake。
+6. 在 `/health` 确认 model 为 `live`、email 为预期的 `disabled`/`resend`、demo controls 为 `false`。
 7. 不把任何服务端 secret 暴露为 `VITE_*`。
 8. 在真实域名验证 PWA 安装、cookie、WebSocket 和 deep-route fallback。
 
@@ -494,10 +495,11 @@ LLM_ENABLE_JSON_SCHEMA=false
 
 ```dotenv
 WHATSAPP_MODE=real
+WHATSAPP_PROXY_URL=
 ENABLE_DEMO_CONTROLS=false
 ```
 
-real mode 会生成真实 Linked Devices QR，并把 auth state 保存在 `DATA_DIR/whatsapp-auth`。正常 shutdown 只结束 socket；明确 unlink 才 logout 并删除 auth。
+real mode 会生成真实 Linked Devices QR，并把 auth state 保存在 `DATA_DIR/whatsapp-auth`。服务器不能直连 WhatsApp 时，可给 `WHATSAPP_PROXY_URL` 设置私有 HTTP(S) 代理。正常 shutdown 只结束 socket；明确 unlink 才 logout 并删除 auth。
 
 ### 家庭邮件
 
@@ -510,6 +512,8 @@ EMAIL_TIMEOUT_MS=10000
 ```
 
 `EMAIL_FROM` 必须属于 Resend 已验证域名。浏览器永远不会接触 `RESEND_API_KEY`。
+
+没有 Resend 凭据时设置 `EMAIL_MODE=disabled`；服务会返回 `503 email_unavailable`，不会用 Mock 制造成功投递。
 
 ### 分析边界
 
@@ -588,13 +592,13 @@ pnpm skill:validate
 | ------------------- | ---------------------------------------------------------------------------- |
 | ESLint              | 全仓通过                                                                     |
 | TypeScript          | 6 个运行 workspace strict check 通过                                         |
-| Core Vitest         | 20 files / 116 tests                                                         |
+| Core Vitest         | 20 files / 117 tests                                                         |
 | Web Vitest          | 11 files / 53 tests                                                          |
 | Playwright          | 40 passed / 2 intentional skips                                              |
 | Playwright projects | mobile 390×844 + desktop 1280×800                                            |
 | Viewport matrix     | 360×800 至 1920×1080，全部无横向 overflow                                    |
 | Production build    | Web route chunks + API bundle 通过                                           |
-| Production profile  | live model + real WhatsApp + Resend，mock/fake 启动被拒绝                    |
+| Production profile  | live model + real WhatsApp + disabled/Resend email，mock/fake 启动被拒绝     |
 | Docker              | real profile build/healthy、Baileys 到达 QR、无效 provider 返回 not_analyzed |
 | WorkBuddy           | 4 fixtures、validator、无 bundled secrets                                    |
 
@@ -671,11 +675,12 @@ pnpm assets:ppt
 
 ## 外部人工验证
 
-以下三项依赖部署者的外部凭证或真人账号，不阻塞本地产品完成状态：
+`kaki.classby.cn` 生产部署已经完成 live text、live PNG vision、HTTPS、登录持久化和 real Baileys QR 验证。详细记录见 [`docs/DEPLOYMENT_KAKI_CLASSBY_CN.md`](docs/DEPLOYMENT_KAKI_CLASSBY_CN.md)。
 
-1. 提供有效 `LLM_API_KEY` 和 model IDs，执行一次 live text/vision request。
-2. 设置 `WHATSAPP_MODE=real`，真人扫描 QR，实际收取文字/图片并验证重启恢复和 unlink。
-3. 设置 `EMAIL_MODE=resend`、已验证发件域名和 API Key，在真实收件箱确认投递、SPF/DKIM 与 spam placement。
+当前只剩以下依赖真人账号或邮件凭据的验证：
+
+1. 真人扫描线上 WhatsApp QR，实际收取文字/图片并验证重启恢复和 unlink。
+2. 设置 `EMAIL_MODE=resend`、已验证发件域名和 API Key，在真实收件箱确认投递、SPF/DKIM 与 spam placement。
 
 对应 adapter、状态机、超时、错误分支和 contract tests 已完成。
 
@@ -694,6 +699,7 @@ pnpm assets:ppt
 - [Pitch deck 交接说明](docs/IMAGEGEN_PITCH_DECK_HANDOFF_PROMPT.md)
 - [PPT 截图资产交接提示词](docs/PPT_SCREENSHOT_HANDOFF_PROMPT.md)
 - [源码提交包说明](docs/SUBMISSION_PACKAGE_GUIDE.md)
+- [kaki.classby.cn 生产部署记录](docs/DEPLOYMENT_KAKI_CLASSBY_CN.md)
 - [第三方声明](THIRD_PARTY_NOTICES.md)
 
 改写自 WhatsGuard 的文件保留源 commit 与 Apache-2.0 attribution；完整说明及其他依赖许可证见 `THIRD_PARTY_NOTICES.md` 和 `docs/licenses/APACHE-2.0.txt`。
