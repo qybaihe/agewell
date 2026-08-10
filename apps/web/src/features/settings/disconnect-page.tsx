@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { AppShell } from '../../components/layout/app-shell'
-import { ConfirmSheet } from '../../components/ui/confirm-sheet'
 import { RadioCardGroup } from '../../components/ui/forms'
 import {
   BackLink,
@@ -25,8 +24,7 @@ export function DisconnectPage() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [choice, setChoice] = useState<AlertChoice | null>(null)
-  const [confirming, setConfirming] = useState(false)
+  const [choice, setChoice] = useState<AlertChoice>('keep')
   const [partialError, setPartialError] = useState<string | null>(null)
   const [accounts, alerts] = useQueries({
     queries: [
@@ -42,7 +40,7 @@ export function DisconnectPage() {
   const countLabel = alerts.data?.nextCursor ? `${count}+` : count
   const disconnect = useMutation({
     mutationFn: async () => {
-      if (!account || !choice) throw new Error('missing selection')
+      if (!account) throw new Error('missing account')
       await api.unlinkAccount(account.id)
       if (choice === 'clear') {
         try {
@@ -60,8 +58,7 @@ export function DisconnectPage() {
         queryClient.invalidateQueries({ queryKey: ['alerts'] })
       ])
       navigate('/guard/setup', { replace: true })
-    },
-    onError: () => setConfirming(false)
+    }
   })
 
   if (accounts.isPending || alerts.isPending) return <LoadingPage label={t('common.loading')} />
@@ -115,7 +112,7 @@ export function DisconnectPage() {
             />
           </div>
           <div className="btn-row mt-4">
-            <Button block disabled={!choice} onClick={() => setConfirming(true)}>
+            <Button block loading={disconnect.isPending} onClick={() => disconnect.mutate()}>
               {t('settings.disconnectTitle')}
             </Button>
             <ButtonLink variant="secondary" block to="/settings">
@@ -124,17 +121,6 @@ export function DisconnectPage() {
           </div>
         </Container>
       </PageSection>
-      <ConfirmSheet
-        open={confirming}
-        title={t('settings.disconnectFinalTitle')}
-        confirmLabel={t('settings.disconnectConfirm')}
-        cancelLabel={t('settings.stayConnected')}
-        busy={disconnect.isPending}
-        onClose={() => setConfirming(false)}
-        onConfirm={() => disconnect.mutate()}
-      >
-        <p>{t('settings.disconnectFinalBody')}</p>
-      </ConfirmSheet>
     </AppShell>
   )
 }

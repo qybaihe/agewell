@@ -269,7 +269,7 @@ function FailedResult({
             <p>{t(reasonKeys[outcome.reason])}</p>
           </Card>
           <div className="btn-row mt-4">
-            <ButtonLink variant="accent" block to="/analyse/confirm">
+            <ButtonLink variant="accent" block to="/analyse/progress">
               {t('common.retry')}
             </ButtonLink>
             <ButtonLink variant="secondary" block to="/analyse">

@@ -242,7 +242,7 @@ async function captureAppSet(
   await page
     .getByLabel('Message text')
     .fill('URGENT: Send your OTP immediately or your bank account will be suspended.')
-  await page.getByRole('button', { name: 'Review and analyse' }).click()
+  await page.getByRole('button', { name: 'Analyse text' }).click()
   await capture(page, 'app', 'analyze-confirm', viewport, 'app')
   await page.route('**/api/v1/analyse/text', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2_500))
@@ -253,7 +253,7 @@ async function captureAppSet(
     })
   })
   await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Start analysis' }).click()
+  await page.getByRole('button', { name: 'Agree and analyse' }).click()
   await expect(page.getByRole('heading', { name: 'Reading your content' })).toBeVisible()
   await capture(page, 'app', 'analyze-progress', viewport, 'app')
   await page.waitForURL('**/analyse/result')

@@ -22,6 +22,10 @@ vi.mock('../../app/realtime-provider', () => ({
   useRealtime: () => ({ connection: 'open' })
 }))
 
+vi.mock('../../hooks/use-owner-session', () => ({
+  useOwnerSession: () => ({ data: { consentGiven: true } })
+}))
+
 function renderInput(page: 'camera' | 'text' | 'upload') {
   return render(
     <MemoryRouter initialEntries={[`/analyse/${page}`]}>
@@ -31,6 +35,7 @@ function renderInput(page: 'camera' | 'text' | 'upload') {
           <Route path="/analyse/upload" element={<UploadPage />} />
           <Route path="/analyse/camera" element={<CameraPage />} />
           <Route path="/analyse/confirm" element={<h1>Confirm captured content</h1>} />
+          <Route path="/analyse/progress" element={<h1>Analysis started</h1>} />
         </Routes>
       </AnalyseProvider>
     </MemoryRouter>
@@ -41,11 +46,11 @@ describe('manual analysis inputs', () => {
   it('announces empty and short text, then advances only with valid text', async () => {
     const user = userEvent.setup()
     renderInput('text')
-    await user.click(screen.getByRole('button', { name: 'Review and analyse' }))
+    await user.click(screen.getByRole('button', { name: 'Analyse text' }))
     expect(screen.getByRole('alert')).toHaveTextContent(/Paste or type the content/i)
 
     await user.type(screen.getByLabelText('Message text'), 'too short')
-    await user.click(screen.getByRole('button', { name: 'Review and analyse' }))
+    await user.click(screen.getByRole('button', { name: 'Analyse text' }))
     expect(screen.getByRole('alert')).toHaveTextContent(/looks too short/i)
 
     await user.clear(screen.getByLabelText('Message text'))
@@ -53,8 +58,8 @@ describe('manual analysis inputs', () => {
       screen.getByLabelText('Message text'),
       'URGENT: Send your OTP immediately or the account will be suspended.'
     )
-    await user.click(screen.getByRole('button', { name: 'Review and analyse' }))
-    expect(screen.getByRole('heading', { name: 'Confirm captured content' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Analyse text' }))
+    expect(screen.getByRole('heading', { name: 'Analysis started' })).toBeVisible()
   })
 
   it('rejects an oversized image before creating a preview', () => {

@@ -63,11 +63,19 @@ test('first visit → session → manual text → high-risk result', async ({ pa
   await page
     .getByLabel('Message text')
     .fill('URGENT: Your bank account will be suspended. Send your OTP immediately.')
-  await page.getByRole('button', { name: 'Review and analyse' }).click()
+  await page.getByRole('button', { name: 'Analyse text' }).click()
   await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Start analysis' }).click()
+  await page.getByRole('button', { name: 'Agree and analyse' }).click()
   await expect(page.getByLabel('High risk')).toBeVisible()
   await expect(page.getByRole('heading', { name: /Stop\./ })).toBeVisible()
+
+  await page.goto('/analyse/text')
+  await page
+    .getByLabel('Message text')
+    .fill('URGENT: Verify this second message without asking for the same consent again.')
+  await page.getByRole('button', { name: 'Analyse text' }).click()
+  await expect(page.getByRole('heading', { name: 'Allow secure cloud analysis' })).toHaveCount(0)
+  await expect(page.getByLabel('High risk')).toBeVisible()
 })
 
 test('image demo fixture runs through the vision endpoint', async ({ page }) => {
@@ -75,7 +83,7 @@ test('image demo fixture runs through the vision endpoint', async ({ page }) => 
   await page.goto('/analyse/demo')
   await page.getByRole('button', { name: /Suspicious message/ }).click()
   await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Start analysis' }).click()
+  await page.getByRole('button', { name: 'Agree and analyse' }).click()
   await expect(page.getByLabel('High risk')).toBeVisible()
   await expect(page.getByText(/Possible scam message/)).toBeVisible()
 })
@@ -90,11 +98,11 @@ test('image selection shows the real preview, analyses it, and rejects a bad for
     mimeType: 'image/png',
     buffer: TINY_PNG
   })
-  await expect(page.getByRole('heading', { name: 'Check this is the right content' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Allow secure cloud analysis' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'clinic-letter.png' })).toBeVisible()
   await expect(page.getByText(/clinic-letter\.png/)).toBeVisible()
   await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Start analysis' }).click()
+  await page.getByRole('button', { name: 'Agree and analyse' }).click()
   await expect(page).toHaveURL(/\/analyse\/result/)
   await expect(page.locator('.risk')).toBeVisible()
 
@@ -218,7 +226,7 @@ test('QR expiry clears the old image and a fresh connection replaces it', async 
   await expect(page.getByRole('timer')).not.toContainText('0:00')
 })
 
-test('trusted contact add, masking, and confirmed delete work', async ({ page }) => {
+test('trusted contact add, masking, and single-review delete work', async ({ page }) => {
   await setupLinkedGuard(page)
   await page.goto('/settings/trusted-contacts')
   await expect(page.getByRole('heading', { name: 'Trusted Contacts', exact: true })).toBeVisible()
@@ -230,9 +238,7 @@ test('trusted contact add, masking, and confirmed delete work', async ({ page })
   await expect(page.getByText('+65****4567')).toBeVisible()
   await expect(page.getByText('91234567')).toHaveCount(0)
   await page.getByRole('link', { name: 'Delete' }).click()
-  await page.getByRole('button', { name: 'Yes, delete this contact' }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Yes, delete this contact' }).click()
+  await page.getByRole('button', { name: 'Delete contact' }).click()
   await expect(page.getByRole('heading', { name: 'No Trusted Contacts yet' })).toBeVisible()
 })
 
@@ -389,7 +395,9 @@ test('all five manual-result presentations remain explicit and non-colour-only',
   }
 })
 
-test('purge, unlink, and double-confirmed erase complete destructive flows', async ({ page }) => {
+test('review-page purge, unlink, and acknowledged erase complete destructive flows', async ({
+  page
+}) => {
   await setupLinkedGuard(page)
   await jsonRequest(page, 'POST', '/api/v1/dev/inject-message', { fixture: 'scam_text' })
   await expect
@@ -400,23 +408,17 @@ test('purge, unlink, and double-confirmed erase complete destructive flows', asy
     .toBe(1)
 
   await page.goto('/settings/clear-alerts')
-  await page.getByRole('button', { name: 'Yes, clear all alerts' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete the alerts' }).click()
+  await page.getByRole('button', { name: 'Clear all alerts' }).click()
   await expect(page.getByRole('heading', { name: 'No alerts' })).toBeVisible()
 
   await page.goto('/settings/disconnect')
-  await page.getByRole('radio', { name: /Keep my .* saved alerts/ }).check()
+  await expect(page.getByRole('radio', { name: /Keep my .* saved alerts/ })).toBeChecked()
   await page.getByRole('button', { name: 'Disconnect WhatsApp' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Yes, disconnect' }).click()
   await expect(
     page.getByRole('heading', { name: 'Quiet protection for new WhatsApp messages.' })
   ).toBeVisible()
 
   await page.getByRole('link', { name: 'Start setup' }).click()
-  await page.getByRole('link', { name: 'Continue to consent' }).click()
-  await page.getByRole('checkbox').nth(0).check()
-  await page.getByRole('checkbox').nth(1).check()
-  await page.getByRole('button', { name: 'Continue setup' }).click()
   await expect(page.getByRole('heading', { name: 'Reconnect “My safety line”' })).toBeVisible()
   await expect(page.getByLabel('Connection name')).toHaveValue('My safety line')
   await expect(page.getByLabel('Connection name')).toHaveAttribute('readonly', '')
@@ -426,7 +428,6 @@ test('purge, unlink, and double-confirmed erase complete destructive flows', asy
   await page.goto('/settings/erase')
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: 'Erase everything' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Yes — erase all data' }).click()
   await expect(page.getByRole('link', { name: /Take a photo/ })).toBeVisible()
   const accounts = await jsonRequest<unknown[]>(page, 'GET', '/api/v1/whatsapp/accounts')
   expect(accounts).toHaveLength(0)
@@ -450,21 +451,16 @@ test('keyboard skip link works and core routes have no horizontal overflow', asy
   }
 })
 
-test('destructive dialog starts on the safe action and traps keyboard focus', async ({ page }) => {
+test('erase requires one irreversible acknowledgement and no extra dialog', async ({ page }) => {
   await openHome(page)
   await page.goto('/settings/erase')
+  const erase = page.getByRole('button', { name: 'Erase everything' })
+  await expect(erase).toBeDisabled()
   await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Erase everything' }).click()
-  const dialog = page.getByRole('dialog')
-  const safeAction = dialog.getByRole('button', { name: 'Keep my data' })
-  await expect(safeAction).toBeFocused()
-  await page.keyboard.press('Shift+Tab')
-  await expect(dialog.getByRole('button', { name: 'Yes — erase all data' })).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(safeAction).toBeFocused()
-  await page.keyboard.press('Escape')
-  await expect(dialog).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Erase everything' })).toBeFocused()
+  await expect(erase).toBeEnabled()
+  await erase.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Take a photo/ })).toBeVisible()
 })
 
 test('core pages have no horizontal overflow at all nine required viewports', async ({

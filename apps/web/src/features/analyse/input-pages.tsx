@@ -13,6 +13,7 @@ import {
 } from '../../components/ui/primitives'
 import { Chip } from '../../components/ui/status'
 import type { CopyKey } from '../../i18n/copy'
+import { useOwnerSession } from '../../hooks/use-owner-session'
 import { useI18n } from '../../i18n/i18n-provider'
 import { api, ApiClientError } from '../../lib/api-client'
 import { queryKeys } from '../../lib/query-client'
@@ -38,6 +39,7 @@ function useImagePicker() {
   const { t } = useI18n()
   const analyse = useAnalyse()
   const navigate = useNavigate()
+  const destination = useAnalysisDestination()
   const [error, setError] = useState<string | null>(null)
 
   const acceptFile = (file: File | undefined) => {
@@ -57,9 +59,14 @@ function useImagePicker() {
       caption: '',
       demoLabel: null
     })
-    navigate('/analyse/confirm')
+    navigate(destination)
   }
   return { error, acceptFile }
+}
+
+function useAnalysisDestination(): '/analyse/confirm' | '/analyse/progress' {
+  const session = useOwnerSession()
+  return session.data?.consentGiven ? '/analyse/progress' : '/analyse/confirm'
 }
 
 export function CameraPage() {
@@ -185,6 +192,7 @@ export function TextPage() {
   const { t } = useI18n()
   const analyse = useAnalyse()
   const navigate = useNavigate()
+  const destination = useAnalysisDestination()
   const initial = analyse.input?.kind === 'text' ? analyse.input.text : ''
   const [text, setText] = useState(initial)
   const [submitted, setSubmitted] = useState(false)
@@ -198,11 +206,11 @@ export function TextPage() {
         : count > 4000
           ? t('analyse.textLong')
           : null
-  const review = () => {
+  const analyseNow = () => {
     setSubmitted(true)
     if (issue) return
     analyse.setText(text.trim())
-    navigate('/analyse/confirm')
+    navigate(destination)
   }
   return (
     <AppShell showNav={false}>
@@ -231,7 +239,7 @@ export function TextPage() {
             </p>
           </div>
           <div className="btn-row">
-            <Button block onClick={review}>
+            <Button block onClick={analyseNow}>
               {t('analyse.review')}
             </Button>
             <Button
@@ -255,12 +263,13 @@ export function DemoPage() {
   const { t } = useI18n()
   const analyse = useAnalyse()
   const navigate = useNavigate()
+  const destination = useAnalysisDestination()
   const fixtures = useQuery({ queryKey: queryKeys.demos, queryFn: api.getDemoFixtures })
   const choose = (index: number) => {
     const fixture = fixtures.data?.[index]
     if (!fixture) return
     analyse.useDemo(fixture)
-    navigate('/analyse/confirm')
+    navigate(destination)
   }
   return (
     <AppShell showNav={false}>

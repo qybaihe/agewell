@@ -21,6 +21,7 @@ import { queryKeys } from '../../lib/query-client'
 export function GuardOverviewPage() {
   const { t } = useI18n()
   const session = useOwnerSession()
+  const reconnecting = session.data?.whatsappAccount?.state.status === 'idle'
   if (session.data?.whatsappAccount && session.data.whatsappAccount.state.status !== 'idle') {
     return <Navigate to="/guard" replace />
   }
@@ -31,7 +32,11 @@ export function GuardOverviewPage() {
           <BackLink to="/">{t('common.backHome')}</BackLink>
           <h1 className="mt-2">{t('guard.overviewTitle')}</h1>
           <div className="btn-row mt-3">
-            <ButtonLink variant="accent" block to="/guard/setup/how">
+            <ButtonLink
+              variant="accent"
+              block
+              to={reconnecting ? '/guard/setup/name' : '/guard/setup/how'}
+            >
               {t('guard.start')}
             </ButtonLink>
           </div>
@@ -204,7 +209,9 @@ export function GuardNamePage() {
     <AppShell showNav={false}>
       <PageSection id="name-main">
         <Container reading>
-          <BackLink to="/guard/setup/consent">{t('common.back')}</BackLink>
+          <BackLink to={existing ? '/guard/setup' : '/guard/setup/consent'}>
+            {t('common.back')}
+          </BackLink>
           <h1 className="mt-2">
             {existing
               ? t('guard.relinkNameTitle', { label: existing.label })
@@ -240,7 +247,7 @@ export function GuardNamePage() {
               >
                 {t('guard.createQr')}
               </Button>
-              <ButtonLink variant="quiet" to="/guard/setup/consent">
+              <ButtonLink variant="quiet" to={existing ? '/guard/setup' : '/guard/setup/consent'}>
                 {t('common.back')}
               </ButtonLink>
             </div>

@@ -64,7 +64,9 @@ export default function SystemStatePage() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries()
-      navigate(kind === 'image' || kind === 'rate' ? '/analyse/confirm' : '/', { replace: true })
+      navigate(kind === 'image' ? '/analyse/upload' : kind === 'rate' ? '/analyse/progress' : '/', {
+        replace: true
+      })
     }
   })
 
@@ -148,7 +150,7 @@ export default function SystemStatePage() {
                 </ButtonLink>
               </>
             ) : kind === 'rate' ? (
-              <ButtonLink variant="accent" to="/analyse/confirm">
+              <ButtonLink variant="accent" to="/analyse/progress">
                 {t('system.tryMinute')}
               </ButtonLink>
             ) : (

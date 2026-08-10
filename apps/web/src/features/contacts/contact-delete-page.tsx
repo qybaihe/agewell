@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../../components/layout/app-shell'
-import { ConfirmSheet } from '../../components/ui/confirm-sheet'
 import {
   BackLink,
   Button,
@@ -23,7 +21,6 @@ export function ContactDeletePage() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [confirming, setConfirming] = useState(false)
   const [accounts] = useQueries({
     queries: [{ queryKey: queryKeys.accounts, queryFn: api.listAccounts }]
   })
@@ -75,7 +72,7 @@ export function ContactDeletePage() {
             />
           </Card>
           <div className="btn-row mt-4">
-            <Button block onClick={() => setConfirming(true)}>
+            <Button block loading={remove.isPending} onClick={() => remove.mutate()}>
               {t('contacts.deleteConfirm')}
             </Button>
             <ButtonLink block variant="secondary" to="/settings/trusted-contacts">
@@ -84,17 +81,6 @@ export function ContactDeletePage() {
           </div>
         </Container>
       </PageSection>
-      <ConfirmSheet
-        open={confirming}
-        title={t('contacts.deleteTitle', { label: contact.label })}
-        confirmLabel={t('contacts.deleteConfirm')}
-        cancelLabel={t('contacts.keep')}
-        busy={remove.isPending}
-        onClose={() => setConfirming(false)}
-        onConfirm={() => remove.mutate()}
-      >
-        <p>{t('contacts.deleteBody')}</p>
-      </ConfirmSheet>
     </AppShell>
   )
 }

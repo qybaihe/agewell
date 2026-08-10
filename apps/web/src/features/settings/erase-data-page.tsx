@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../../components/layout/app-shell'
-import { ConfirmSheet } from '../../components/ui/confirm-sheet'
 import { ConsentCard } from '../../components/ui/forms'
 import {
   BackLink,
@@ -22,14 +21,12 @@ export function EraseDataPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [acknowledged, setAcknowledged] = useState(false)
-  const [confirming, setConfirming] = useState(false)
   const erase = useMutation({
     mutationFn: api.eraseSession,
     onSuccess: () => {
       queryClient.clear()
       navigate('/', { replace: true })
-    },
-    onError: () => setConfirming(false)
+    }
   })
   return (
     <AppShell>
@@ -67,7 +64,12 @@ export function EraseDataPage() {
             />
           </div>
           <div className="btn-row mt-4">
-            <Button block disabled={!acknowledged} onClick={() => setConfirming(true)}>
+            <Button
+              block
+              disabled={!acknowledged}
+              loading={erase.isPending}
+              onClick={() => erase.mutate()}
+            >
               {t('settings.eraseButton')}
             </Button>
             <ButtonLink variant="secondary" block to="/settings">
@@ -76,17 +78,6 @@ export function EraseDataPage() {
           </div>
         </Container>
       </PageSection>
-      <ConfirmSheet
-        open={confirming}
-        title={t('settings.eraseFinalTitle')}
-        confirmLabel={t('settings.eraseConfirm')}
-        cancelLabel={t('settings.keepData')}
-        busy={erase.isPending}
-        onClose={() => setConfirming(false)}
-        onConfirm={() => erase.mutate()}
-      >
-        <p>{t('settings.eraseFinalBody')}</p>
-      </ConfirmSheet>
     </AppShell>
   )
 }

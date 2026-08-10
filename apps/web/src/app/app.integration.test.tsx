@@ -151,7 +151,7 @@ describe('application routes and live product copy', () => {
     renderPath('/analyse/text')
     const input = await screen.findByLabelText('Message text')
     await user.type(input, 'Too short')
-    await user.click(screen.getByRole('button', { name: 'Review and analyse' }))
+    await user.click(screen.getByRole('button', { name: 'Analyse text' }))
     expect(screen.getByRole('alert')).toHaveTextContent(/too short/i)
     expect(fetchMock.mock.calls.some(([path]) => String(path) === '/api/v1/analyse/text')).toBe(
       false
@@ -165,14 +165,31 @@ describe('application routes and live product copy', () => {
       await screen.findByLabelText('Message text'),
       'URGENT: Send the bank your OTP immediately or your account will be closed.'
     )
-    await user.click(screen.getByRole('button', { name: 'Review and analyse' }))
+    await user.click(screen.getByRole('button', { name: 'Analyse text' }))
     await user.click(await screen.findByRole('checkbox'))
-    await user.click(screen.getByRole('button', { name: 'Start analysis' }))
+    await user.click(screen.getByRole('button', { name: 'Agree and analyse' }))
     expect(await screen.findByLabelText('High risk')).toBeVisible()
     expect(screen.getByRole('heading', { name: /Stop\./ })).toBeVisible()
     expect(fetchMock.mock.calls.some(([path]) => String(path) === '/api/v1/analyse/text')).toBe(
       true
     )
+  })
+
+  it('starts later checks immediately after the one-time cloud consent', async () => {
+    consentGiven = true
+    const user = userEvent.setup()
+    renderPath('/analyse/text')
+    await user.type(
+      await screen.findByLabelText('Message text'),
+      'URGENT: Send the bank your OTP immediately or your account will be closed.'
+    )
+    await user.click(screen.getByRole('button', { name: 'Analyse text' }))
+
+    expect(await screen.findByLabelText('High risk')).toBeVisible()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Allow secure cloud analysis' })
+    ).not.toBeInTheDocument()
   })
 
   it('shows image validation and a route-level 404 without leaking prototype pages', async () => {
@@ -199,7 +216,7 @@ describe('application routes and live product copy', () => {
     ).toBeVisible()
     expect(screen.getByRole('link', { name: 'Try again in a minute' })).toHaveAttribute(
       'href',
-      '/analyse/confirm'
+      '/analyse/progress'
     )
   })
 

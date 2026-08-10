@@ -153,7 +153,7 @@ export function ConfirmPage() {
 
           <div className="btn-row mt-4">
             <Button variant="accent" block loading={consent.isPending} onClick={start}>
-              {t('analyse.start')}
+              {needsConsent ? t('analyse.startWithConsent') : t('analyse.start')}
             </Button>
             <ButtonLink variant="quiet" to="/analyse">
               {t('common.cancel')}

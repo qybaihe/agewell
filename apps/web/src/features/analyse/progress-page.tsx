@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../../components/layout/app-shell'
-import { ConfirmSheet } from '../../components/ui/confirm-sheet'
 import { ProgressSteps, Spinner } from '../../components/ui/progress'
 import {
   Button,
@@ -43,7 +42,6 @@ export function ProgressPage() {
   const analyse = useAnalyse()
   const navigate = useNavigate()
   const [stage, setStage] = useState(0)
-  const [confirmOpen, setConfirmOpen] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
   const cancelledRef = useRef(false)
 
@@ -145,22 +143,12 @@ export function ProgressPage() {
             <ProgressSteps steps={steps} active={stage} />
           </Card>
           <div className="btn-row mt-4" style={{ justifyContent: 'center' }}>
-            <Button variant="ghost" onClick={() => setConfirmOpen(true)}>
+            <Button variant="ghost" onClick={cancel}>
               {t('analyse.cancelAnalysis')}
             </Button>
           </div>
         </Container>
       </PageSection>
-      <ConfirmSheet
-        open={confirmOpen}
-        title={t('analyse.cancelTitle')}
-        confirmLabel={t('analyse.cancelConfirm')}
-        cancelLabel={t('analyse.keepWaiting')}
-        onConfirm={cancel}
-        onClose={() => setConfirmOpen(false)}
-      >
-        <p>{t('analyse.cancelBody')}</p>
-      </ConfirmSheet>
     </AppShell>
   )
 }

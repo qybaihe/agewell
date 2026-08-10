@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../../components/layout/app-shell'
-import { ConfirmSheet } from '../../components/ui/confirm-sheet'
 import {
   BackLink,
   Button,
@@ -21,7 +19,6 @@ export function ClearAlertsPage() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [confirming, setConfirming] = useState(false)
   const alerts = useQuery({
     queryKey: queryKeys.alerts({ clear: 'true' }),
     queryFn: () => api.listAlerts({ limit: 100 })
@@ -62,7 +59,12 @@ export function ClearAlertsPage() {
             />
           </Card>
           <div className="btn-row mt-4">
-            <Button block disabled={count === 0} onClick={() => setConfirming(true)}>
+            <Button
+              block
+              disabled={count === 0}
+              loading={clear.isPending}
+              onClick={() => clear.mutate()}
+            >
               {t('settings.clearConfirm')}
             </Button>
             <ButtonLink variant="secondary" block to="/settings">
@@ -71,17 +73,6 @@ export function ClearAlertsPage() {
           </div>
         </Container>
       </PageSection>
-      <ConfirmSheet
-        open={confirming}
-        title={t('settings.clearFinalTitle')}
-        confirmLabel={t('settings.deleteAlerts')}
-        cancelLabel={t('settings.goBack')}
-        busy={clear.isPending}
-        onClose={() => setConfirming(false)}
-        onConfirm={() => clear.mutate()}
-      >
-        <p>{t('settings.clearFinalBody')}</p>
-      </ConfirmSheet>
     </AppShell>
   )
 }

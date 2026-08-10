@@ -51,13 +51,16 @@ KakiSteps SG 把拍照、文字解释、WhatsApp 被动风险提醒、账号恢�
 
 1. **拍照**：移动端 `<input capture="environment">` 优先打开后置相机。
 2. **上传图片**：支持 JPEG、PNG、HEIC、HEIF、WebP，前端预览并执行 5 MB 边界校验。
-3. **输入或粘贴文字**：检查空值、过短和过长内容，再进入确认页。
+3. **输入或粘贴文字**：检查空值、过短和过长内容，再发起分析。
 
-完整流程为：
+首次使用会保留一次必要的云端分析授权；授权保存后，之后选择照片、图片、文字或样本都会直接开始分析，不再重复经过内容确认页：
 
 ```text
-选择输入 → 本地校验/预览 → 明确 consent → 服务端分析 → 结构化结果 → 用户主动操作
+首次：选择输入 → 本地校验/预览 → 一次云端 consent → 服务端分析 → 结构化结果
+后续：选择输入 → 本地校验/预览 → 服务端分析 → 结构化结果
 ```
+
+分析中的“取消”会立即中止当前请求并返回输入页，不再弹出第二次确认。
 
 结果明确区分：
 
@@ -96,7 +99,8 @@ KakiSteps SG 把拍照、文字解释、WhatsApp 被动风险提醒、账号恢�
 - 暂停、恢复和手动 reconnect。
 - 告警分页、风险筛选、已处理筛选、dismiss 和 false positive。
 - 可信联系人添加、号码掩码、删除和重新添加。
-- 清空提醒、unlink、保留/删除选择和双确认 erase。
+- 清空提醒、unlink 和可信联系人删除均在单一说明页核对后直接执行。
+- unlink 默认保留提醒；用户仍可主动选择同时删除。erase 保留一次不可撤销勾选，不再追加弹窗。
 - safe fixture 不产生提醒；scam text/image 实时产生提醒。
 
 ### 3. 账号与家庭协助
@@ -593,7 +597,7 @@ pnpm skill:validate
 | ESLint              | 全仓通过                                                                     |
 | TypeScript          | 6 个运行 workspace strict check 通过                                         |
 | Core Vitest         | 20 files / 117 tests                                                         |
-| Web Vitest          | 11 files / 53 tests                                                          |
+| Web Vitest          | 11 files / 54 tests                                                          |
 | Playwright          | 40 passed / 2 intentional skips                                              |
 | Playwright projects | mobile 390×844 + desktop 1280×800                                            |
 | Viewport matrix     | 360×800 至 1920×1080，全部无横向 overflow                                    |
@@ -612,7 +616,7 @@ Playwright 覆盖：
 - 注册、登录、退出、刷新恢复、家庭邮箱和 mock delivery。
 - Settings 内语言切换与 `<html lang>` 持久化。
 - PWA manifest/icons/service worker cache boundary。
-- keyboard skip link、dialog focus trap 和九视口 overflow。
+- keyboard skip link、不可逆操作锁定和九视口 overflow。
 
 视觉证据：
 

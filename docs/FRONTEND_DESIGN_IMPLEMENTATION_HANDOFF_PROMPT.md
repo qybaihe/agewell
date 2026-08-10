@@ -102,6 +102,7 @@ git diff -- apps/web package.json pnpm-lock.yaml playwright.config.ts
    `/Users/baihe/Documents/sg-age/docs/FRONTEND_API_GAPS.md`
 
    每项记录当前 endpoint、需要的行为、建议最小 contract 和被阻塞的页面。只有确属前端接线所需且不会与主任务冲突时，才做小型 additive contract change。
+
 7. 不对整个仓库执行全局 format，以免改写另一个任务的文件。
 
 ## 二、读取顺序
@@ -197,9 +198,9 @@ SHA-256: e326aaab6f39aec2410549ecd981580c554d5b6073a60dedabdb5683353e880e
 ### 4.2 字体与字号
 
 ```css
---font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
---font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
---font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+--font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+--font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
 --fs-hero: clamp(2rem, 5.4vw, 3.25rem);
 --fs-display: clamp(1.6rem, 4.2vw, 2.25rem);
@@ -325,11 +326,11 @@ SystemStatePage
 
 ### 6.1 首页
 
-| 设计文件 | React 路由/状态 |
-|---|---|
-| `home.html` | `/` |
+| 设计文件     | React 路由/状态  |
+| ------------ | ---------------- |
+| `home.html`  | `/`              |
 | `index.html` | 原型目录，不发布 |
-| `ia.html` | 设计文档，不发布 |
+| `ia.html`    | 设计文档，不发布 |
 
 首页必须使用真实 session/account/alert 数据决定 Guard status 和 Recent alerts，不能永远显示设计样本。
 
@@ -337,20 +338,20 @@ SystemStatePage
 
 建议使用 nested routes；也可以使用同等可回退的显式 state machine，但浏览器后退必须正确：
 
-| 设计文件 | React 路由/状态 |
-|---|---|
-| `analyze-choose.html` | `/analyse` 或 `/analyse/choose` |
-| `analyze-camera.html` | `/analyse/camera` |
-| `analyze-upload.html` | `/analyse/upload` |
-| `analyze-text.html` | `/analyse/text` |
-| `analyze-demo.html` | `/analyse/demo` |
-| `analyze-confirm.html` | `/analyse/confirm` |
-| `analyze-progress.html` | `/analyse/progress` |
-| `result-low.html` | `/analyse/result` + `status=ok,risk=low` |
-| `result-medium.html` | `/analyse/result` + `status=ok,risk=medium` |
-| `result-high.html` | `/analyse/result` + `status=ok,risk=high` |
+| 设计文件                | React 路由/状态                                       |
+| ----------------------- | ----------------------------------------------------- |
+| `analyze-choose.html`   | `/analyse` 或 `/analyse/choose`                       |
+| `analyze-camera.html`   | `/analyse/camera`                                     |
+| `analyze-upload.html`   | `/analyse/upload`                                     |
+| `analyze-text.html`     | `/analyse/text`                                       |
+| `analyze-demo.html`     | `/analyse/demo`                                       |
+| `analyze-confirm.html`  | `/analyse/confirm`                                    |
+| `analyze-progress.html` | `/analyse/progress`                                   |
+| `result-low.html`       | `/analyse/result` + `status=ok,risk=low`              |
+| `result-medium.html`    | `/analyse/result` + `status=ok,risk=medium`           |
+| `result-high.html`      | `/analyse/result` + `status=ok,risk=high`             |
 | `result-uncertain.html` | `/analyse/result` + low confidence / unreadable input |
-| `result-failed.html` | `/analyse/result` + `status=not_analyzed` |
+| `result-failed.html`    | `/analyse/result` + `status=not_analyzed`             |
 
 必须把真实 `ActionAnalysisResult` 映射到设计结果结构：
 
@@ -367,18 +368,18 @@ SystemStatePage
 
 ### 6.3 Guard setup 与 QR
 
-| 设计文件 | React 路由/状态 |
-|---|---|
-| `guard-overview.html` | `/guard/setup` 未连接概览 |
-| `guard-how.html` | `/guard/setup/how` |
-| `guard-consent.html` | `/guard/setup/consent` |
-| `guard-name.html` | `/guard/setup/name` |
-| `qr-preparing.html` | `/guard/setup/qr` + initializing |
-| `qr-ready.html` | `/guard/setup/qr` + qr |
-| `qr-expired.html` | `/guard/setup/qr` + expired |
-| `qr-connecting.html` | `/guard/setup/qr` + connecting |
-| `qr-success.html` | `/guard/setup/success` |
-| `qr-failed.html` | `/guard/setup/qr` + failure |
+| 设计文件              | React 路由/状态                  |
+| --------------------- | -------------------------------- |
+| `guard-overview.html` | `/guard/setup` 未连接概览        |
+| `guard-how.html`      | `/guard/setup/how`               |
+| `guard-consent.html`  | `/guard/setup/consent`           |
+| `guard-name.html`     | `/guard/setup/name`              |
+| `qr-preparing.html`   | `/guard/setup/qr` + initializing |
+| `qr-ready.html`       | `/guard/setup/qr` + qr           |
+| `qr-expired.html`     | `/guard/setup/qr` + expired      |
+| `qr-connecting.html`  | `/guard/setup/qr` + connecting   |
+| `qr-success.html`     | `/guard/setup/success`           |
+| `qr-failed.html`      | `/guard/setup/qr` + failure      |
 
 QR 页面使用 WebSocket 返回的真实 `dataUrl` 与 `expiresAt`：
 
@@ -390,59 +391,59 @@ QR 页面使用 WebSocket 返回的真实 `dataUrl` 与 `expiresAt`：
 
 ### 6.4 Guard dashboard
 
-| 设计文件 | React 路由/状态 |
-|---|---|
-| `guard-dashboard.html` | `/guard` + ready/monitoring |
-| `guard-dashboard-paused.html` | `/guard` + paused |
-| `guard-dashboard-reconnecting.html` | `/guard` + reconnecting |
-| `guard-dashboard-disconnected.html` | `/guard` + disconnected |
-| `guard-dashboard-reauth.html` | `/guard` + auth_failure |
+| 设计文件                            | React 路由/状态             |
+| ----------------------------------- | --------------------------- |
+| `guard-dashboard.html`              | `/guard` + ready/monitoring |
+| `guard-dashboard-paused.html`       | `/guard` + paused           |
+| `guard-dashboard-reconnecting.html` | `/guard` + reconnecting     |
+| `guard-dashboard-disconnected.html` | `/guard` + disconnected     |
+| `guard-dashboard-reauth.html`       | `/guard` + auth_failure     |
 
 这些不是硬编码页面链接，而是同一个 dashboard 根据 REST 恢复状态和 WebSocket 增量状态渲染。
 
 ### 6.5 Alerts
 
-| 设计文件 | React 路由/状态 |
-|---|---|
-| `alerts.html` | `/guard/alerts` 有数据 |
+| 设计文件            | React 路由/状态        |
+| ------------------- | ---------------------- |
+| `alerts.html`       | `/guard/alerts` 有数据 |
 | `alerts-empty.html` | `/guard/alerts` 空数据 |
-| `alert-detail.html` | `/guard/alerts/:id` |
+| `alert-detail.html` | `/guard/alerts/:id`    |
 
 Alert filters、Load older、dismiss、false alarm、read-aloud 和 family share 都要真实工作。设计样本姓名、号码、日期和消息只能在 demo fixtures 中出现。
 
 ### 6.6 Trusted Contacts
 
-| 设计文件 | React 路由/状态 |
-|---|---|
-| `contacts.html` | `/settings/trusted-contacts` 有数据 |
-| `contacts-empty.html` | `/settings/trusted-contacts` 空数据 |
-| `contacts-add.html` | `/settings/trusted-contacts/add` |
-| `contacts-delete.html` | 删除 confirmation route/sheet |
+| 设计文件               | React 路由/状态                     |
+| ---------------------- | ----------------------------------- |
+| `contacts.html`        | `/settings/trusted-contacts` 有数据 |
+| `contacts-empty.html`  | `/settings/trusted-contacts` 空数据 |
+| `contacts-add.html`    | `/settings/trusted-contacts/add`    |
+| `contacts-delete.html` | 删除 confirmation route/sheet       |
 
 号码预览和验证使用 backend 最新规则。不要只在 UI 假格式化；保存成功后重新读取服务端数据。
 
 ### 6.7 Settings 与破坏性操作
 
-| 设计文件 | React 路由/状态 |
-|---|---|
-| `settings.html` | `/settings` |
+| 设计文件                     | React 路由/状态          |
+| ---------------------------- | ------------------------ |
+| `settings.html`              | `/settings`              |
 | `settings-clear-alerts.html` | `/settings/clear-alerts` |
-| `settings-disconnect.html` | `/settings/disconnect` |
-| `settings-erase.html` | `/settings/erase` |
+| `settings-disconnect.html`   | `/settings/disconnect`   |
+| `settings-erase.html`        | `/settings/erase`        |
 
 断开页必须保留“保留告警 / 同时清除告警”的显式选择。如果当前 API 只支持断开并自动清空告警，将其记录为 frontend API gap，并与主任务对齐，不能让 UI 承诺“保留”却实际删除。
 
 ### 6.8 System states
 
-| 设计文件 | React 路由/状态 |
-|---|---|
-| `error-image.html` | 图片验证错误 component/page |
-| `error-model-down.html` | provider unavailable |
-| `error-offline.html` | browser offline |
-| `error-rate-limit.html` | HTTP 429 |
-| `error-reconnecting.html` | WebSocket/API reconnecting |
-| `error-session.html` | owner session expired |
-| `404.html` | React Router wildcard |
+| 设计文件                  | React 路由/状态             |
+| ------------------------- | --------------------------- |
+| `error-image.html`        | 图片验证错误 component/page |
+| `error-model-down.html`   | provider unavailable        |
+| `error-offline.html`      | browser offline             |
+| `error-rate-limit.html`   | HTTP 429                    |
+| `error-reconnecting.html` | WebSocket/API reconnecting  |
+| `error-session.html`      | owner session expired       |
+| `404.html`                | React Router wildcard       |
 
 不要声称离线时能读取浏览器未缓存的数据。若产品没有经过隐私评审的 alert persistence，不要为了匹配静态 copy 把敏感 alert 写进 localStorage；调整为真实可用的内存/query-cache行为，并在 mapping 文档记录。
 
@@ -472,8 +473,8 @@ Alert filters、Load older、dismiss、false alarm、read-aloud 和 family share
 - Clear text 后重新聚焦。
 - 图片选择后显示真实预览、文件名/大小、重新选择和取消。
 - camera/upload 失败映射到当前真实原因。
-- Confirm 页面必须展示实际待发送内容，并明确只有确认后才调用分析 API。
-- Progress cancellation 使用 AbortController；取消后不渲染迟到的结果。
+- Confirm 页面只用于首次云端分析授权，必须展示实际待发送内容；授权保存后，后续输入直接进入 Progress。
+- Progress cancellation 使用 AbortController；点击取消后直接中止，且不渲染迟到的结果。
 
 ### 7.4 Filters
 
@@ -481,11 +482,12 @@ Alert filters、Load older、dismiss、false alarm、read-aloud 和 family share
 - 筛选不能丢失分页数据或实时新告警。
 - 新 WebSocket alert 到达时，当前筛选不匹配则更新计数但不强制打断用户。
 
-### 7.5 Confirm sheets
+### 7.5 Review pages 与必要授权
 
 - 手机为 bottom sheet；≥720px 居中 dialog。
 - 有 `role=dialog`、`aria-modal`、标题关联、focus trap、Esc 关闭和关闭后 focus restore。
-- clear alerts、disconnect、erase、cancel analysis 和 delete contact 使用设计中的多层确认。
+- clear alerts、disconnect 和 delete contact 在单一 review page 核对影响后直接执行。
+- erase 保留一次不可撤销 acknowledgement；cancel analysis 直接中止，不再追加弹窗。
 - mutation 进行中锁定按钮防止重复提交，成功/失败都给出真实结果。
 
 ### 7.6 Safe actions
@@ -641,10 +643,10 @@ error-offline
 5. safe message 不报警；scam text/image 实时报警。
 6. alerts filters、detail、dismiss、false alarm。
 7. pause/resume、reconnecting、disconnected、reauth。
-8. trusted contact validation 和 delete confirmation。
-9. clear alerts、disconnect choice、erase 双重确认。
+8. trusted contact validation 和单页 delete review。
+9. clear alerts 单页执行、disconnect 默认保留提醒及 erase 单次不可撤销勾选。
 10. EN/中文切换与刷新后的持久化。
-11. keyboard navigation、visible focus、dialog focus trap。
+11. keyboard navigation、visible focus、不可逆操作锁定。
 12. 九个 viewport 的无横向 overflow。
 
 ### React 质量检查
@@ -714,7 +716,7 @@ error-offline
 16. 与 backend 的剩余 contract 问题已在 `FRONTEND_API_GAPS.md` 清楚记录并尽量闭环。
 17. 生成：
 
-   `/Users/baihe/Documents/sg-age/docs/FRONTEND_FIDELITY_REPORT.md`
+`/Users/baihe/Documents/sg-age/docs/FRONTEND_FIDELITY_REPORT.md`
 
 ## 十五、前端保真报告
 

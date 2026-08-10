@@ -140,7 +140,7 @@ sudo certbot renew --cert-name kaki.classby.cn --dry-run --no-random-sleep-on-re
 - `pnpm typecheck`：通过
 - `pnpm build`：通过
 - Core Vitest：20 files / 117 tests
-- Web Vitest：11 files / 53 tests
+- Web Vitest：11 files / 54 tests
 
 ## 运维命令
 

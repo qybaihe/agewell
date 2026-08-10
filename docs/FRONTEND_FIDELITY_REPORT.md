@@ -58,8 +58,8 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 
 - 文字有 empty、short、long、clear/refocus 和 4000 字符边界。
 - 图片在发送前检查 MIME、空文件和后端一致的 5 MB 上限；显示实际 preview、文件名、大小和 replacement route。
-- 只有 confirm 后才调用 `/analyse/text` 或 `/analyse/image`；语言与 UI 保持一致。
-- Progress 使用 `AbortController`；取消后迟到 response 不进入结果页。
+- 首次使用在 preview 页完成一次云端 consent；授权保存后，文字、图片和样本直接进入 `/analyse/progress`，不再重复确认。
+- Progress 使用 `AbortController`；取消会立即中止并返回输入页，迟到 response 不进入结果页。
 - 五类结果由真实 `AnalysisOutcome` 映射；`not_analyzed` 与 uncertain 永不显示成 safe。
 
 ### Guard / realtime
@@ -141,8 +141,8 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 - 生产控件最小 48px touch target；正文保持 17px。
 - 所有 input 有可见 label、hint/error relationship 和 `aria-invalid`。
 - 风险、连接、loading、empty、error、success、new alert 均有文字与适当 live/status 语义。
-- `ConfirmSheet` 在手机为 bottom sheet、桌面为 dialog；具备 `role=dialog`、`aria-modal`、title association、safe initial focus、focus trap、Esc close 和 focus restore。
-- destructive mutation pending 时按钮锁定，success/error 都来自真实 mutation。
+- 通用 `ConfirmSheet` 仍有独立组件测试；当前产品操作改用单一 review page，避免 review page 后再出现一次 dialog。
+- 清空提醒、断开连接和删除联系人从 review page 直接执行；erase 保留一次不可撤销 acknowledgement。mutation pending 时按钮锁定，success/error 都来自真实 mutation。
 - `prefers-reduced-motion` 停止 spinner、pulse、wave 和 button spinner animation，但保留文字状态。
 - Camera failure guidance 仅在用户主动打开帮助后显示，不在正常 camera state 虚报失败。
 
@@ -150,7 +150,7 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 
 最终前端验证包括：
 
-- **Vitest：** 11 files / 53 tests；覆盖 API recovery/schema、账号注册/家庭邮箱、invalid payload、realtime reconnect、offline/online、i18n、ICS/share、risk/status variants、forms/QR/progress、safe-focus dialog、Manual input、camera error semantics、五类结果、rate-limit route 和 route integration。
+- **Vitest：** 11 files / 54 tests；覆盖 API recovery/schema、账号注册/家庭邮箱、invalid payload、realtime reconnect、offline/online、i18n、ICS/share、risk/status variants、forms/QR/progress、Manual input、一次授权后直接分析、camera error semantics、五类结果、rate-limit route 和 route integration。
 - **Playwright functional：** 20 个场景，mobile 与 desktop 双项目；覆盖 camera-first home/dock、Settings 语言持久化、standalone manifest/icons/service worker 静态缓存边界、manual text/image、五类 result、QR expiry/replacement/refresh、unlink 后 re-link、fake scan、safe/scam realtime、五种 dashboard state、filters/dismiss/false alarm、contacts、consent review、destructive operations、keyboard/dialog 和九视口。
 - **Playwright visual：** 1 个 serial evidence workflow，在 desktop project 生成 133 张截图与 geometry comparison；mobile project 有意 skip 避免重复产物。
 - **Build：** TypeScript strict check + Vite production build；Inter 本地 assets、route chunks 和无 source map production bundle。
@@ -159,7 +159,7 @@ Analyse、Guard、Alerts、Contacts、Settings 和 System routes 使用 route-le
 | ---------------- | ---: | ------------------------------------------------------------------------------------------------ |
 | `pnpm lint`      |    0 | 全仓 ESLint 通过                                                                                 |
 | `pnpm typecheck` |    0 | 6 个运行 workspace strict TypeScript 通过                                                        |
-| `pnpm test`      |    0 | core 20 files / 116 tests；Web 11 files / 53 tests                                               |
+| `pnpm test`      |    0 | core 20 files / 117 tests；Web 11 files / 54 tests                                               |
 | `pnpm build`     |    0 | 全 workspace build 通过；Web route chunks 与本地 Inter assets 生成成功                           |
 | `pnpm test:e2e`  |    0 | 40 passed / 2 intentional skips；mobile/desktop 功能流、desktop visual evidence 和九视口矩阵通过 |
 

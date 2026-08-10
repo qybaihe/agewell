@@ -29,8 +29,8 @@ Archive SHA-256: `e326aaab6f39aec2410549ecd981580c554d5b6073a60dedabdb5683353e88
 | `analyze-upload.html`   | `/analyse/upload`                         | `UploadPage`                        | selected `File`, MIME/size/read validation, object URL | image preview/errors            |
 | `analyze-text.html`     | `/analyse/text`                           | `TextPage`                          | controlled text, 20–4000 character validation          | empty/short/long/clear          |
 | `analyze-demo.html`     | `/analyse/demo`                           | `DemoPage`                          | `GET /api/v1/demo-fixtures`                            | each fixture selection          |
-| `analyze-confirm.html`  | `/analyse/confirm`                        | `ConfirmPage`                       | actual in-memory text/image; owner consent             | consent and exact preview       |
-| `analyze-progress.html` | `/analyse/progress`                       | `ProgressPage`                      | abortable text/image REST request                      | completion/cancel/late response |
+| `analyze-confirm.html`  | `/analyse/confirm`, first cloud use only  | `ConfirmPage`                       | actual in-memory text/image; one-time owner consent    | first consent and exact preview |
+| `analyze-progress.html` | `/analyse/progress`                       | `ProgressPage`                      | abortable text/image REST request; direct cancel       | completion/cancel/late response |
 | `result-low.html`       | `/analyse/result`, `ok + low`             | `ResultPage`                        | parsed `AnalysisOutcome`                               | low result/actions              |
 | `result-medium.html`    | `/analyse/result`, `ok + medium`          | `ResultPage`                        | parsed `AnalysisOutcome`                               | medium result/actions           |
 | `result-high.html`      | `/analyse/result`, `ok + high`            | `ResultPage`                        | parsed `AnalysisOutcome`                               | high imperative/action boundary |
@@ -74,16 +74,16 @@ QR payloads remain only in React memory and are cleared on replacement, expiry, 
 | `contacts.html`        | `/settings/trusted-contacts`, non-empty        | `ContactsPage`      | account-scoped contacts GET                | list/masking                      |
 | `contacts-empty.html`  | same route, empty                              | `EmptyState`        | empty contacts response                    | empty state                       |
 | `contacts-add.html`    | `/settings/trusted-contacts/add`               | `ContactAddPage`    | shared request validation + POST + refetch | validation/duplicate/server error |
-| `contacts-delete.html` | `/settings/trusted-contacts/delete/:contactId` | `ContactDeletePage` | owned contact + DELETE                     | confirmation/focus                |
+| `contacts-delete.html` | `/settings/trusted-contacts/delete/:contactId` | `ContactDeletePage` | owned contact + DELETE                     | single review/direct mutation     |
 
 ## Settings and destructive actions
 
-| Design file                  | Route/state              | React view/state                   | Real source                     | Test                           |
-| ---------------------------- | ------------------------ | ---------------------------------- | ------------------------------- | ------------------------------ |
-| `settings.html`              | `/settings`              | `SettingsPage`                     | session/settings/account/alerts | language/voice/pause           |
-| `settings-clear-alerts.html` | `/settings/clear-alerts` | `ClearAlertsPage` + `ConfirmSheet` | `DELETE /api/v1/alerts`         | lock/success/failure           |
-| `settings-disconnect.html`   | `/settings/disconnect`   | `DisconnectPage` + `ConfirmSheet`  | unlink; optional alerts purge   | explicit keep/clear choice     |
-| `settings-erase.html`        | `/settings/erase`        | `ErasePage` + `ConfirmSheet`       | `DELETE /api/v1/session`        | acknowledgement/double confirm |
+| Design file                  | Route/state              | React view/state  | Real source                     | Test                                      |
+| ---------------------------- | ------------------------ | ----------------- | ------------------------------- | ----------------------------------------- |
+| `settings.html`              | `/settings`              | `SettingsPage`    | session/settings/account/alerts | language/voice/pause                      |
+| `settings-clear-alerts.html` | `/settings/clear-alerts` | `ClearAlertsPage` | `DELETE /api/v1/alerts`         | review page/direct mutation/error         |
+| `settings-disconnect.html`   | `/settings/disconnect`   | `DisconnectPage`  | unlink; optional alerts purge   | keep-by-default/optional clear/direct run |
+| `settings-erase.html`        | `/settings/erase`        | `EraseDataPage`   | `DELETE /api/v1/session`        | one irreversible acknowledgement          |
 
 ## System states
 
