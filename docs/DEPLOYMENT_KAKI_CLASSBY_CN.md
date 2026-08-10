@@ -2,14 +2,16 @@
 
 ## 部署结论
 
-KakiSteps SG 已于 2026-08-09 部署到 `42.194.219.172`，公开地址为：
+KakiSteps SG 已于 2026-08-09 首次部署到 `42.194.219.172`，并于 2026-08-10 完成确认流程精简更新。公开地址为：
 
 - 官网：<https://kaki.classby.cn>
 - 健康检查：<https://kaki.classby.cn/health>
 - Git 分支：`draft`
-- 部署 commit：`d33ed88c5d74db168d1420d04f563a4771d683b4`
+- 当前部署 commit：`71a8df6b08ebcfa8088d5b50a1304f3eb2a7d1cc`
 
 生产环境没有启用模型、WhatsApp 或邮件 Mock。模型使用 live provider，WhatsApp 使用 real Baileys adapter，Demo controls 关闭。由于当前没有提供 Resend 凭据，家庭邮件处于明确的 `disabled` 状态，不会用 Mock 假装投递。
+
+本次 UX 更新保留现有 SQLite 与 Baileys `/data` volume，主要变化为：云端 consent 只询问一次；后续手动检查直接分析；取消分析直接中止；联系人删除、清空提醒和断开连接不再叠加第二个弹窗；断开默认保留提醒；erase 保留一次不可撤销勾选；已有 idle WhatsApp account 直接进入重连流程。
 
 ## 服务器拓扑
 
@@ -130,6 +132,7 @@ sudo certbot renew --cert-name kaki.classby.cn --dry-run --no-random-sleep-on-re
 | 子女邮箱持久恢复      | 通过；测试账号随后已擦除                         |
 | 未配置家庭邮件        | 返回 `503 email_unavailable`，没有 Mock 成功     |
 | WhatsApp real adapter | 连接接口 200，并通过 WSS 收到真实 QR 事件        |
+| 精简确认前端          | 新 production bundle 已发布，核心新文案已核对    |
 | Demo endpoints        | production 关闭                                  |
 | Docker health         | `healthy`                                        |
 | Certbot 模拟续期      | 成功                                             |
@@ -141,6 +144,7 @@ sudo certbot renew --cert-name kaki.classby.cn --dry-run --no-random-sleep-on-re
 - `pnpm build`：通过
 - Core Vitest：20 files / 117 tests
 - Web Vitest：11 files / 54 tests
+- Playwright：40 passed / 2 intentional skips
 
 ## 运维命令
 
